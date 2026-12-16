@@ -54,3 +54,4 @@
 54 = "The order of the cells is known before you read the values. Four borders move inward."
 48 = "Transpose, then reverse the rows. No branches, only index arithmetic."
 289 = "Simultaneously: if you write in place, a neighbor will read the new value."
+567 = "The length of the piece is known in advance, so nothing is searched for: a window of p.length slides along, and only the letter counts are compared."

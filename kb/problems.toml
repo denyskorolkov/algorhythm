@@ -437,3 +437,11 @@ title = "Game of Life"
 main = "matrix"
 also = []
 text = "On an m x n board each cell is alive or dead. The next state of every cell depends on its eight neighbors, and all cells change simultaneously. Return the board after one step."
+
+[[problem]]
+lc = 567
+slug = "permutation-in-string"
+title = "Permutation in String"
+main = "window"
+also = ["hash"]
+text = "There are two strings, s and p. Decide whether some substring of s is a permutation of p: the same letters, each the same number of times, in any order.\n\nLimits: 1 <= p.length, s.length <= 10000."
