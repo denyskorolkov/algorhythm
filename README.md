@@ -12,7 +12,9 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 ## What is on the page
 
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
-- **From the phrase to the code.** So far for the sliding window family: five problems share one piece of code and differ in four knobs. The page shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
+- **From the phrase to the code.** 38 of the 55 problems come down to 11 pieces of shared code that differ only in their knobs. The other 17 do not, and the page says why. It shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
+- **Bring the input to the right form.** Sort it, count it, turn it into sums from the start: for every problem the page shows the form, how to get there and what smaller problems the solution is made of. To tell whether sorting is allowed, we shuffled the input and looked whether the answer changed.
+- **From the simplest input to the whole problem.** A few tiny inputs in order of difficulty, each with the lines of code it first needs. They are also the first tests in the editor.
 - **Write and run.** Every problem has an editor, in Python or TypeScript, and ready tests, and you can add your own. The code runs in your browser: Python with [Pyodide](https://pyodide.org), TypeScript with [Sucrase](https://github.com/alangpierce/sucrase), which removes the types.
 - **Patterns.** 16 patterns with the invariant each one keeps, and step-by-step runs on inputs that work and inputs that break it.
 - **Train.** Read a statement, name the pattern, see what you mix up.
@@ -46,7 +48,7 @@ Two things to know before you trust these numbers:
 
 ## How well do phrases set the knobs
 
-This is measured apart from the patterns. We set the right values by hand for 144 problems tagged Sliding Window, chose the phrases on 109 of them and tested once on the other 35. The table counts three knobs: what to remember, when to shrink, when to write the answer down.
+This is measured apart from the patterns. An AI model set the right values from memory for 144 problems tagged Sliding Window, and nobody double-checked them. We chose the phrases on 109 of them and tested once on the other 35. The table counts three knobs: what to remember, when to shrink, when to write the answer down.
 
 | On 35 unseen problems | Right | Wrong | No phrase |
 |---|---|---|---|
@@ -55,18 +57,32 @@ This is measured apart from the patterns. We set the right values by hand for 14
 
 The second row is the weak spot: "how many subarrays with at least…" looks like a value we have and needs another one. The 55 retold problems on the page are not part of this test, and two of them, 904 and 992, are among the 35.
 
+The other ten engines were checked on 68 unseen problems where the detector names the right pattern, up to 8 per engine. A second AI model set the right values without seeing our phrases.
+
+| On 68 unseen problems | Right | Wrong | No phrase |
+|---|---|---|---|
+| Our code has the needed value, 92 cases | 33 | 2 | 57 |
+| It does not have it, 108 cases | | 12 | 96 |
+
+Only 8 of the 68 come down to our knobs in full, 5 of them on trees. So for a statement of your own the glued code is a start, not an answer.
+
+Phrases also hint at the form of the input, and weakly: on 519 unseen problems the hint to sort fired 6 times and agreed with the LeetCode tag 4 times, while 72 problems carry that tag.
+
 ## What is where
 
 | Path | What is inside |
 |---|---|
 | `kb/*.toml` | facts without words: phrases, arrows between patterns, problems, test cases |
 | `kb/engines.toml`, `kb/recipes.toml` | the knobs of a family, the phrases that set them, and the value of every knob for every problem |
+| `kb/shapes.toml`, `kb/ladder.toml` | the forms of an input and their phrases; which tiny inputs to try for each problem |
 | `kb/*.json` | counted by the code, never edited by hand |
 | `lang/<language>/` | every word of the page, one folder per language |
-| `code/<language>/` | skeletons, engines, solutions and the test runner, one folder per code language |
+| `code/<language>/` | skeletons, engines, forms, solutions and the test runner, one folder per code language |
 | `web/img/<set>/` | pictures, one folder per set |
 | `algorhythm/detect.py` | the whole detector, 36 lines |
 | `algorhythm/knobs.py` | reads the knobs, glues the code, finds the neighbors |
+| `algorhythm/ladder.py` | climbs from the simplest input, shuffles the input to see whether order matters |
+| `algorhythm/shapes.py` | the input before and after, and how well phrases hint at a form |
 | `algorhythm/traces.py` | the recorded step-by-step runs |
 | `web/` | the page template, styles and scripts |
 
