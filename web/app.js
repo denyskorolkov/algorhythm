@@ -174,7 +174,7 @@ function recipeOf(prob, text, top) {
   const engine = D.engines[key], read = tune(text, engine), order = Object.keys(engine.knobs);
   const chosen = known ? known.knobs : Object.fromEntries(Object.entries(read).map(([k, r]) => [k, r.value]));
   const places = order.flatMap((knob, i) => (read[knob]?.at || []).slice(0, 1).map(([a, b]) => ({ a, b, n: i + 1 })));
-  const names = known ? namesFor(engine, known, D.tests[prob.lc]) : engine.names;
+  const names = known ? namesFor(engine, known, D.tests[prob.lc], D.code[U.prog]) : engine.names;
   return { key, engine, read, order, chosen, places, names, known, text };
 }
 // Where the value of a knob came from. The page never hides that a phrase was silent or misleading.
@@ -483,14 +483,18 @@ const zero = sol.filter((r) => !r.n).length;
 
 /* ---------- write a solution and run it ---------- */
 const W = { lc: 0, showing: "", stage: "", done: null, runner: {} };
-const signature = (a) => a.split(":")[0];
 function stub(lc) {
-  const s = D.tests[lc], kit = D.code[U.prog].stub;
-  if (!s.class) return fill(kit.function, { name: s.name, args: s.args.map(signature) });
-  const after = (args) => args.map((a) => ", " + a).join("");
-  return fill(kit.class, { name: s.class, args: after(s.args) })
-    + s.methods.map((m) => { const [, name, args] = m.match(/(\w+)\((.*)\)/); return fill(kit.method, { name, args: after(args ? args.split(", ") : []) }); }).join("");
+  const s = D.tests[lc], kit = D.code[U.prog], form = kit.stub;
+  const write = (shape, name, list, gives) => { const call = written(name, list, gives, kit); return fill(shape, { ...call, more: call.args && ", " + call.args }); };
+  if (!s.class) return write(form.function, s.name, s.args, s.gives === "first" ? "" : s.gives);
+  return write(form.class, s.class, s.args) + s.methods.map((m) => {
+    const [, name, args, gives] = m.match(/(\w+)\((.*)\)(?: -> (.+))?/);
+    return write(form.method, name, args ? args.split(", ") : [], gives);
+  }).join("") + (form.end ?? "");
 }
+// The tests of a class call its methods by name. A reader's own tests may have been saved in another code language.
+const spellCalls = (text, { methods = [] }) => methods.map((m) => m.split("(")[0]).reduce((t, name) =>
+  t.replaceAll(`"${camel(name)}"`, `"${name}"`).replaceAll(`"${name}"`, `"${spell(name, D.code[U.prog])}"`), text);
 const draftKey = () => `draft.${U.prog}.${W.lc}`;
 const readCases = (text) => text.split("\n").map((line, i) => ({ line: i + 1, text: line.trim() })).filter((l) => l.text).map((l) => {
   const cut = l.text.lastIndexOf("->");
@@ -503,7 +507,7 @@ const readCases = (text) => text.split("\n").map((line, i) => ({ line: i + 1, te
 });
 function glued(lc) {                                          // the code of a recipe, ready to run
   const r = D.recipes[lc];
-  return assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[lc])).map(([line]) => line + "\n").join("");
+  return assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[lc], D.code[U.prog])).map(([line]) => line + "\n").join("");
 }
 function drawSolve(prob) {
   const box = $("solve"), kit = D.code[U.prog], answer = prob && kit.solutions[prob.lc];
@@ -525,10 +529,11 @@ function drawSolve(prob) {
       <p class="small soft" id="s-help" style="margin-top:6px">${esc(txt("solve.testhelp"))}</p>
     </div></div>
     ${engine ? `<div class="tools" style="margin-top:14px"><button class="btn main" id="s-run"></button><span id="s-state" role="status"></span></div>
-    <p class="small soft" style="margin-top:8px">${esc(txt("solve.private", { name: kit.name, size: engine.size }))}</p>` : ""}
+    <p class="small soft" style="margin-top:8px">${esc(txt("solve.private", { name: kit.name, size: engine.size.toLocaleString(U.lang) }))}</p>` : ""}
     <div id="s-rows"></div>`;
   const editor = $("s-code"), own = $("s-tests");
-  own.value = store.get("tests." + prob.lc, "") || tests.cases.trim();
+  const ready = spellCalls(tests.cases.trim(), tests);
+  own.value = spellCalls(store.get("tests." + prob.lc, ""), tests) || ready;
   const fit = (el) => { el.style.height = "auto"; el.style.height = el.scrollHeight + 4 + "px"; };
   const load = () => {
     editor.value = W.showing === "recipe" ? glued(prob.lc) : W.showing ? answer.trim() + "\n" : store.get(draftKey(), "") || stub(prob.lc);
@@ -542,7 +547,7 @@ function drawSolve(prob) {
   editor.addEventListener("keydown", (e) => typing(e, editor, kit.indent));
   own.addEventListener("input", () => { store.set("tests." + prob.lc, own.value); fit(own); });
   $("s-show").addEventListener("click", () => { W.showing = W.showing ? "" : "answer"; W.done = null; load(); drawResult(); });
-  $("s-reset").addEventListener("click", () => { store.set(draftKey(), ""); store.set("tests." + prob.lc, ""); own.value = tests.cases.trim(); W.done = null; load(); drawResult(); });
+  $("s-reset").addEventListener("click", () => { store.set(draftKey(), ""); store.set("tests." + prob.lc, ""); own.value = ready; W.done = null; load(); drawResult(); });
   $("s-run")?.addEventListener("click", () => runSolution(tests, answer));
   drawResult();
 }
@@ -646,7 +651,7 @@ function refresh() {                                           // redraw everyth
 }
 $("lang").addEventListener("change", (e) => choose("lang", e.target.value));
 $("art").addEventListener("change", (e) => choose("art", e.target.value));
-document.addEventListener("change", (e) => { if (e.target.matches(".prog")) { W.done = null; choose("prog", e.target.value); } });
+document.addEventListener("change", (e) => { if (e.target.matches(".prog")) { if (W.stage) W.runner[U.prog].stop(); W.done = null; choose("prog", e.target.value); } });
 // Only the main set is inside the page. If the page was saved without its img/ folder, go back to that set.
 document.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && U.art !== D.sets[0]) choose("art", D.sets[0]); }, true);
 refresh();

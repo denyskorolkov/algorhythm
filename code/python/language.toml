@@ -5,8 +5,9 @@ name = "Python"
 engine = "pyodide"
 indent = 4
 
-# The empty solution a reader starts from. {args} of a method follow self, so they bring their own comma.
+# The empty solution a reader starts from. {more} is {args} after self: every argument brings its own comma.
 [stub]
+arg = "{name}"
 function = "def {name}({args}):\n    pass\n"
-class = "class {name}:\n    def __init__(self{args}):\n        pass\n"
-method = "\n    def {name}(self{args}):\n        pass\n"
+class = "class {name}:\n    def __init__(self{more}):\n        pass\n"
+method = "\n    def {name}(self{more}):\n        pass\n"

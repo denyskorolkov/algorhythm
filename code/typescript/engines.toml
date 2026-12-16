@@ -1,0 +1,109 @@
+# The code of every engine and of every knob value, the twin of code/python/engines.toml.
+# The sections are the same, the parts inside a section belong to this file alone.
+#
+# <<knob.part>>   the part of the chosen value. A line with nothing but an empty part disappears.
+# <<name>>        a name from the recipe: items, limit, the name of the function, its arguments with types, what it gives
+# <<body>>        the shared code of the engine. It starts from `code`.
+# blank           what stands there while nobody has turned the knob
+
+[window]
+code = "<<passes.frame>>"
+body = '''
+<<remember.start>>
+<<record.start>>
+let l = 0;
+for (let r = 0; r < <<items>>.length; r++) {
+  const x = <<items>>[r];
+  <<remember.add>>
+  while (<<shrink.when>>) {
+    <<record.inside>>
+    <<remember.remove>>
+    l++;
+  }
+  <<record.after>>
+}
+<<record.end>>
+'''
+
+[window.remember.counts]
+start = "const counts = new Map();"
+add = "counts.set(x, (counts.get(x) ?? 0) + 1);"
+remove = '''
+counts.set(<<items>>[l], counts.get(<<items>>[l]) - 1);
+if (!counts.get(<<items>>[l])) counts.delete(<<items>>[l]);
+'''
+
+[window.remember.sum]
+start = "let total = 0;"
+add = "total += x;"
+remove = "total -= <<items>>[l];"
+
+[window.remember.blank]
+add = "add(x);"
+remove = "remove(<<items>>[l]);"
+
+[window.shrink.size]
+when = "r - l + 1 > k"
+
+[window.shrink.repeat]
+when = "counts.get(x) > <<limit>>"
+
+[window.shrink.distinct]
+when = "counts.size > <<limit>>"
+
+[window.shrink.enough]
+when = "total >= <<target>>"
+
+[window.shrink.blank]
+when = "mustShrink()"
+
+[window.record.match]
+start = '''
+const need = new Map(), k = <<sample>>.length;
+for (const c of <<sample>>) need.set(c, (need.get(c) ?? 0) + 1);
+'''
+after = "if (r - l + 1 === k && [...need].every(([c, n]) => counts.get(c) === n)) return true;"
+end = "return false;"
+
+[window.record.count]
+start = "let answer = 0;"
+after = "answer += r - l + 1;"
+end = "return answer;"
+
+[window.record.shortest]
+start = "let best = Infinity;"
+inside = "best = Math.min(best, r - l + 1);"
+end = "return best < Infinity ? best : 0;"
+
+[window.record.longest]
+start = "let best = 0;"
+after = "best = Math.max(best, r - l + 1);"
+end = "return best;"
+
+[window.record.blank]
+after = "writeDown(l, r);"
+
+[window.passes.one]
+frame = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<body>>
+}
+'''
+
+[window.passes.difference]
+frame = '''
+function <<name>>(<<args>>): <<gives>> {
+  function atMost(<<limit>>: number): number {
+    <<body>>
+  }
+
+  return atMost(<<limit>>) - atMost(<<limit>> - 1);
+}
+'''
+
+[window.passes.blank]
+frame = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<body>>
+}
+'''

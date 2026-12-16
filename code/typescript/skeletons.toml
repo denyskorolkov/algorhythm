@@ -1,0 +1,230 @@
+# 16 patterns, 4 families and the fold: the same 21 skeletons in every code language.
+# {{name}} is a comment, its words live in lang/*/code.toml.
+
+hash = '''
+const memory = new Map();
+for (const [i, x] of items.entries()) {
+  if (memory.has(wanted(x))) {   // {{ask}}
+    return [memory.get(wanted(x)), i];
+  }
+  memory.set(x, i);              // {{keep}}
+}
+'''
+
+prefix = '''
+const memory = new Map([[0, 1]]);   // {{empty}}
+let prefix = 0, answer = 0;
+for (const x of items) {
+  prefix += x;
+  answer += memory.get(prefix - k) ?? 0;
+  memory.set(prefix, (memory.get(prefix) ?? 0) + 1);
+}
+'''
+
+stack = '''
+const waiting: number[] = [];
+for (const [i, x] of items.entries()) {
+  while (waiting.length && items[waiting.at(-1)!] < x) {
+    const j = waiting.pop()!;   // {{answer}}
+    answer[j] = i - j;
+  }
+  waiting.push(i);
+}
+'''
+
+intervals = '''
+intervals.sort((a, b) => a[0] - b[0]);   // {{by-start}}
+const kept: number[][] = [];
+for (const [start, end] of intervals) {
+  const last = kept.at(-1);
+  if (last && start <= last[1]) {
+    last[1] = Math.max(last[1], end);
+  } else {
+    kept.push([start, end]);
+  }
+}
+'''
+
+linked = '''
+let slow = head, fast = head;
+while (fast && fast.next) {
+  slow = slow!.next;
+  fast = fast.next.next;
+  if (slow === fast) return true;   // {{cycle}}
+}
+return slow;                        // {{middle}}
+'''
+
+two-pointers = '''
+let l = 0, r = a.length - 1;
+while (l < r) {
+  const total = a[l] + a[r];
+  if (total === target) return [l, r];
+  if (total < target) l++;   // {{hopeless}}
+  else r--;
+}
+'''
+
+window = '''
+let l = 0;
+for (const [r, x] of items.entries()) {
+  add(x);
+  while (!valid()) {
+    remove(items[l]);
+    l++;   // {{never-back}}
+  }
+  best = Math.max(best, r - l + 1);
+}
+'''
+
+binary-search = '''
+let lo = smallest, hi = largest;
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  if (ok(mid)) hi = mid;   // {{left}}
+  else lo = mid + 1;       // {{right}}
+}
+return lo;
+'''
+
+bfs = '''
+const seen = new Set(sources);
+let layer = [...sources], steps = 0;
+while (layer.length) {
+  const next = [];
+  for (const node of layer) {   // {{layer}}
+    for (const nb of neighbors(node)) {
+      if (!seen.has(nb)) {
+        seen.add(nb);           // {{mark}}
+        next.push(nb);
+      }
+    }
+  }
+  layer = next;
+  steps++;
+}
+'''
+
+dfs = '''
+function solve(node: TreeNode | null): number {
+  if (!node) return 0;
+  const left = solve(node.left), right = solve(node.right);
+  best = Math.max(best, left + right);   // {{through}}
+  return 1 + Math.max(left, right);      // {{parent}}
+}
+'''
+
+topo = '''
+const order = nodes.filter((n) => unmet[n] === 0);
+for (const node of order) {
+  for (const next of dependents[node]) {
+    unmet[next]--;
+    if (unmet[next] === 0) order.push(next);
+  }
+}
+const hasCycle = order.length < nodes.length;
+'''
+
+backtracking = '''
+function explore(start: number) {
+  if (complete(path)) result.push([...path]);
+  for (let i = start; i < items.length; i++) {
+    path.push(items[i]);   // {{choose}}
+    explore(i + 1);        // {{deeper}}
+    path.pop();            // {{undo}}
+  }
+}
+'''
+
+matrix = '''
+let top = 0, bottom = m - 1, left = 0, right = n - 1;
+while (top <= bottom && left <= right) {
+  walkTopRow(); top++;
+  walkRightCol(); right--;
+  if (top <= bottom) { walkBottomRow(); bottom--; }
+  if (left <= right) { walkLeftCol(); left++; }
+}
+'''
+
+dp = '''
+const saved = new Map();
+function best(state) {
+  if (isBase(state)) return baseValue;
+  if (!saved.has(state)) {
+    saved.set(state, Math.min(...choices(state)
+      .map(([smaller, cost]) => best(smaller) + cost)));
+  }
+  return saved.get(state);
+}
+'''
+
+heap = '''
+const best = new PriorityQueue((a, b) => key(a) - key(b));
+for (const x of items) {
+  best.enqueue(x);
+  if (best.size() > k) {
+    best.dequeue();   // {{weakest}}
+  }
+}
+'''
+
+design = '''
+class LRU {
+  get(key) {
+    const value = this.order.get(key);
+    this.order.delete(key);
+    this.order.set(key, value);   // {{fresh}}
+    return value;
+  }
+  put(key, value) {
+    this.order.set(key, value);
+    if (this.order.size > this.size) {
+      this.order.delete(this.order.keys().next().value);
+    }
+  }
+}
+'''
+
+memory = '''
+for (const x of items) {
+  answer = use(memory, x);
+  memory = update(memory, x);
+}
+'''
+
+monotone = '''
+while (candidates.size) {
+  const probe = pick(candidates);
+  drop(candidates, cannotWin(probe));
+}
+'''
+
+traverse = '''
+while (frontier.size) {
+  const node = frontier.take();
+  for (const nb of neighbors(node)) {
+    if (!seen.has(nb)) {
+      seen.add(nb);
+      frontier.put(nb);
+    }
+  }
+}
+'''
+
+reuse = '''
+function solve(task) {
+  if (!saved.has(task)) {
+    const parts = smaller(task).map(solve);
+    saved.set(task, best(parts));
+  }
+  return saved.get(task);
+}
+'''
+
+fold = '''
+let state = start;
+for (const x of items) {
+  state = step(state, x);   // {{same}}
+}
+return state;
+'''

@@ -62,10 +62,18 @@ def assemble(parts, chosen, names):
     return list(lines(parts["code"], None))
 
 
-def names_for(engine, recipe, spec):
+def written(name, args, gives, kit):
+    """A call the way the code language writes it: two_sum and int[] may be twoSum and number[]."""
+    spell = lambda word: re.sub(r"_(\w)", lambda m: m[1].upper(), word) if kit.get("names") == "camel" else word
+    typed = lambda kind: re.sub(r"^\w+", lambda m: kit.get("types", {}).get(m[0], m[0]), kind or "nothing", flags=re.A)
+    args = [kit["stub"]["arg"].replace("{name}", spell(arg)).replace("{type}", typed(kind)) for arg, _, kind in (a.partition(": ") for a in args)]
+    return {"name": spell(name), "args": ", ".join(args), "gives": typed(gives)}
+
+
+def names_for(engine, recipe, spec, kit):
     """What the code calls things: the problem's own names over the usual ones."""
-    args = ", ".join(a.partition(":")[0] for a in spec["args"])
-    return engine["names"] | recipe["names"] | {"name": spec["name"], "args": args}
+    gives = "" if spec.get("gives") == "first" else spec.get("gives")
+    return engine["names"] | recipe["names"] | written(spec["name"], spec["args"], gives, kit)
 
 
 def neighbours(engine, chosen, recipes, me=None):

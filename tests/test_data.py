@@ -69,6 +69,11 @@ class Missing(unittest.TestCase):
         self.assertEqual(check.set_problems(sets), ["ink: no pens.webp"])
         self.assertEqual(check.code_problems(code), ["python: no skeleton fold", "python: no solution for 1"])
 
+    def test_a_lost_type_is_noticed(self):
+        code = kb.code()
+        del code["typescript"]["types"]["float"]
+        self.assertEqual(check.code_problems(code), ["typescript: no type 'float' for 295 find_median() -> float"])
+
 
 class AddedAsData(unittest.TestCase):
     """Copy a folder, change nothing in the code, and the page has one more language, code language and set."""
@@ -79,7 +84,7 @@ class AddedAsData(unittest.TestCase):
         for part in ("lang", "code", "web/img"):
             shutil.copytree(kb.ROOT / part, self.root / part, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(self.root / "lang" / "en", self.root / "lang" / "de")
-        shutil.copytree(self.root / "code" / "python", self.root / "code" / "typescript")
+        shutil.copytree(self.root / "code" / "python", self.root / "code" / "java")
         shutil.copytree(self.root / "web" / "img" / "ink", self.root / "web" / "img" / "second")
 
     def tearDown(self):
@@ -89,13 +94,13 @@ class AddedAsData(unittest.TestCase):
         page = build.build(self.root, self.out).read_text(encoding="utf-8")
         data = json.loads(re.search(r"<script>const D=(.*?);</script>", page, re.S)[1])
         self.assertEqual(list(data["lang"]), ["en", "de", "ru"])
-        self.assertEqual(list(data["code"]), ["python", "typescript"])
+        self.assertEqual(list(data["code"]), ["python", "java", "typescript"])
         self.assertEqual(data["sets"], ["ink", "second"])
 
     def test_a_second_set_stays_out_of_the_page(self):
         alone = build.build(out=self.out).stat().st_size
         shutil.rmtree(self.root / "lang" / "de")
-        shutil.rmtree(self.root / "code" / "typescript")
+        shutil.rmtree(self.root / "code" / "java")
         both = build.build(self.root, self.out).stat().st_size
         self.assertLess(both - alone, 100)
         self.assertEqual(len(list((self.out / "img" / "second").glob("*.webp"))), 21)

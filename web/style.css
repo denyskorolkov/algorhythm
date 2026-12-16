@@ -126,7 +126,7 @@ mark.cut sup.kn{background:var(--cut-ink);color:var(--cut-bg)}
 .result dl{margin:0;gap:2px}.result dl{grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
 .result dt{font-weight:400;font-size:14px;color:var(--soft);line-height:1.7}
 .result dd{margin:0;font:14px/1.7 var(--code);white-space:pre-wrap;overflow-wrap:anywhere}
-.codebox,.result dd,.lines{font-variant-ligatures:none}
+pre,.codebox,.result dd{font-variant-ligatures:none}
 #s-state{font-weight:600}
 
 /* patterns */

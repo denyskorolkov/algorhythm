@@ -5,7 +5,7 @@ import unittest
 
 from algorhythm import corpus, kb, knobs
 from tests.test_all import CACHE, NODE
-from tests.test_solutions import RUN
+from tests.test_solutions import RUN, STRIPS, run_typescript
 
 ENGINES, RECIPES, TESTS, CODE = kb.engines(), kb.recipes(), kb.tests(), kb.code()
 TEXT = {str(p["lc"]): p["text"] for p in kb.problems()}
@@ -15,7 +15,7 @@ def glued(lc, kit="python", **turned):
     """The code of a recipe, with some knobs turned to another value."""
     recipe = RECIPES[lc]
     engine = ENGINES[recipe["engine"]]
-    names = knobs.names_for(engine, recipe, TESTS[lc])
+    names = knobs.names_for(engine, recipe, TESTS[lc], CODE[kit])
     return knobs.assemble(CODE[kit]["engines"][recipe["engine"]], recipe["knobs"] | turned, names)
 
 
@@ -63,6 +63,12 @@ class Code(unittest.TestCase):
         for lc in RECIPES:
             with self.subTest(lc=lc):
                 self.assertTrue(passes(lc))
+
+    @unittest.skipUnless(STRIPS, "Node 22.13 or newer is not installed")
+    def test_glued_typescript_passes_the_tests(self):
+        jobs = [("\n".join(line for line, _ in glued(lc, "typescript")), TESTS[lc], kb.cases(TESTS[lc]["cases"]), "") for lc in RECIPES]
+        for lc, done in zip(RECIPES, run_typescript(jobs), strict=True):
+            self.assertTrue(done.get("rows") and all(r["ok"] for r in done["rows"]), f"{lc} {done}")
 
     def test_a_wrong_knob_is_caught(self):
         self.assertFalse(passes("3", record="shortest"))
@@ -126,22 +132,22 @@ class Page(unittest.TestCase):
         texts = ["", *TEXT.values()] + ([r["text"] for r in corpus.load()] if CACHE.exists() else [])
         js = """
             const K = require(process.argv[1]), D = JSON.parse(require("fs").readFileSync(0, "utf8"));
-            const engine = D.engines.window, parts = D.parts;
-            const glue = (r, lc) => K.assemble(parts, r.knobs, K.namesFor(engine, r, D.tests[lc]));
+            const engine = D.engines.window, parts = D.kit.engines.window;
+            const glue = (r, lc, kit) => K.assemble(kit.engines[r.engine], r.knobs, K.namesFor(D.engines[r.engine], r, D.tests[lc], kit));
             console.log(JSON.stringify({
               read: D.texts.map((t) => K.tune(t, engine)),
-              code: Object.entries(D.recipes).map(([lc, r]) => glue(r, lc)),
+              code: Object.values(D.code).map((kit) => Object.entries(D.recipes).map(([lc, r]) => glue(r, lc, kit))),
               blank: K.assemble(parts, {}, engine.names),
               near: Object.entries(D.recipes).map(([lc, r]) => K.neighbours(engine, r.knobs, D.recipes, lc)),
               far: K.neighbours(engine, {}, D.recipes)}));"""
         parts = CODE["python"]["engines"]["window"]
-        given = {"engines": ENGINES, "parts": parts, "recipes": RECIPES, "tests": TESTS, "texts": texts}
+        given = {"engines": ENGINES, "code": CODE, "kit": CODE["python"], "recipes": RECIPES, "tests": TESTS, "texts": texts}
         out = subprocess.run([NODE, "-e", js, str(kb.ROOT / "web" / "knobs.js")], input=json.dumps(given),
                              capture_output=True, text=True, check=True)
         plain, engine = lambda v: json.loads(json.dumps(v)), ENGINES["window"]
         self.assertEqual(json.loads(out.stdout), plain({
             "read": [knobs.tune(t, engine) for t in texts],
-            "code": [glued(lc) for lc in sorted(RECIPES, key=int)],
+            "code": [[glued(lc, kit) for lc in sorted(RECIPES, key=int)] for kit in CODE],
             "blank": knobs.assemble(parts, {}, engine["names"]),
             "near": [self.near(lc) for lc in sorted(RECIPES, key=int)],
             "far": knobs.neighbours(engine, {}, RECIPES)}))

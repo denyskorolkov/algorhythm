@@ -7,7 +7,7 @@
 543 = "root is the root of the tree. A node has val, left and right. The length is the number of edges."
 141 = "head is the first node. A node has val and next. A test gives the values and the index the tail points to, -1 for no loop."
 206 = "head is the first node. A node has val and next. Return the new first node."
-138 = "head is the first node. A node has val, next and random. A test gives pairs: the value and the index random points to. Make new nodes with Node(val)."
+138 = "head is the first node. A node has val, next and random. A test gives pairs: the value and the index random points to. The class Node makes a new node, it takes val first."
 994 = "0 is an empty cell, 1 is a fresh orange, 2 is a rotten one."
 743 = "times holds edges [from, to, time], the nodes are numbered from 1 to n. If some node is never reached, answer -1."
 200 = "1 is land, 0 is water."

@@ -92,11 +92,26 @@ def language_problems(languages=None):
     return out
 
 
+def signatures():
+    """(where, type without []) of every argument and answer in kb/tests.toml. A call that returns nothing has the type nothing."""
+    typed = lambda lc, args: [(f"{lc} {arg}", arg.partition(": ")[2]) for arg in args if arg]
+    found = []
+    for lc, spec in kb.tests().items():
+        found += typed(lc, spec["args"])
+        if "name" in spec:
+            found.append((f"{lc} gives", "nothing" if spec.get("gives") == "first" else spec.get("gives", "")))
+        for method in spec.get("methods", []):
+            args, gives = re.fullmatch(r"\w+\((.*)\)(?: -> (.+))?", method).groups()
+            found += [*typed(lc, args.split(", ")), (f"{lc} {method}", gives or "nothing")]
+    return [(where, kind.replace("[]", "")) for where, kind in found]
+
+
 def code_problems(code=None):
     skeletons = {*kb.patterns(), *kb.families(), "fold"}
     numbers = {p["lc"] for p in kb.problems()}
     parts = {f"{name}.{part}" for name, engine in kb.engines().items()
              for part in ("code", "body", *(f"{knob}.{value}" for knob, values in engine["knobs"].items() for value in (*values, "blank")))}
+    typed = signatures()
     out = []
     for name, kit in (code or kb.code()).items():
         out += [f"{name}: no skeleton {key}" for key in sorted(skeletons - kit["skeletons"].keys())]
@@ -108,6 +123,9 @@ def code_problems(code=None):
         out += [f"{name}: no solution for {lc}" for lc in sorted(numbers - kit["solutions"].keys())]
         out += [f"{name}: nobody uses solution {lc}" for lc in sorted(kit["solutions"].keys() - numbers)]
         out += [f"{name}: language.toml has no {field}" for field in ("name", "indent", "stub") if not kit.get(field)]
+        if "types" in kit:
+            out += [f"{name}: no type '{kind}' for {where}" for where, kind in typed if kind not in kit["types"]]
+            out += [f"{name}: nobody uses type {kind}" for kind in sorted(kit["types"].keys() - {kind for _, kind in typed})]
         if kit.get("engine") and not kit["run"]:
             out.append(f"{name}: has an engine but no run.* file")
     return out

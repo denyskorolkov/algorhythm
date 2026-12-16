@@ -1,20 +1,25 @@
 # How to call a solution and what it must answer. Section = LeetCode number.
 #
-# name, args      the function. A kind after a colon says how to build the value:
+# name, args      the function. The word after a colon is the type of the value: int, float, bool or string, with [] for
+#                 every level of a list. Python does not show it, TypeScript does. Some words also say how to build the value:
 #                   tree    level by level, null for a missing child       -> TreeNode(val, left, right)
 #                   list    values in order                                -> ListNode(val, next)
 #                   cycle   [values, index the tail points to, or -1]       -> ListNode(val, next)
 #                   random  [[value, index random points to, or null], …]  -> Node(val, next, random)
-# gives           the kind of the answer. "first" = look at the first argument after the call (in-place tasks)
+# gives           the type of the answer. "first" = look at the first argument after the call (in-place tasks)
 # order           "any" = the order of the answer does not matter, "deep" = neither does it inside its items
-# class, methods  instead of name, for design problems. A case is then a list of calls: [name, args…]
+# class, methods  instead of name, for design problems. A method gives nothing unless it ends with "-> type".
+#                 A case is then a list of calls: [name, args…]
 # cases           one per line: [args] -> answer, both in JSON. The data is ours, not from LeetCode.
+#
+# Names are written the Python way, two_sum. A language with names = "camel" in its language.toml shows twoSum.
 #
 # What the numbers in the input mean, when it is not obvious: lang/*/inputs.toml
 
 [3]
 name = "length_of_longest_substring"
-args = ["s"]
+args = ["s: string"]
+gives = "int"
 cases = '''
 ["abcadbb"] -> 4
 [""] -> 0
@@ -25,7 +30,8 @@ cases = '''
 
 [560]
 name = "subarray_sum"
-args = ["nums", "k"]
+args = ["nums: int[]", "k: int"]
+gives = "int"
 cases = '''
 [[3, 4, -2, 5, 2], 7] -> 3
 [[1, -1, 0], 0] -> 3
@@ -35,7 +41,8 @@ cases = '''
 
 [209]
 name = "min_subarray_len"
-args = ["nums", "target"]
+args = ["nums: int[]", "target: int"]
+gives = "int"
 cases = '''
 [[1, 4, 2, 6, 3], 9] -> 2
 [[1, 2, 3, 4, 5], 11] -> 3
@@ -45,7 +52,8 @@ cases = '''
 
 [300]
 name = "length_of_lis"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "int"
 cases = '''
 [[2, 9, 3, 4, 8, 5]] -> 4
 [[1, 2, 3, 0, 4]] -> 4
@@ -55,7 +63,8 @@ cases = '''
 
 [1]
 name = "two_sum"
-args = ["nums", "target"]
+args = ["nums: int[]", "target: int"]
+gives = "int[]"
 order = "any"
 cases = '''
 [[3, 8, 2, 7, 4], 9] -> [2, 3]
@@ -66,7 +75,8 @@ cases = '''
 
 [167]
 name = "two_sum_sorted"
-args = ["numbers", "target"]
+args = ["numbers: int[]", "target: int"]
+gives = "int[]"
 cases = '''
 [[1, 3, 4, 7, 9, 12], 11] -> [3, 4]
 [[-3, 0, 5], 2] -> [1, 3]
@@ -75,7 +85,8 @@ cases = '''
 
 [15]
 name = "three_sum"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "int[][]"
 order = "deep"
 cases = '''
 [[-2, 0, 1, 1, 2]] -> [[-2, 0, 2], [-2, 1, 1]]
@@ -85,7 +96,8 @@ cases = '''
 
 [11]
 name = "max_area"
-args = ["heights"]
+args = ["heights: int[]"]
+gives = "int"
 cases = '''
 [[2, 5, 4, 3]] -> 6
 [[9, 1, 1, 9]] -> 27
@@ -94,7 +106,8 @@ cases = '''
 
 [20]
 name = "is_valid"
-args = ["s"]
+args = ["s: string"]
+gives = "bool"
 cases = '''
 ["{[()]}"] -> true
 ["([)]"] -> false
@@ -105,7 +118,8 @@ cases = '''
 
 [22]
 name = "generate_parentheses"
-args = ["n"]
+args = ["n: int"]
+gives = "string[]"
 order = "any"
 cases = '''
 [1] -> ["()"]
@@ -115,7 +129,8 @@ cases = '''
 
 [739]
 name = "daily_temperatures"
-args = ["temperatures"]
+args = ["temperatures: int[]"]
+gives = "int[]"
 cases = '''
 [[21, 19, 18, 22, 20, 25]] -> [3, 2, 1, 2, 1, 0]
 [[30, 20, 10]] -> [0, 0, 0]
@@ -124,7 +139,8 @@ cases = '''
 
 [84]
 name = "largest_rectangle_area"
-args = ["heights"]
+args = ["heights: int[]"]
+gives = "int"
 cases = '''
 [[2, 4, 3, 1]] -> 6
 [[1, 2, 3, 4, 5]] -> 9
@@ -134,7 +150,8 @@ cases = '''
 
 [704]
 name = "search"
-args = ["nums", "target"]
+args = ["nums: int[]", "target: int"]
+gives = "int"
 cases = '''
 [[2, 5, 8, 12, 16, 23, 38, 45], 23] -> 5
 [[1, 3], 2] -> -1
@@ -144,7 +161,8 @@ cases = '''
 
 [128]
 name = "longest_consecutive"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "int"
 cases = '''
 [[9, 1, 8, 2, 7, 3, 6]] -> 4
 [[12, 5, 13, 4, 3, 11]] -> 3
@@ -154,7 +172,8 @@ cases = '''
 
 [875]
 name = "min_eating_speed"
-args = ["piles", "h"]
+args = ["piles: int[]", "h: int"]
+gives = "int"
 cases = '''
 [[4, 9, 2], 5] -> 4
 [[10], 10] -> 1
@@ -163,7 +182,8 @@ cases = '''
 
 [1011]
 name = "ship_within_days"
-args = ["weights", "days"]
+args = ["weights: int[]", "days: int"]
+gives = "int"
 cases = '''
 [[1, 2, 3, 4, 5], 2] -> 9
 [[7, 1, 1], 1] -> 9
@@ -172,7 +192,8 @@ cases = '''
 
 [56]
 name = "merge"
-args = ["intervals"]
+args = ["intervals: int[][]"]
+gives = "int[][]"
 order = "any"
 cases = '''
 [[[1, 4], [3, 6], [8, 10], [9, 12], [14, 15]]] -> [[1, 6], [8, 12], [14, 15]]
@@ -182,7 +203,8 @@ cases = '''
 
 [435]
 name = "erase_overlap_intervals"
-args = ["intervals"]
+args = ["intervals: int[][]"]
+gives = "int"
 cases = '''
 [[[1, 4], [3, 5], [5, 8]]] -> 1
 [[[1, 10], [2, 3], [4, 5]]] -> 1
@@ -192,7 +214,8 @@ cases = '''
 
 [1235]
 name = "job_scheduling"
-args = ["start", "end", "profit"]
+args = ["start: int[]", "end: int[]", "profit: int[]"]
+gives = "int"
 cases = '''
 [[1, 2, 5, 10], [4, 9, 8, 13], [2, 10, 3, 4]] -> 14
 [[1, 1], [2, 2], [5, 6]] -> 6
@@ -201,7 +224,8 @@ cases = '''
 
 [253]
 name = "min_meeting_rooms"
-args = ["intervals"]
+args = ["intervals: int[][]"]
+gives = "int"
 cases = '''
 [[[1, 4], [2, 5], [4, 6]]] -> 2
 [[[1, 10], [2, 9], [3, 8]]] -> 3
@@ -211,7 +235,8 @@ cases = '''
 
 [994]
 name = "oranges_rotting"
-args = ["grid"]
+args = ["grid: int[][]"]
+gives = "int"
 cases = '''
 [[[2, 1, 0], [1, 1, 1]]] -> 3
 [[[2, 1, 1, 1, 2]]] -> 2
@@ -221,7 +246,8 @@ cases = '''
 
 [743]
 name = "network_delay_time"
-args = ["times", "n", "k"]
+args = ["times: int[][]", "n: int", "k: int"]
+gives = "int"
 cases = '''
 [[[1, 2, 9], [1, 3, 2], [3, 2, 3]], 3, 1] -> 5
 [[[1, 2, 1]], 2, 2] -> -1
@@ -230,7 +256,8 @@ cases = '''
 
 [200]
 name = "num_islands"
-args = ["grid"]
+args = ["grid: int[][]"]
+gives = "int"
 cases = '''
 [[[1, 1, 0], [0, 0, 1], [1, 0, 1]]] -> 3
 [[[1, 0], [0, 1]]] -> 2
@@ -240,6 +267,7 @@ cases = '''
 [102]
 name = "level_order"
 args = ["root: tree"]
+gives = "int[][]"
 cases = '''
 [[1, 2, 3, 4, null, null, 5]] -> [[1], [2, 3], [4, 5]]
 [[7]] -> [[7]]
@@ -249,6 +277,7 @@ cases = '''
 [104]
 name = "max_depth"
 args = ["root: tree"]
+gives = "int"
 cases = '''
 [[1, 2, 3, 4, 5]] -> 3
 [[1, null, 2, null, 3]] -> 3
@@ -258,6 +287,7 @@ cases = '''
 [543]
 name = "diameter_of_binary_tree"
 args = ["root: tree"]
+gives = "int"
 cases = '''
 [[1, 2, 3, 4, 5]] -> 3
 [[1, 2, null, 3, 4, 5, null, null, 6]] -> 4
@@ -266,7 +296,8 @@ cases = '''
 
 [207]
 name = "can_finish"
-args = ["n", "prerequisites"]
+args = ["n: int", "prerequisites: int[][]"]
+gives = "bool"
 cases = '''
 [2, [[1, 0]]] -> true
 [2, [[1, 0], [0, 1]]] -> false
@@ -276,7 +307,8 @@ cases = '''
 
 [797]
 name = "all_paths"
-args = ["graph"]
+args = ["graph: int[][]"]
+gives = "int[][]"
 order = "any"
 cases = '''
 [[[1, 2, 3], [3], [3], []]] -> [[0, 1, 3], [0, 2, 3], [0, 3]]
@@ -286,7 +318,8 @@ cases = '''
 
 [78]
 name = "subsets"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "int[][]"
 order = "deep"
 cases = '''
 [[1, 2]] -> [[], [1], [2], [1, 2]]
@@ -296,7 +329,8 @@ cases = '''
 
 [39]
 name = "combination_sum"
-args = ["candidates", "target"]
+args = ["candidates: int[]", "target: int"]
+gives = "int[][]"
 order = "deep"
 cases = '''
 [[2, 4, 5], 9] -> [[4, 5], [2, 2, 5]]
@@ -306,7 +340,8 @@ cases = '''
 
 [322]
 name = "coin_change"
-args = ["coins", "amount"]
+args = ["coins: int[]", "amount: int"]
+gives = "int"
 cases = '''
 [[1, 3, 4], 6] -> 2
 [[2, 5], 11] -> 4
@@ -316,7 +351,8 @@ cases = '''
 
 [70]
 name = "climb_stairs"
-args = ["n"]
+args = ["n: int"]
+gives = "int"
 cases = '''
 [4] -> 5
 [10] -> 89
@@ -325,7 +361,8 @@ cases = '''
 
 [198]
 name = "rob"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "int"
 cases = '''
 [[2, 7, 9, 3, 1]] -> 12
 [[5, 1, 1, 5]] -> 10
@@ -334,7 +371,8 @@ cases = '''
 
 [516]
 name = "longest_palindrome_subseq"
-args = ["s"]
+args = ["s: string"]
+gives = "int"
 cases = '''
 ["agbcba"] -> 5
 ["bxabb"] -> 3
@@ -343,7 +381,8 @@ cases = '''
 
 [125]
 name = "is_palindrome"
-args = ["s"]
+args = ["s: string"]
+gives = "bool"
 cases = '''
 ["No lemon, no melon"] -> true
 ["0P"] -> false
@@ -353,7 +392,8 @@ cases = '''
 
 [215]
 name = "find_kth_largest"
-args = ["nums", "k"]
+args = ["nums: int[]", "k: int"]
+gives = "int"
 cases = '''
 [[5, 1, 9, 3, 8, 7], 3] -> 7
 [[4, 4, 4], 2] -> 4
@@ -362,7 +402,8 @@ cases = '''
 
 [378]
 name = "kth_smallest"
-args = ["matrix", "k"]
+args = ["matrix: int[][]", "k: int"]
+gives = "int"
 cases = '''
 [[[1, 4], [2, 6]], 3] -> 4
 [[[1, 2, 3], [2, 3, 4], [3, 4, 5]], 5] -> 3
@@ -371,7 +412,8 @@ cases = '''
 
 [347]
 name = "top_k_frequent"
-args = ["nums", "k"]
+args = ["nums: int[]", "k: int"]
+gives = "int[]"
 order = "any"
 cases = '''
 [[4, 4, 4, 2, 2, 9], 2] -> [4, 2]
@@ -381,7 +423,8 @@ cases = '''
 
 [217]
 name = "contains_duplicate"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "bool"
 cases = '''
 [[3, 1, 3]] -> true
 [[1, 2, 3]] -> false
@@ -390,7 +433,8 @@ cases = '''
 
 [49]
 name = "group_anagrams"
-args = ["words"]
+args = ["words: string[]"]
+gives = "string[][]"
 order = "deep"
 cases = '''
 [["tea", "cat", "ate", "dog", "act"]] -> [["tea", "ate"], ["cat", "act"], ["dog"]]
@@ -400,7 +444,8 @@ cases = '''
 
 [239]
 name = "max_sliding_window"
-args = ["nums", "k"]
+args = ["nums: int[]", "k: int"]
+gives = "int[]"
 cases = '''
 [[4, 1, 3, 5, 2], 3] -> [4, 5, 5]
 [[7, 2, 4, 1], 2] -> [7, 4, 4]
@@ -409,7 +454,8 @@ cases = '''
 
 [992]
 name = "subarrays_with_k_distinct"
-args = ["nums", "k"]
+args = ["nums: int[]", "k: int"]
+gives = "int"
 cases = '''
 [[1, 2, 1, 3], 2] -> 4
 [[5, 5], 1] -> 3
@@ -418,7 +464,8 @@ cases = '''
 
 [904]
 name = "total_fruit"
-args = ["fruits"]
+args = ["fruits: int[]"]
+gives = "int"
 cases = '''
 [[3, 3, 3, 1, 2, 1, 1, 2]] -> 5
 [[1, 2, 1, 3, 3]] -> 3
@@ -427,7 +474,8 @@ cases = '''
 
 [238]
 name = "product_except_self"
-args = ["nums"]
+args = ["nums: int[]"]
+gives = "int[]"
 cases = '''
 [[2, 3, 4]] -> [12, 8, 6]
 [[0, 5, 2]] -> [10, 0, 0]
@@ -436,8 +484,8 @@ cases = '''
 
 [303]
 class = "NumArray"
-args = ["nums"]
-methods = ["sum_range(left, right)"]
+args = ["nums: int[]"]
+methods = ["sum_range(left: int, right: int) -> int"]
 cases = '''
 [["NumArray", [2, 5, 1, 3]], ["sum_range", 1, 3], ["sum_range", 0, 0]] -> [null, 9, 2]
 [["NumArray", [-1, 1]], ["sum_range", 0, 1]] -> [null, 0]
@@ -445,8 +493,8 @@ cases = '''
 
 [307]
 class = "NumArray"
-args = ["nums"]
-methods = ["update(index, value)", "sum_range(left, right)"]
+args = ["nums: int[]"]
+methods = ["update(index: int, value: int)", "sum_range(left: int, right: int) -> int"]
 cases = '''
 [["NumArray", [2, 5, 1, 3]], ["sum_range", 1, 3], ["update", 1, 9], ["sum_range", 1, 3]] -> [null, 9, null, 13]
 [["NumArray", [7]], ["update", 0, 1], ["sum_range", 0, 0]] -> [null, null, 1]
@@ -454,8 +502,8 @@ cases = '''
 
 [146]
 class = "LRUCache"
-args = ["capacity"]
-methods = ["get(key)", "put(key, value)"]
+args = ["capacity: int"]
+methods = ["get(key: int) -> int", "put(key: int, value: int)"]
 cases = '''
 [["LRUCache", 2], ["put", 1, 10], ["put", 2, 20], ["get", 1], ["put", 3, 30], ["get", 2], ["get", 1]] -> [null, null, null, 10, null, -1, 10]
 [["LRUCache", 2], ["put", 1, 10], ["put", 2, 20], ["put", 1, 11], ["put", 3, 30], ["get", 1], ["get", 2]] -> [null, null, null, null, null, 11, -1]
@@ -464,7 +512,7 @@ cases = '''
 [295]
 class = "MedianFinder"
 args = []
-methods = ["add_num(num)", "find_median()"]
+methods = ["add_num(num: int)", "find_median() -> float"]
 cases = '''
 [["MedianFinder"], ["add_num", 5], ["find_median"], ["add_num", 2], ["find_median"], ["add_num", 9], ["find_median"]] -> [null, null, 5, null, 3.5, null, 5]
 [["MedianFinder"], ["add_num", 1], ["add_num", 1], ["add_num", 8], ["add_num", 9], ["find_median"]] -> [null, null, null, null, null, 4.5]
@@ -473,6 +521,7 @@ cases = '''
 [141]
 name = "has_cycle"
 args = ["head: cycle"]
+gives = "bool"
 cases = '''
 [[[3, 2, 0], 1]] -> true
 [[[1], 0]] -> true
@@ -502,7 +551,8 @@ cases = '''
 
 [54]
 name = "spiral_order"
-args = ["matrix"]
+args = ["matrix: int[][]"]
+gives = "int[]"
 cases = '''
 [[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]] -> [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
 [[[1], [2], [3]]] -> [1, 2, 3]
@@ -511,7 +561,7 @@ cases = '''
 
 [48]
 name = "rotate"
-args = ["matrix"]
+args = ["matrix: int[][]"]
 gives = "first"
 cases = '''
 [[[1, 2, 3], [4, 5, 6], [7, 8, 9]]] -> [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
@@ -521,7 +571,8 @@ cases = '''
 
 [289]
 name = "game_of_life"
-args = ["board"]
+args = ["board: int[][]"]
+gives = "int[][]"
 cases = '''
 [[[0, 1, 0], [0, 1, 0], [0, 1, 0]]] -> [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
 [[[1, 1], [1, 0]]] -> [[1, 1], [1, 1]]
@@ -530,7 +581,8 @@ cases = '''
 
 [567]
 name = "check_inclusion"
-args = ["s", "p"]
+args = ["s: string", "p: string"]
+gives = "bool"
 cases = '''
 ["tobacco", "cab"] -> true
 ["abba", "aab"] -> false

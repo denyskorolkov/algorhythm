@@ -41,11 +41,19 @@ function assemble(parts, chosen, names) {
   return lines(parts.code, null);
 }
 
-const namesFor = (engine, recipe, spec) =>
-  ({ ...engine.names, ...recipe.names, name: spec.name, args: spec.args.map((a) => a.split(":")[0]).join(", ") });
+// A call the way the code language writes it: kb/tests.toml says two_sum and int[], TypeScript says twoSum and number[].
+const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
+const spell = (name, kit) => (kit.names === "camel" ? camel(name) : name);
+const typed = (kind, kit) => (kind || "nothing").replace(/^\w+/, (w) => kit.types?.[w] ?? w);
+const written = (name, args, gives, kit) => ({
+  name: spell(name, kit), gives: typed(gives, kit),
+  args: args.map((a) => { const [arg, kind] = a.split(": "); return kit.stub.arg.replace("{name}", spell(arg, kit)).replace("{type}", typed(kind, kit)); }).join(", "),
+});
+const namesFor = (engine, recipe, spec, kit) =>
+  ({ ...engine.names, ...recipe.names, ...written(spec.name, spec.args, spec.gives === "first" ? "" : spec.gives, kit) });
 
 // [[lc, knobs that differ], …], the closest first. A knob that is not turned yet differs from everything.
 const neighbours = (engine, chosen, recipes, me) => Object.entries(recipes).filter(([lc]) => lc !== String(me))
   .map(([lc, r]) => [lc, Object.keys(engine.knobs).filter((k) => chosen[k] !== r.knobs[k])])
   .sort((a, b) => a[1].length - b[1].length || a[0] - b[0]);
-if (typeof module !== "undefined") module.exports = { tune, assemble, namesFor, neighbours };
+if (typeof module !== "undefined") module.exports = { tune, assemble, namesFor, neighbours, written };
