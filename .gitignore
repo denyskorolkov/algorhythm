@@ -1,4 +1,8 @@
+# LeetCode statements used for counting. They are not ours to publish.
 .cache/
+# built by python3 -m algorhythm.build
+dist/
 __pycache__/
-.DS_Store
 .venv/
+.DS_Store
+.claude/

@@ -1,4 +1,11 @@
-"""The knowledge base: TOML files in kb/, loaded once."""
+"""Everything the project knows, loaded from data files.
+
+kb/*.toml        facts with no words: phrases, arrows, problems, test cases
+kb/*.json        numbers counted by learn, evaluate, branches and links
+lang/<code>/     all the words, one folder per page language
+code/<name>/     skeletons, solutions and a runner, one folder per code language
+web/img/<set>/   pictures, one folder per set
+"""
 import json
 import re
 import tomllib
@@ -6,10 +13,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KB = ROOT / "kb"
+MAIN_LANG, MAIN_SET = "en", "ink"          # shown when the reader's language is unknown, and built into the page
 
 
-def _toml(name):
-    return tomllib.loads((KB / f"{name}.toml").read_text(encoding="utf-8"))
+def _toml(path):
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def _json(name):
@@ -17,28 +25,45 @@ def _json(name):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def _folders(path, main):
+    """Folder names, the main one first."""
+    return sorted((p.name for p in path.iterdir() if p.is_dir() and p.name[0] not in "._"), key=lambda n: (n != main, n))
+
+
+# ---------- facts ----------
 def markers():
-    return _toml("markers")
+    return _toml(KB / "markers.toml")
 
 
 def patterns():
-    return _toml("patterns")
-
-
-def antimarkers():
-    return _toml("antimarkers")["anti"]
-
-
-def problems():
-    return _toml("problems")["problem"]
-
-
-def pairs():
-    return _toml("problems")["pairs"]
+    return _toml(KB / "patterns.toml")
 
 
 def families():
-    return _toml("families")
+    """The families in the order the patterns mention them."""
+    return list(dict.fromkeys(p["family"] for p in patterns().values()))
+
+
+def antimarkers():
+    return _toml(KB / "antimarkers.toml")["anti"]
+
+
+def problems():
+    return _toml(KB / "problems.toml")["problem"]
+
+
+def pairs():
+    return _toml(KB / "problems.toml")["pairs"]
+
+
+def tests():
+    return _toml(KB / "tests.toml")
+
+
+def cases(text):
+    """`[args] -> answer` lines, both sides in JSON."""
+    return [dict(zip(("args", "want"), map(json.loads, line.split(" -> ")), strict=True))
+            for line in text.strip().splitlines()]
 
 
 def votes():
@@ -47,3 +72,29 @@ def votes():
 
 def compiled(table):
     return {key: re.compile(m["re"], re.I | re.A) for key, m in table.items()}
+
+
+# ---------- words, code, pictures ----------
+def languages(root=ROOT):
+    """{code: {file: table}}: every page language with all its words."""
+    return {name: {f.stem: _toml(f) for f in sorted((root / "lang" / name).glob("*.toml"))}
+            for name in _folders(root / "lang", MAIN_LANG)}
+
+
+def code(root=ROOT):
+    """{name: {name, engine, stub, run, skeletons, solutions}}: every code language."""
+    out = {}
+    for name in _folders(root / "code", "python"):
+        home = root / "code" / name
+        run = next(home.glob("run.*"), None)
+        out[name] = _toml(home / "language.toml") | {
+            "skeletons": {k: v.strip("\n") for k, v in _toml(home / "skeletons.toml").items()},
+            "solutions": {int(f.name[:4]): f.read_text(encoding="utf-8") for f in sorted((home / "solutions").glob("[0-9]*"))},
+            "run": run.read_text(encoding="utf-8") if run else ""}
+    return out
+
+
+def sets(root=ROOT):
+    """{name: {picture: path}}: every picture set."""
+    home = root / "web" / "img"
+    return {name: {p.stem: p for p in sorted((home / name).glob("*.webp"))} for name in _folders(home, MAIN_SET)}

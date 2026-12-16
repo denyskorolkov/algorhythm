@@ -1,0 +1,51 @@
+// Runs a reader's solution in a worker: the page stays alive and an endless loop can be stopped.
+// code/<name>/language.toml says which engine a language needs, code/<name>/run.* does the checking.
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const ENGINES = {
+  pyodide: {
+    size: 6,      // MB to download on the first run, shown to the reader
+    worker: (checker) => `
+      const ready = (async () => {
+        const { loadPyodide } = await import("${PYODIDE}pyodide.mjs");
+        const py = await loadPyodide({ indexURL: "${PYODIDE}" });
+        py.runPython(${JSON.stringify(checker)});
+        return py.globals.get("check_json");
+      })();
+      ready.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
+      onmessage = async ({ data }) => postMessage(JSON.parse((await ready)(...data)));`,
+  },
+};
+
+// Chrome refuses a module worker from a blob when the page is opened as a local file, but takes one from a data: address.
+const address = (code) => location.protocol === "file:" ? "data:text/javascript," + encodeURIComponent(code)
+  : URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+
+function makeRunner(engine, checker, seconds = 10) {
+  let worker = null, loaded = false, finish = null, timer = 0;
+  const end = (result, kill) => {
+    clearTimeout(timer);
+    if (kill) { worker?.terminate(); worker = null; loaded = false; }
+    finish?.(result);
+    finish = null;
+  };
+  const watch = () => { timer = setTimeout(() => end({ slow: seconds }, true), seconds * 1000); };
+  return {
+    stop: () => end({ stopped: true }, true),
+    // tell("loading" | "running") reports progress; resolves to { rows }, { error }, { slow }, { failed } or { stopped }
+    run(source, spec, cases, reference, tell) {
+      if (!worker) {
+        worker = new Worker(address(ENGINES[engine].worker(checker)), { type: "module" });
+        worker.onerror = () => end({ failed: true }, true);
+        worker.onmessage = ({ data }) => {
+          if (data.ready) { loaded = true; if (finish) { tell("running"); watch(); } }
+          else end(data, data.failed);
+        };
+      }
+      return new Promise((resolve) => {
+        finish = resolve;
+        worker.postMessage([source, JSON.stringify(spec), JSON.stringify(cases), reference]);
+        if (loaded) { tell("running"); watch(); } else tell("loading");
+      });
+    },
+  };
+}

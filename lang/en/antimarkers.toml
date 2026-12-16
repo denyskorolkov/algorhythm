@@ -1,0 +1,116 @@
+# broken = what goes wrong. fix = what to do instead.
+
+[window-negative]
+name = "a sum and negative numbers"
+broken = "You grew the window and the sum went down. There is no telling whether to shrink or to grow."
+fix = "Compute prefix sums and look for the difference in memory."
+
+[window-subsequence]
+name = "subsequence"
+broken = "The piece is not contiguous: two boundaries, l and r, are not enough to describe it."
+fix = "Use the state “best answer for the first i”: take the element or skip it."
+
+[window-exactly]
+name = "exactly k"
+broken = "“Exactly k” is not monotonic: while shrinking the window you can jump past it."
+fix = "Count “at most k” minus “at most k−1”."
+
+[window-max]
+name = "maximum of every window"
+broken = "The maximum left the window on the left, and the counter does not know the next one."
+fix = "Keep a decreasing monotonic queue inside the window."
+
+[pointers-indices]
+name = "no order, and you need indexes"
+broken = "Without order the sum does not tell you which pointer to move. Sorting loses the indexes."
+fix = "Remember the value and its index, then ask for the complement."
+
+[pointers-subsequence]
+name = "a palindrome, but a subsequence"
+broken = "The ends did not match, and it is unclear which one to drop."
+fix = "Try both and remember the answer for each pair of boundaries."
+
+[hash-constant]
+name = "O(1) memory"
+broken = "The memory is taken away, there is nowhere to keep what you saw."
+fix = "Order replaces memory: two pointers."
+
+[hash-topk]
+name = "k most frequent"
+broken = "The frequencies are counted, but the memory does not know who is on top."
+fix = "Keep a heap of size k on top of the frequencies."
+
+[binary-unsorted]
+name = "no order"
+broken = "The middle says nothing about the halves, so you cannot throw one out."
+fix = "Put everything into a set and ask about neighboring values."
+
+[bfs-weights]
+name = "edges have different weights"
+broken = "The closest by number of steps can be farther by cost."
+fix = "Replace the queue with a heap and take the cheapest node. That is Dijkstra."
+
+[bfs-allpaths]
+name = "all paths, not the shortest"
+broken = "seen cuts off a path that arrived second, and you need that one too."
+fix = "Mark a node only while you are in its branch, then remove the mark."
+
+[dfs-shortest]
+name = "shortest path or level"
+broken = "Going deep finds a long path first and does not know that it is long."
+fix = "Go in layers: the first arrival is the shortest."
+
+[topo-undirected]
+name = "edges without direction"
+broken = "There is no “before” and “after”, so the in-degree means nothing."
+fix = "A plain walk with seen."
+
+[backtracking-count]
+name = "a number, not a list"
+broken = "You would list a billion variants for the sake of one number."
+fix = "Add up the answers to smaller subproblems and remember them."
+
+[dp-list]
+name = "return the variants themselves"
+broken = "The table stores a number or the best answer, the variants themselves are lost."
+fix = "Choose, go deeper, undo."
+
+[stack-generate]
+name = "build all the brackets"
+broken = "A stack checks a finished string but cannot invent one."
+fix = "Add one bracket at a time while the string stays valid."
+
+[intervals-weighted]
+name = "intervals have a price"
+broken = "Greedy takes the one that ends first and loses the expensive one."
+fix = "Sort by end and choose: take the interval or skip it."
+
+[prefix-update]
+name = "the array changes between queries"
+broken = "One change spoils every prefix to the right."
+fix = "You need a structure with updates: a Fenwick tree or a segment tree."
+
+[linked-random]
+name = "a pointer to a random place"
+broken = "The copy of the node that random points to may not exist yet."
+fix = "Memory: old node → new node."
+
+[matrix-walk]
+name = "you walk over the cells"
+broken = "The order of the walk depends on the content, so a fixed one does not work."
+fix = "The cell became a graph node: a queue and seen."
+
+[matrix-simultaneous]
+name = "all cells at once"
+broken = "A neighbor reads the new value instead of the old one."
+fix = "Read from a copy, write to the original."
+
+[heap-sorted]
+name = "the data is already sorted"
+broken = "The heap rebuilds the order you were already given."
+fix = "Look for the boundary by halving."
+
+[design-stream]
+name = "median or k-th in a stream"
+broken = "A dictionary and a list do not remember who is in the middle."
+fix = "Two heaps facing each other."

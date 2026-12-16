@@ -1,62 +1,65 @@
 # Algorhythm
 
-Читаем условие задачи и по словам узнаём алгоритм. Маркер голосует за паттерн, антимаркер снимает голос и показывает, куда уходить.
+Some words in a LeetCode statement give away the algorithm. Others look the same and lead you into the wrong one.
 
-## Открыть
+Algorhythm reads the statement, highlights both kinds, and lets you check your solution on the same page.
 
-Страница лежит в одном файле и работает без сети: `dist/algorhythm.html`.
+[Русская версия](README.ru.md)
 
-## Что где лежит
+- A **marker** is a phrase that votes for a pattern: "contiguous subarray" votes for a sliding window.
+- An **antimarker** takes the vote back: `-1000 <= nums[i]` breaks the window and sends you to prefix sums.
 
-| Файл | Что внутри |
-|---|---|
-| `kb/markers.toml` | 37 маркеров: фраза (regex), куда смотреть (дали, спросили, ограничили), за какие паттерны может голосовать, почему |
-| `kb/antimarkers.toml` | 23 антимаркера: какой паттерн ломается, куда уходить, что именно ломается |
-| `kb/patterns.toml` | 16 паттернов: инвариант, проверка перед стартом, что меняется, скелет, задачи |
-| `kb/families.toml` | 4 семьи: что у паттернов общего |
-| `kb/problems.toml` | 54 задачи в пересказе и пары «похожая, но другая» |
-| `algorhythm/detect.py` | детектор целиком, 36 строк |
-| `algorhythm/traces.py` | прогоны для плеера: рабочие и сломанные |
-| `web/` | шаблон страницы, стили, скрипт, рисунки |
+## What is on the page
 
-Файлы `kb/*.json` создаёт код, руками их не правим.
+- **Read.** 54 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
+- **Write and run.** Every problem has a Python editor and ready tests, and you can add your own. The code runs in your browser with [Pyodide](https://pyodide.org).
+- **Patterns.** 16 patterns with the invariant each one keeps, and step-by-step runs on inputs that work and inputs that break it.
+- **Train.** Read a statement, name the pattern, see what you mix up.
+- **Detector.** How the votes were counted, and where not to trust them.
 
-## Добавить маркер
+The page speaks English and Russian.
 
-1. Опиши его в `kb/markers.toml`. В `for` перечисли паттерны, за которые он имеет право голосовать.
-2. Посчитай силу голосов на корпусе:
+## Open it
 
-```bash
-python3 -m algorhythm.learn
-```
-
-3. Посмотри, стало ли лучше на невиданных задачах:
-
-```bash
-python3 -m algorhythm.evaluate
-```
-
-4. Проверь и пересобери страницу:
-
-```bash
-python3 -m unittest discover tests
-```
+You need Python 3.11 or newer. There is nothing to install.
 
 ```bash
 python3 -m algorhythm.build
 ```
 
-Проверено на Python 3.14, сторонних библиотек нет. Pillow нужен только для нарезки рисунков (`algorhythm.crop`). Node нужен только тесту, который сверяет детектор на странице с питоновским.
+Then open `dist/index.html`. It is one file that works offline. The internet is needed for two things: the fonts, and Python for the Run button (about 6 MB on the first run).
 
-## Корпус
+## How good is the detector
 
-2869 условий LeetCode с тегами берутся из открытого набора `newfacade/LeetCodeDataset` и лежат в `.cache/`. Это чужие тексты, в git и на страницу они не попадают, на страницу идут только подсчёты.
+We took 2114 LeetCode problems with tags, counted the votes on 1595 and tested on the other 519.
 
-Каждая четвёртая задача отложена и в подсчёте голосов не участвует.
-
-| На 519 отложенных задачах | Первое место | Первая тройка |
+| On 519 unseen problems | First place | Top three |
 |---|---|---|
-| Детектор | 50% | 76% |
-| Всегда называть самые частые паттерны | 28% | 62% |
+| Detector | 50% | 76% |
+| Always naming the most common patterns | 28% | 62% |
 
-Антимаркеры пока не дали прироста на отложенных задачах: 44 верных первых места из 72 вместо 45. На обучающих дали: 166 из 260 вместо 158.
+Two things to know before you trust these numbers:
+
+- Antimarkers explain mistakes, but we have not proven that they improve accuracy. On unseen problems, first place was right 44 times out of 72 with them and 45 without.
+- We looked at the test problems several times along the way, so 50% and 76% may be slightly too high.
+
+## What is where
+
+| Path | What is inside |
+|---|---|
+| `kb/*.toml` | facts without words: phrases, arrows between patterns, problems, test cases |
+| `kb/*.json` | counted by the code, never edited by hand |
+| `lang/<language>/` | every word of the page, one folder per language |
+| `code/<language>/` | skeletons, solutions and the test runner, one folder per code language |
+| `web/img/<set>/` | pictures, one folder per set |
+| `algorhythm/detect.py` | the whole detector, 36 lines |
+| `algorhythm/traces.py` | the recorded step-by-step runs |
+| `web/` | the page template, styles and scripts |
+
+Want to add a marker, a language or a picture set? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Where the data comes from
+
+- The votes are counted on the open dataset [newfacade/LeetCodeDataset](https://huggingface.co/datasets/newfacade/LeetCodeDataset). The statements belong to their authors, so they are not in this repository and not on the page. Only the counts are.
+- The 54 problems are retold, the solutions are ours, and so is the data in the tests. Each problem links to the original on LeetCode. This project is not affiliated with LeetCode.
+- The pictures were made with ChatGPT and Gemini.

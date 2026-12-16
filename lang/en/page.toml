@@ -1,0 +1,201 @@
+# Words of the page itself. {x} is filled in by web/app.js, **x** is bold.
+# A phrase with a number has one form per plural category of the language (Intl.PluralRules).
+
+name = "English"
+
+[page]
+title = "Algorhythm: the words that give away the algorithm"
+description = "A LeetCode pattern trainer. The page reads a problem statement, highlights the phrases that give away the algorithm, crosses out the ones that cancel it, and shows where to go instead."
+
+[nav]
+label = "Sections"
+read = "Read"
+patterns = "Patterns"
+train = "Train"
+how = "Detector"
+lang = "Page language"
+art = "Pictures"
+prog = "Code language"
+
+[read]
+title = "Which words give away the algorithm"
+problem = "Problem"
+pair = "Looks the same, but isn't: {lc}"
+own = "Your own statement"
+back = "Back to the problems"
+paste = "Paste a statement in English, limits included: half of the antimarkers hide there"
+ownlabel = "Text of your own statement"
+private = "The text stays here. It is read right on this page."
+retold = "retold"
+empty = "Paste a text above and the markers will show up here."
+silent = "No markers"
+silentwhy = "The score rests on habit alone. Time to look for restrictions and count the complexity."
+open = "Open the pattern"
+habit = "head start of common ones"
+vote = "marker vote"
+added = "came by an arrow"
+removed = "taken away"
+fair = "Works too, but we teach another answer: {name}."
+miss = "The detector got this one wrong: {name}."
+given = "What you are given"
+asked = "What you are asked"
+limits = "What is restricted"
+cancelled = "What is cancelled"
+nomarkers = "no markers"
+noanti = "no antimarkers"
+stay = "{name}: not that simple"
+
+[why]
+marker = "Marker “{name}”"
+anti = "Antimarker “{name}”"
+demo = "Watch it break"
+open = "Open {name}"
+go = "Go to {name}"
+few = "Problems like this in the corpus: {n}. Too few to count, so this antimarker rests on theory."
+compare = "Similar problems without this phrase and with it ({n} with it)"
+without = "{name}, without"
+with = "{name}, with it"
+share = { one = "Share of the pattern in the {n} problem with this phrase. Grey: in all problems", other = "Share of the pattern among {n} problems with this phrase. Grey: among all problems" }
+all = "among all"
+byhand = "The corpus has no problems about designing structures, so this vote was set by hand."
+none = "none"
+
+[solve]
+title = "Write a solution and check it"
+code = "Code"
+editor = "Code of the solution. Tab indents. Press Esc and then Tab to leave the field."
+tests = "Tests"
+testhelp = "One line is one test: [arguments] -> answer. Add your own. Leave the answer out and the ready solution will compute it."
+run = "Run"
+stop = "Stop"
+show = "Show a solution"
+hide = "Back to my code"
+reset = "Start over"
+private = "Your code runs in this browser and is never sent anywhere. The first run downloads {name}, about {size} MB."
+loading = "Loading {name}."
+running = "Checking."
+passed = { one = "{n} test out of {all} passed.", other = "{n} tests out of {all} passed." }
+all = { one = "The only test passed.", other = "All {n} tests passed." }
+slow = { one = "Stopped: it took longer than {n} second. Looks like an endless loop.", other = "Stopped: it took longer than {n} seconds. Looks like an endless loop." }
+failed = "Could not load {name}. The first run needs the internet."
+badtest = "Line {line} does not look like a test: {text}"
+input = "Input"
+want = "Expected"
+got = "Got"
+error = "Error"
+printed = "Printed"
+good = "passed"
+bad = "failed"
+
+[patterns]
+title = "16 patterns and the ways out of them"
+intro = "An arrow is an antimarker: a phrase after which the pattern breaks and you have to move to another one. Pick a pattern to see its arrows."
+here = "go here"
+check = "Check before you start"
+knobs = "What changes from problem to problem"
+voters = "What votes for it"
+with = "with it"
+byhand = "vote set by hand"
+skeleton = "Skeleton"
+copy = "Copy"
+copied = "Copied"
+nocopy = "Didn't work, select the text"
+problems = "Problems"
+breaks = "When it breaks and where to go"
+nobreaks = "No antimarkers of its own yet"
+theory = { one = "{n} such problem in the corpus, rests on theory", other = "{n} such problems in the corpus, rests on theory" }
+into = "You get here from:"
+
+[player]
+works = "It works"
+breaking = "Break it: {name}"
+back = "Step back"
+forward = "Step forward"
+step = "Step"
+ok = "The invariant holds"
+broken = "The invariant is broken"
+answer = "Answer: {got}"
+wrong = "Got: {got}, correct: {want}"
+play = "Play"
+pause = "Pause"
+again = "Replay"
+price = "price {n}"
+
+[train]
+title = "Read it and name the pattern"
+right = "Correct: {name}."
+fair = "That solves it too, but this one is closer: {name}."
+wrong = "Not this one: the answer is {name}."
+next = "Next"
+study = "Study the pattern"
+solve = "Write a solution"
+hint = "Highlight the markers"
+hinted = "Markers are shown"
+known = "recognized"
+streak = "in a row"
+best = "best streak"
+mix = "You mix up most often: {a} and {b}."
+
+[how]
+title = "A marker gives a vote, an antimarker takes it back"
+marker = "A marker is a phrase in the statement that makes a pattern clearly more likely than usual. An antimarker is a phrase after which that same pattern breaks. Every antimarker has an address: where to go instead."
+votes = "A human decided which pattern a marker may vote for, and why. How strong the vote is was counted on real LeetCode problems with tags."
+pens = "A yellow highlighter marks lines, a black marker crosses them out, an arrow leads to a new line"
+three = "correct pattern in the top three"
+first = "correct pattern in first place"
+tested = "Tested on {n} problems that were not used to count the votes. Always naming the most common patterns would give {three} and {first}."
+moves = "The whole detector in three moves"
+move1 = "Find the phrases. Look in three places: what you are given, what you are asked, what is restricted."
+move2 = "Add up the votes. Common patterns get a head start. That is habit, not evidence."
+move3 = "Check the antimarkers. If one fires, take the vote away and move it along the arrow."
+tie = "The highest score wins. On a tie, the text beats the habit."
+
+[curve]
+title = { one = "{n} marker out of {all} is enough", other = "{n} markers out of {all} are enough" }
+note = "We add markers one at a time, the most useful one first. The first ten: {list}. After that the accuracy barely grows."
+quote = "“{name}”"
+label = "How accuracy grows with the number of markers"
+table = "Table"
+step = "Step"
+marker = "Marker"
+first = "First"
+three = "Top three"
+habit = "habit only"
+enough = "the full set is no better from here"
+linethree = "in the top three"
+linefirst = "in first place"
+axis = "number of markers"
+tip = "{step}. {name}: top three {three}, first place {first}"
+
+[slopes]
+title = "Antimarkers in the data: where the problems go"
+intro = "White dot: share of the pattern among similar problems without the phrase. Colored dot: with the phrase. On the left is the pattern being cancelled, on the right the one the arrow points to."
+count = { one = "{n} problem", other = "{n} problems" }
+note = { one = "Shown are the antimarkers with at least 8 problems. {n} more is rarer or does not change the pattern, its numbers are on the pattern card.", other = "Shown are the antimarkers with at least 8 problems. {n} more are rarer or do not change the pattern, their numbers are on the pattern cards." }
+stays = "{list}: the pattern on the left did not drop here. The arrow adds a second option instead of cancelling the first."
+
+[families]
+title = "What they share: four ideas behind 16 patterns"
+
+[fork]
+title = { one = "{n} solution out of {all} has no branches at all", other = "{n} solutions out of {all} have no branches at all" }
+text = "Counted on the syntax tree of the code, helper functions included. We started with a guess of 9 such problems: all 9 were confirmed, and 139 and 1329 joined them. They share one thing: the order of the steps is known in advance, and the values change only the state. The condition did not disappear, it hides inside max, get or any."
+ask = "A question to ask before any problem: does the data change the **state** or the **route**? If only the state, one formula in a loop is enough."
+strip = "LeetCode problem numbers. Yellow: no if and no while in the code. The rest are sorted by the number of branches."
+count = "{name}: branches {count}"
+
+[limits]
+title = "What to take with a grain of salt"
+anti = { one = "Antimarkers explain mistakes, but better accuracy is not proven yet. On the training problems, first place was right {n} time out of {all} with them and {before} without. On unseen problems, {unseen} out of {unseenall} with them and {unseenbefore} without.", other = "Antimarkers explain mistakes, but better accuracy is not proven yet. On the training problems, first place was right {n} times out of {all} with them and {before} without. On unseen problems, {unseen} out of {unseenall} with them and {unseenbefore} without." }
+peeked = "We looked at the test problems several times along the way, so {first} and {three} may be slightly too high."
+tags = "We treat LeetCode tags as the correct answer. People set them, a problem usually has several, and any of them counts as a hit."
+bylabel = "The corpus has no tag for intervals, so those problems were labeled by hand. It has no problems about designing structures at all."
+retold = "The problems on this page are retold. Accuracy was not measured on them, only on the real statements."
+english = "The detector reads only English statements."
+
+[foot]
+base = "Inside: {patterns}, {markers}, {anti} and {problems}. The votes were counted on {trained} problems from the open dataset newfacade/LeetCodeDataset."
+patterns = { one = "{n} pattern", other = "{n} patterns" }
+markers = { one = "{n} marker", other = "{n} markers" }
+anti = { one = "{n} antimarker", other = "{n} antimarkers" }
+problems = { one = "{n} problem", other = "{n} problems" }

@@ -1,0 +1,174 @@
+# Words for the step-by-step runs. {x} is filled in by algorhythm/traces.py.
+# title and the answers are messages too. mem = the caption of the memory under the picture.
+
+[hash]
+title = "Two Sum, target {target}"
+mem = "memory: number → index"
+hit = "x = {x}. Is {need} in memory? Yes, at index {at}."
+miss = "x = {x}. Is {need} in memory? No, remember {x}."
+
+[prefix]
+title = "How many pieces have the sum {k}"
+mem = "prefixes: value → times"
+hit = "prefix = {prefix}. Have we seen {need}? Yes, found a piece. Total {total}."
+miss = "prefix = {prefix}. Have we seen {need}? No."
+
+[prefix-update]
+title = "The prefixes are ready, and then the array changes"
+mem = "prefixes"
+before = "Sum from 1 to 3: {a} − {b} = {sum}. Correct."
+update = "An update arrives: nums[1] = 9. Every prefix to the right is out of date."
+after = "The same sum from the old prefixes: {old}. But the array already holds {now}."
+
+[stack]
+title = "How many days until it gets warmer"
+mem = "waiting for an answer (values decrease)"
+answers = "{x}°. Answered: {who}."
+waited = "{t}° waited {days}"
+waits = "{x}°. Answered nobody, joined the ones waiting."
+
+[intervals]
+title = "Merge overlapping intervals"
+mem = "kept"
+merge = "{new} started before the last one ended. Merge: {last}."
+keep = "{new} overlaps nothing. Keep it as a separate one."
+
+[intervals-weighted]
+title = "The same intervals, but with a price"
+mem = "taken"
+take = "Take {new}: it ends first. Total {total}."
+skip = "{new} for {price} overlaps a taken one. Skip it."
+better = "But {best} was possible."
+
+[linked]
+title = "The middle of a list in one pass"
+start = "Both stand at the start."
+step = "slow made {slow}, fast made {fast}: exactly twice as many."
+
+[two-pointers]
+title = "A pair with the sum {target}, the array is sorted"
+title-unsorted = "The same code, but no order. Sum {target}"
+found = "{a} + {b} = {target}. Found it."
+low = "{a} + {b} = {sum}, too small, no partner can save {a}."
+high = "{a} + {b} = {sum}, too big, throw out {b}."
+met = "The pointers met."
+lost = "But the pair {a} + {b} was there, we threw it out earlier."
+none = "no pair"
+
+[window]
+title = "The longest piece without repeats"
+mem = "in the window"
+add = "Added {x}."
+shrink = "A repeat, shrank on the left by {cut}."
+now = "Window “{piece}”, best {best}."
+
+[window-negative]
+title = "The shortest piece with a sum of at least {target}, but there is a minus"
+mem = "sum of the window"
+add = "Added {x}, sum {total}."
+drop = "The window grew, but the sum went down."
+enough = "Enough: length {length}. Shrank it, sum {total}, stopped."
+stop = "The code did not shrink further: the sum {total} is less than {target}. But without −4 it would be {target} again."
+length = "length {n}"
+
+[window-subsequence]
+title = "The longest increasing subsequence, but with a window"
+now = "Window {piece}, best {best}."
+torn = "9 broke the piece, and a window cannot skip it."
+right = "The correct answer takes 2, 3, 4, 8 and steps over 9."
+
+[binary-search]
+title = "Find {target} in a sorted array"
+title-unsorted = "The same code, but no order"
+yes = "Middle {mid}: {mid} ≥ {target}? Yes, the boundary is here or to the left."
+no = "Middle {mid}: {mid} ≥ {target}? No, the boundary is to the right."
+found = "One candidate left: {x}. That is it."
+lost = "One candidate left: {x}. And we threw out {target} together with a half."
+index = "index {i}"
+none = "not found"
+
+[bfs]
+title = "The shortest path from S to E"
+layer = "Layer {layer}: cells {count}."
+exit = "Layer {layer}: the exit is here. The first arrival is the shortest."
+steps = { one = "{n} step", other = "{n} steps" }
+
+[bfs-weights]
+title = "The roads have different lengths, and BFS counts steps"
+mem = "path → price"
+start = "Start at A. Queue: A."
+layer1 = "Layer 1: B and C. For BFS they are equally close, but the real prices are 9 and 2."
+layer2 = "Layer 2: B got to D first. The path is accepted, price 10."
+late = "The path through C costs 5, but D is already marked in seen."
+price = "price {n}"
+
+[dfs]
+title = "Depth of a tree"
+mem = "ready answers"
+enter = "Entered {node}. Its answer is not known yet."
+leave = "Left {node}: the subtree is done, depth {depth}."
+
+[dfs-shortest]
+title = "The shortest path from A to D, but going deep"
+start = "Start at A."
+deep = "Went deep through B."
+deeper = "Even deeper, to C."
+arrived = "Reached D in 3 steps and were happy."
+shorter = "But through E it was 2 steps. Going deep does not know that its path is long."
+steps = { one = "{n} step", other = "{n} steps" }
+
+[topo]
+title = "In what order to get dressed"
+title-undirected = "Roads without direction"
+mem = "waiting for dependencies"
+free = "Free of dependencies: {who}."
+stuck = "Free of dependencies: nobody. The queue is empty from the start."
+take = "Took {node}. Ready now: {ready}."
+take-last = "Took {node}. Ready now: nobody."
+all-linked = "A, B, C: all connected"
+no-order = "empty order"
+
+# The labels on the picture. Keep them under 8 letters.
+[topo.names]
+socks = "socks"
+pants = "pants"
+shoes = "shoes"
+laces = "laces"
+
+[backtracking]
+title = "All subsets of a, b, c"
+mem = "path"
+write = "Wrote down {path}."
+undo = "Undid {x}. path is {path} again, as before the branch."
+variants = { one = "{n} variant", other = "{n} variants" }
+
+[matrix]
+title = "Spiral: the borders move inward"
+top = "Top row: {cells}. Move this border inward."
+right = "Right column: {cells}. Move this border inward."
+bottom = "Bottom row: {cells}. Move this border inward."
+left = "Left column: {cells}. Move this border inward."
+
+[matrix-simultaneous]
+title = "Game of Life, but written in place"
+start = "Three live cells in a column. In one move they should turn into a row."
+row = "Row {row} is rewritten."
+row-wrong = "Row {row} is rewritten. A neighbor read the new value, so the cell is wrong."
+
+[dp]
+title = "Rob houses, but not neighbors"
+mem = "dp: best for the first i"
+house = "House {x}: take = {take}, skip = {skip}. Best {best}."
+
+[heap]
+title = "The {k} largest on the fly"
+mem = "heap, weakest first"
+room = "{x} arrived. There is room, take it."
+full = "{x} arrived. The weakest drops out: {gone}."
+
+[design]
+title = "LRU with room for 3"
+mem = "oldest → freshest"
+fresh = "{op}. Moved to the freshest."
+new = "{op}. A new key."
+evict = "No room, the oldest one drops out: {gone}."

@@ -1,0 +1,50 @@
+# Comments inside the code skeletons, shared by every code language.
+
+[hash]
+ask = "сначала спросить"
+keep = "потом запомнить"
+
+[prefix]
+empty = "пустой префикс"
+
+[stack]
+answer = "x и есть ответ для j"
+
+[intervals]
+by-start = "по началу"
+
+[linked]
+cycle = "цикл"
+middle = "иначе середина"
+
+[two-pointers]
+hopeless = "l безнадёжен со всеми"
+
+[window]
+never-back = "назад l не идёт никогда"
+
+[binary-search]
+left = "граница здесь или левее"
+right = "граница правее"
+
+[bfs]
+layer = "ровно один слой"
+mark = "помечать при постановке"
+
+[dfs]
+through = "ответ «через узел»"
+parent = "нужно родителю"
+
+[backtracking]
+choose = "выбрать"
+deeper = "углубиться"
+undo = "отменить"
+
+[heap]
+weakest = "вылетает слабейший"
+
+[design]
+fresh = "стал самым свежим"
+
+[fold]
+same = "одна и та же формула"

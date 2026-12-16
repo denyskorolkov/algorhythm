@@ -1,39 +1,66 @@
-"""Glue the base, the recorded runs and the pictures into one offline page: dist/algorhythm.html."""
+"""Glue everything into dist/index.html.
+
+The page is one file that works offline. All languages are inside, and so is the main picture set.
+Other picture sets are copied to dist/img/ and loaded only when a reader picks one, so the page does not grow.
+"""
 import base64
+import functools
+import html
 import inspect
 import json
+import re
+import shutil
 
 from . import detect, kb, traces
 
-WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist" / "algorhythm.html"
+WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
 
-def data():
+def data(root=kb.ROOT):
     load = lambda name: json.loads((kb.KB / f"{name}.json").read_text(encoding="utf-8"))
+    sets = kb.sets(root)
     return {
         "patterns": kb.patterns(), "families": kb.families(), "markers": kb.markers(),
-        "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(),
+        "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(), "tests": kb.tests(),
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
-        "img": {p.stem: "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode()
-                for p in sorted((WEB / "img").glob("*.webp"))},
+        "lang": kb.languages(root), "code": kb.code(root), "sets": list(sets),
+        "img": {name: "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
+                for name, path in sets[kb.MAIN_SET].items()},
     }
 
 
-def build():
-    page = (WEB / "index.html").read_text(encoding="utf-8")
+def say(page, words):
+    """Write the main language into the markup, for readers and search engines that do not run scripts."""
+    text = lambda key: html.escape(functools.reduce(dict.__getitem__, key.split("."), words))
+
+    page = re.sub(r'data-t-([a-z-]+)="([\w.-]+)"', lambda m: f'{m[0]} {m[1]}="{text(m[2])}"', page)
+    return re.sub(r'(<[^>]*\bdata-t="([\w.-]+)"[^>]*>)',
+                  lambda m: m[1] + re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text(m[2])), page)
+
+
+def build(root=kb.ROOT, out=OUT):
+    everything = data(root)
+    page = say((WEB / "index.html").read_text(encoding="utf-8"), everything["lang"][kb.MAIN_LANG]["page"])
     parts = {"/*{{style}}*/": (WEB / "style.css").read_text(encoding="utf-8"),
              "/*{{detect}}*/": (WEB / "detect.js").read_text(encoding="utf-8"),
+             "/*{{run}}*/": (WEB / "run.js").read_text(encoding="utf-8"),
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
-             "/*{{data}}*/null": json.dumps(data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+             "/*{{data}}*/null": json.dumps(everything, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
     for hole, text in parts.items():
         assert page.count(hole) == 1, hole
         page = page.replace(hole, text)
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(page, encoding="utf-8")
-    return OUT
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    shutil.rmtree(out / "img", ignore_errors=True)
+    for name, pictures in kb.sets(root).items():
+        if name != kb.MAIN_SET:
+            (out / "img" / name).mkdir(parents=True)
+            for path in pictures.values():
+                shutil.copy(path, out / "img" / name)
+    return out / "index.html"
 
 
 if __name__ == "__main__":
-    out = build()
-    print(out, out.stat().st_size // 1024, "KB")
+    page = build()
+    print(page, page.stat().st_size // 1024, "KB")

@@ -1,0 +1,50 @@
+# Comments inside the code skeletons, shared by every code language.
+
+[hash]
+ask = "ask first"
+keep = "then remember"
+
+[prefix]
+empty = "the empty prefix"
+
+[stack]
+answer = "x is the answer for j"
+
+[intervals]
+by-start = "by start"
+
+[linked]
+cycle = "a cycle"
+middle = "otherwise the middle"
+
+[two-pointers]
+hopeless = "l has no match left"
+
+[window]
+never-back = "l never goes back"
+
+[binary-search]
+left = "boundary at mid or left"
+right = "boundary is to the right"
+
+[bfs]
+layer = "exactly one layer"
+mark = "mark when you add it"
+
+[dfs]
+through = "path through the node"
+parent = "what the parent needs"
+
+[backtracking]
+choose = "choose"
+deeper = "go deeper"
+undo = "undo"
+
+[heap]
+weakest = "the weakest one drops out"
+
+[design]
+fresh = "now the freshest"
+
+[fold]
+same = "the same formula every time"

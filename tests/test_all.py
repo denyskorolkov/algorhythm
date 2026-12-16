@@ -1,4 +1,4 @@
-"""python3 -m unittest discover tests"""
+"""The base, the recorded runs and the detector.   python3 -m unittest discover tests"""
 import json
 import shutil
 import subprocess
@@ -40,8 +40,7 @@ class Base(unittest.TestCase):
     def test_patterns(self):
         for key, p in self.patterns.items():
             self.assertIn(p["family"], kb.families(), key)
-            for field in ("invariant", "check", "knobs", "code", "lc"):
-                self.assertTrue(p[field], f"{key}.{field}")
+            self.assertTrue(p["lc"], key)
 
     def test_problems(self):
         numbers = [p["lc"] for p in kb.problems()]

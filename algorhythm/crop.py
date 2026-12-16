@@ -1,10 +1,17 @@
-"""Cut the generated illustration sheets in art/ into web/img/*.webp."""
+"""Cut the sheets of one picture set, art/<set>/, into web/img/<set>/*.webp.
+
+    python3 -m algorhythm.crop ink
+
+patterns.*  a 4 x 4 sheet on white paper, in the order of SHEET below
+families.*  four pictures in a row, in the order of FAMILIES
+pens.*      one wide picture for the Detector page
+"""
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
-ART, OUT = ROOT / "art", ROOT / "web" / "img"
 SHEET = [["hash", "prefix", "stack", "intervals"],
          ["linked", "two-pointers", "window", "binary-search"],
          ["bfs", "dfs", "topo", "backtracking"],
@@ -30,7 +37,7 @@ def runs(mask, axis, count):
     return list(zip(starts, ends))
 
 
-def save(img, box, name, size):
+def save(img, box, path, size):
     cell = img.crop(box)
     tight = ink(cell).getbbox()
     cell = cell.crop(tight)
@@ -39,26 +46,26 @@ def save(img, box, name, size):
     pad.paste(cell, (4, 4))
     # push the near-white paper to pure white so the drawing sits on the page without a halo
     pad = pad.point(lambda v: 255 if v > 243 else v)
-    pad.save(OUT / f"{name}.webp", quality=82, method=6)
-    print(name, pad.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
+    pad.save(path, quality=82, method=6)
+    print(path.stem, pad.size, path.stat().st_size // 1024, "KB")
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    sheet = Image.open(ART / "patterns-sheet.png").convert("RGB")
+def main(name):
+    out = ROOT / "web" / "img" / name
+    out.mkdir(parents=True, exist_ok=True)
+    load = lambda stem: Image.open(next((ROOT / "art" / name).glob(f"{stem}.*"))).convert("RGB")
+    sheet = load("patterns")
     mask = ink(sheet)
     for names, (top, bottom) in zip(SHEET, runs(mask, "y", 4)):
         row = mask.crop((0, top, sheet.width, bottom + 1))
-        for name, (left, right) in zip(names, runs(row, "x", 4)):
-            save(sheet, (left, top, right + 1, bottom + 1), name, (380, 380))
-    strip = Image.open(ART / "families-sheet.jpeg").convert("RGB")
-    for name, (left, right) in zip(FAMILIES, runs(ink(strip), "x", 4)):
-        save(strip, (left, 0, right + 1, strip.height), name, (460, 460))
-    pens = ART / "pens.png"
-    if pens.exists():
-        img = Image.open(pens).convert("RGB")
-        save(img, (0, 0, *img.size), "pens", (1100, 700))
+        for stem, (left, right) in zip(names, runs(row, "x", 4)):
+            save(sheet, (left, top, right + 1, bottom + 1), out / f"{stem}.webp", (380, 380))
+    strip = load("families")
+    for stem, (left, right) in zip(FAMILIES, runs(ink(strip), "x", 4)):
+        save(strip, (left, 0, right + 1, strip.height), out / f"{stem}.webp", (460, 460))
+    pens = load("pens")
+    save(pens, (0, 0, *pens.size), out / "pens.webp", (1100, 700))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1])

@@ -1,42 +1,21 @@
+# idea = what the patterns of a family share. differ = what tells them apart.
+
 [memory]
 name = "Один проход и память"
 idea = "Идём слева направо один раз и храним ровно столько, чтобы не возвращаться."
 differ = "Отличаются только тем, что лежит в памяти."
-code = '''
-for x in items:
-    answer = use(memory, x)
-    memory = update(memory, x)
-'''
 
 [monotone]
 name = "Монотонность"
 idea = "Есть условие, которое меняется в одну сторону. Часть вариантов можно выкинуть, не проверяя."
 differ = "Отличаются тем, что отрезают: половину, край или хвост окна."
-code = '''
-while candidates:
-    probe = pick(candidates)
-    candidates -= cannot_win(probe)
-'''
 
 [traverse]
 name = "Обход состояний"
 idea = "Есть узлы и соседи. Узлом бывает клетка, вершина или недостроенный ответ."
 differ = "Отличаются порядком обхода и правилом seen."
-code = '''
-while frontier:
-    node = frontier.take()
-    for nb in neighbors(node):
-        if nb not in seen:
-            seen.add(nb); frontier.put(nb)
-'''
 
 [reuse]
 name = "Переиспользование"
 idea = "Посчитанное один раз больше не считают."
 differ = "Отличаются тем, что берегут: подзадачи, лучших кандидатов или свежие ключи."
-code = '''
-def solve(task):
-    if task not in saved:
-        saved[task] = best(solve(t) for t in smaller(task))
-    return saved[task]
-'''

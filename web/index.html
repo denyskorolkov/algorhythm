@@ -1,32 +1,36 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Algorhythm: маркеры алгоритмов</title>
-<meta name="claude:search" content="Интерактивный тренажёр распознавания паттернов алгоритмов. Вставляешь условие задачи, страница подсвечивает маркеры разными выделителями, зачёркивает чёрным антимаркеры и показывает, за какой паттерн голосует каждая фраза. Есть карта 16 паттернов с инвариантами, пошаговые прогоны, где инвариант ломается, и тренировка. Белая страница, рисунки чернилами и флуоресцентными маркерами. LeetCode patterns trainer.">
+<title data-t="page.title"></title>
+<meta name="description" data-t-content="page.description">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Onest:wght@400;500;600;700;800&display=swap">
 <style>/*{{style}}*/</style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="#read">Algorhythm</a>
-  <nav aria-label="Разделы">
-    <a href="#read">Чтение</a><a href="#patterns">Паттерны</a><a href="#train">Тренажёр</a><a href="#how">Детектор</a>
+  <nav data-t-aria-label="nav.label">
+    <a href="#read" data-t="nav.read"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#train" data-t="nav.train"></a><a href="#how" data-t="nav.how"></a>
   </nav>
+  <div class="prefs">
+    <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select>
+    <select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select>
+  </div>
 </div></header>
 <main>
 <section id="v-read">
   <div class="wrap band">
-    <h1>Какие слова выдают алгоритм</h1>
+    <h1 data-t="read.title"></h1>
     <div class="tools" style="margin-top:18px">
-      <select id="problem" aria-label="Задача"></select>
+      <select id="problem" data-t-aria-label="read.problem"></select>
       <button class="btn" id="pair"></button>
-      <button class="btn flat" id="own" aria-expanded="false" aria-controls="ownbox">Своё условие</button>
+      <button class="btn flat" id="own" aria-expanded="false" aria-controls="ownbox"></button>
     </div>
     <div id="ownbox" hidden style="margin-top:12px">
-      <textarea id="owntext" placeholder="Вставь условие на английском вместе с ограничениями: в них прячется половина антимаркеров" aria-label="Текст своего условия"></textarea>
-      <p class="small soft" style="margin-top:6px">Текст никуда не уходит, разбор идёт прямо на странице.</p>
+      <textarea id="owntext" data-t-placeholder="read.paste" data-t-aria-label="read.ownlabel"></textarea>
+      <p class="small soft" style="margin-top:6px" data-t="read.private"></p>
     </div>
     <div class="reader">
       <div class="sheet" id="sheet"></div>
@@ -37,75 +41,73 @@
     <div class="looks" id="looks"></div>
     <div class="why" id="why"></div>
   </div>
+  <div class="wrap band" id="solve"></div>
 </section>
 <section id="v-patterns">
   <div class="wrap band">
-    <h1>16 паттернов и выходы из них</h1>
-    <p style="margin-top:8px;max-width:44em">Стрелкой отмечен антимаркер: фраза, после которой паттерн ломается и надо уйти в другой. Выбери паттерн, чтобы увидеть его стрелки.</p>
+    <h1 data-t="patterns.title"></h1>
+    <p style="margin-top:8px;max-width:44em" data-t="patterns.intro"></p>
     <div class="board" id="board"></div>
   </div>
   <div class="wrap band" id="detail"></div>
 </section>
 <section id="v-train">
   <div class="wrap band">
-    <h1>Прочитай и назови паттерн</h1>
+    <h1 data-t="train.title"></h1>
     <div class="train"><div id="t-left"></div><div id="t-right"></div></div>
   </div>
 </section>
 <section id="v-how">
   <div class="wrap band two">
     <div>
-      <h1>Маркер даёт голос, антимаркер его отменяет</h1>
-      <p style="margin-top:14px">Маркером мы зовём фразу из условия, с которой паттерн встречается заметно чаще обычного. Антимаркером зовём фразу, после которой тот же паттерн ломается. У каждого антимаркера есть адрес: куда уходить.</p>
-      <p style="margin-top:12px">За какой паттерн маркер может голосовать и почему, решил человек. Насколько сильно, посчитано на реальных задачах LeetCode с тегами.</p>
+      <h1 data-t="how.title"></h1>
+      <p style="margin-top:14px" data-t="how.marker"></p>
+      <p style="margin-top:12px" data-t="how.votes"></p>
       <div class="figs" id="figs"></div>
       <p class="small soft" id="figsnote" style="margin-top:12px;max-width:40em"></p>
     </div>
-    <div><div class="pens"><img id="pens" alt="Жёлтый выделитель подсвечивает строки, чёрный маркер зачёркивает, стрелка ведёт к новой строке"></div></div>
+    <div><div class="pens"><img id="pens" data-t-alt="how.pens"></div></div>
   </div>
   <div class="wrap band">
-    <h2>Весь детектор в три хода</h2>
+    <h2 data-t="how.moves"></h2>
     <ol class="moves">
-      <li>Найди фразы. Смотри в три места: что дали, что спросили, что ограничили.</li>
-      <li>Сложи голоса. У частых паттернов есть фора, это привычка, а не улика.</li>
-      <li>Проверь антимаркеры. Сработал: сними голос и перенеси его по стрелке.</li>
+      <li data-t="how.move1"></li>
+      <li data-t="how.move2"></li>
+      <li data-t="how.move3"></li>
     </ol>
-    <p style="margin:16px 0">Побеждает больший счёт. При равенстве выигрывает тот, за кого текст, а не привычка.</p>
+    <p style="margin:16px 0" data-t="how.tie"></p>
     <pre id="algo"></pre>
   </div>
   <div class="wrap band">
     <h2 id="curvetitle"></h2>
     <p id="curvenote" style="margin-top:8px;max-width:46em"></p>
-    <svg id="curve" role="img" aria-label="Как растёт точность с числом маркеров"></svg>
-    <details style="margin-top:8px"><summary>Таблица</summary><div style="overflow-x:auto"><table id="curvetable" style="border-spacing:14px 4px"></table></div></details>
+    <svg id="curve" role="img" data-t-aria-label="curve.label"></svg>
+    <details style="margin-top:8px"><summary data-t="curve.table"></summary><div style="overflow-x:auto"><table id="curvetable" style="border-spacing:14px 4px"></table></div></details>
   </div>
   <div class="wrap band">
-    <h2>Антимаркеры на данных: куда утекают задачи</h2>
-    <p style="margin-top:8px;max-width:46em">Белая точка: доля паттерна среди похожих задач без этой фразы. Цветная: с фразой. Слева паттерн, который отменяют, справа тот, куда ведёт стрелка.</p>
+    <h2 data-t="slopes.title"></h2>
+    <p style="margin-top:8px;max-width:46em" data-t="slopes.intro"></p>
     <div id="slopes" style="margin-top:18px"></div>
     <p class="small soft" id="slopenote" style="margin-top:12px;max-width:50em"></p>
   </div>
   <div class="wrap band">
-    <h2>Что у всех общего: четыре идеи на 16 паттернов</h2>
+    <h2 data-t="families.title"></h2>
     <div class="fams" id="fams"></div>
   </div>
   <div class="wrap band two">
     <div>
       <h2 id="forktitle"></h2>
-      <p style="margin-top:12px" id="forktext"></p>
-      <pre style="margin-top:16px">state = start
-for x in items:
-    state = step(state, x)   # одна и та же формула
-return state</pre>
+      <p style="margin-top:12px" data-t="fork.text"></p>
+      <pre style="margin-top:16px" id="fold"></pre>
     </div>
     <div>
-      <p>Вопрос перед любой задачей: данные меняют <b>состояние</b> или <b>маршрут</b>? Если только состояние, хватит одной формулы в цикле.</p>
+      <p data-t="fork.ask"></p>
       <div class="strip" id="strip"></div>
-      <p class="small soft" style="margin-top:10px">Номера задач LeetCode. Жёлтые: в коде нет ни if, ни while. Остальные по возрастанию числа развилок.</p>
+      <p class="small soft" style="margin-top:10px" data-t="fork.strip"></p>
     </div>
   </div>
   <div class="wrap band">
-    <h2>Чему здесь верить с оговоркой</h2>
+    <h2 data-t="limits.title"></h2>
     <ul id="limits" style="margin-top:14px;padding-left:1.2em;display:grid;gap:8px;max-width:52em"></ul>
   </div>
 </section>
@@ -114,6 +116,7 @@ return state</pre>
 <div id="tip" role="status"></div>
 <script>const D=/*{{data}}*/null;</script>
 <script>/*{{detect}}*/</script>
+<script>/*{{run}}*/</script>
 <script>/*{{app}}*/</script>
 </body>
 </html>

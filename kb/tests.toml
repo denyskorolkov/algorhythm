@@ -1,0 +1,529 @@
+# How to call a solution and what it must answer. Section = LeetCode number.
+#
+# name, args      the function. A kind after a colon says how to build the value:
+#                   tree    level by level, null for a missing child       -> TreeNode(val, left, right)
+#                   list    values in order                                -> ListNode(val, next)
+#                   cycle   [values, index the tail points to, or -1]       -> ListNode(val, next)
+#                   random  [[value, index random points to, or null], …]  -> Node(val, next, random)
+# gives           the kind of the answer. "first" = look at the first argument after the call (in-place tasks)
+# order           "any" = the order of the answer does not matter, "deep" = neither does it inside its items
+# class, methods  instead of name, for design problems. A case is then a list of calls: [name, args…]
+# cases           one per line: [args] -> answer, both in JSON. The data is ours, not from LeetCode.
+#
+# What the numbers in the input mean, when it is not obvious: lang/*/inputs.toml
+
+[3]
+name = "length_of_longest_substring"
+args = ["s"]
+cases = '''
+["abcadbb"] -> 4
+[""] -> 0
+["zzzz"] -> 1
+["abba"] -> 2
+["pqrst"] -> 5
+'''
+
+[560]
+name = "subarray_sum"
+args = ["nums", "k"]
+cases = '''
+[[3, 4, -2, 5, 2], 7] -> 3
+[[1, -1, 0], 0] -> 3
+[[2, 2, 2], 4] -> 2
+[[5], 4] -> 0
+'''
+
+[209]
+name = "min_subarray_len"
+args = ["nums", "target"]
+cases = '''
+[[1, 4, 2, 6, 3], 9] -> 2
+[[1, 2, 3, 4, 5], 11] -> 3
+[[12, 1], 11] -> 1
+[[1, 1, 1], 10] -> 0
+'''
+
+[300]
+name = "length_of_lis"
+args = ["nums"]
+cases = '''
+[[2, 9, 3, 4, 8, 5]] -> 4
+[[1, 2, 3, 0, 4]] -> 4
+[[7, 7, 7]] -> 1
+[[5, 4, 3]] -> 1
+'''
+
+[1]
+name = "two_sum"
+args = ["nums", "target"]
+order = "any"
+cases = '''
+[[3, 8, 2, 7, 4], 9] -> [2, 3]
+[[4, 9, 2, 7, 1], 13] -> [0, 1]
+[[5, 5], 10] -> [0, 1]
+[[-3, 4, 3], 0] -> [0, 2]
+'''
+
+[167]
+name = "two_sum_sorted"
+args = ["numbers", "target"]
+cases = '''
+[[1, 3, 4, 7, 9, 12], 11] -> [3, 4]
+[[-3, 0, 5], 2] -> [1, 3]
+[[2, 2], 4] -> [1, 2]
+'''
+
+[15]
+name = "three_sum"
+args = ["nums"]
+order = "deep"
+cases = '''
+[[-2, 0, 1, 1, 2]] -> [[-2, 0, 2], [-2, 1, 1]]
+[[0, 0, 0, 0]] -> [[0, 0, 0]]
+[[1, 2, 3]] -> []
+'''
+
+[11]
+name = "max_area"
+args = ["heights"]
+cases = '''
+[[2, 5, 4, 3]] -> 6
+[[9, 1, 1, 9]] -> 27
+[[1, 1]] -> 1
+'''
+
+[20]
+name = "is_valid"
+args = ["s"]
+cases = '''
+["{[()]}"] -> true
+["([)]"] -> false
+["(("] -> false
+["())"] -> false
+[""] -> true
+'''
+
+[22]
+name = "generate_parentheses"
+args = ["n"]
+order = "any"
+cases = '''
+[1] -> ["()"]
+[2] -> ["(())", "()()"]
+[3] -> ["((()))", "(()())", "(())()", "()(())", "()()()"]
+'''
+
+[739]
+name = "daily_temperatures"
+args = ["temperatures"]
+cases = '''
+[[21, 19, 18, 22, 20, 25]] -> [3, 2, 1, 2, 1, 0]
+[[30, 20, 10]] -> [0, 0, 0]
+[[5, 5, 6]] -> [2, 1, 0]
+'''
+
+[84]
+name = "largest_rectangle_area"
+args = ["heights"]
+cases = '''
+[[2, 4, 3, 1]] -> 6
+[[1, 2, 3, 4, 5]] -> 9
+[[3, 3, 3]] -> 9
+[[5]] -> 5
+'''
+
+[704]
+name = "search"
+args = ["nums", "target"]
+cases = '''
+[[2, 5, 8, 12, 16, 23, 38, 45], 23] -> 5
+[[1, 3], 2] -> -1
+[[7], 7] -> 0
+[[1, 3], 9] -> -1
+'''
+
+[128]
+name = "longest_consecutive"
+args = ["nums"]
+cases = '''
+[[9, 1, 8, 2, 7, 3, 6]] -> 4
+[[12, 5, 13, 4, 3, 11]] -> 3
+[[1, 2, 2, 3]] -> 3
+[[]] -> 0
+'''
+
+[875]
+name = "min_eating_speed"
+args = ["piles", "h"]
+cases = '''
+[[4, 9, 2], 5] -> 4
+[[10], 10] -> 1
+[[8, 8], 2] -> 8
+'''
+
+[1011]
+name = "ship_within_days"
+args = ["weights", "days"]
+cases = '''
+[[1, 2, 3, 4, 5], 2] -> 9
+[[7, 1, 1], 1] -> 9
+[[2, 2, 2], 3] -> 2
+'''
+
+[56]
+name = "merge"
+args = ["intervals"]
+order = "any"
+cases = '''
+[[[1, 4], [3, 6], [8, 10], [9, 12], [14, 15]]] -> [[1, 6], [8, 12], [14, 15]]
+[[[5, 6], [1, 9]]] -> [[1, 9]]
+[[[1, 2], [2, 3]]] -> [[1, 3]]
+'''
+
+[435]
+name = "erase_overlap_intervals"
+args = ["intervals"]
+cases = '''
+[[[1, 4], [3, 5], [5, 8]]] -> 1
+[[[1, 10], [2, 3], [4, 5]]] -> 1
+[[[1, 2], [1, 2], [1, 2]]] -> 2
+[[[1, 2], [2, 3]]] -> 0
+'''
+
+[1235]
+name = "job_scheduling"
+args = ["start", "end", "profit"]
+cases = '''
+[[1, 2, 5, 10], [4, 9, 8, 13], [2, 10, 3, 4]] -> 14
+[[1, 1], [2, 2], [5, 6]] -> 6
+[[1, 2], [2, 3], [4, 4]] -> 8
+'''
+
+[253]
+name = "min_meeting_rooms"
+args = ["intervals"]
+cases = '''
+[[[1, 4], [2, 5], [4, 6]]] -> 2
+[[[1, 10], [2, 9], [3, 8]]] -> 3
+[[[1, 2], [2, 3]]] -> 1
+[[]] -> 0
+'''
+
+[994]
+name = "oranges_rotting"
+args = ["grid"]
+cases = '''
+[[[2, 1, 0], [1, 1, 1]]] -> 3
+[[[2, 1, 1, 1, 2]]] -> 2
+[[[2, 0, 1]]] -> -1
+[[[0]]] -> 0
+'''
+
+[743]
+name = "network_delay_time"
+args = ["times", "n", "k"]
+cases = '''
+[[[1, 2, 9], [1, 3, 2], [3, 2, 3]], 3, 1] -> 5
+[[[1, 2, 1]], 2, 2] -> -1
+[[], 1, 1] -> 0
+'''
+
+[200]
+name = "num_islands"
+args = ["grid"]
+cases = '''
+[[[1, 1, 0], [0, 0, 1], [1, 0, 1]]] -> 3
+[[[1, 0], [0, 1]]] -> 2
+[[[0, 0]]] -> 0
+'''
+
+[102]
+name = "level_order"
+args = ["root: tree"]
+cases = '''
+[[1, 2, 3, 4, null, null, 5]] -> [[1], [2, 3], [4, 5]]
+[[7]] -> [[7]]
+[[]] -> []
+'''
+
+[104]
+name = "max_depth"
+args = ["root: tree"]
+cases = '''
+[[1, 2, 3, 4, 5]] -> 3
+[[1, null, 2, null, 3]] -> 3
+[[]] -> 0
+'''
+
+[543]
+name = "diameter_of_binary_tree"
+args = ["root: tree"]
+cases = '''
+[[1, 2, 3, 4, 5]] -> 3
+[[1, 2, null, 3, 4, 5, null, null, 6]] -> 4
+[[1]] -> 0
+'''
+
+[207]
+name = "can_finish"
+args = ["n", "prerequisites"]
+cases = '''
+[2, [[1, 0]]] -> true
+[2, [[1, 0], [0, 1]]] -> false
+[4, [[1, 0], [2, 1], [3, 2], [1, 3]]] -> false
+[3, []] -> true
+'''
+
+[797]
+name = "all_paths"
+args = ["graph"]
+order = "any"
+cases = '''
+[[[1, 2, 3], [3], [3], []]] -> [[0, 1, 3], [0, 2, 3], [0, 3]]
+[[[1, 2], [2], []]] -> [[0, 1, 2], [0, 2]]
+[[[1], []]] -> [[0, 1]]
+'''
+
+[78]
+name = "subsets"
+args = ["nums"]
+order = "deep"
+cases = '''
+[[1, 2]] -> [[], [1], [2], [1, 2]]
+[[0, 4, 7]] -> [[], [0], [4], [7], [0, 4], [0, 7], [4, 7], [0, 4, 7]]
+[[5]] -> [[], [5]]
+'''
+
+[39]
+name = "combination_sum"
+args = ["candidates", "target"]
+order = "deep"
+cases = '''
+[[2, 4, 5], 9] -> [[4, 5], [2, 2, 5]]
+[[2, 3], 6] -> [[2, 2, 2], [3, 3]]
+[[4], 3] -> []
+'''
+
+[322]
+name = "coin_change"
+args = ["coins", "amount"]
+cases = '''
+[[1, 3, 4], 6] -> 2
+[[2, 5], 11] -> 4
+[[5], 3] -> -1
+[[2], 0] -> 0
+'''
+
+[70]
+name = "climb_stairs"
+args = ["n"]
+cases = '''
+[4] -> 5
+[10] -> 89
+[1] -> 1
+'''
+
+[198]
+name = "rob"
+args = ["nums"]
+cases = '''
+[[2, 7, 9, 3, 1]] -> 12
+[[5, 1, 1, 5]] -> 10
+[[4]] -> 4
+'''
+
+[516]
+name = "longest_palindrome_subseq"
+args = ["s"]
+cases = '''
+["agbcba"] -> 5
+["bxabb"] -> 3
+["abc"] -> 1
+'''
+
+[125]
+name = "is_palindrome"
+args = ["s"]
+cases = '''
+["No lemon, no melon"] -> true
+["0P"] -> false
+["ab"] -> false
+["., "] -> true
+'''
+
+[215]
+name = "find_kth_largest"
+args = ["nums", "k"]
+cases = '''
+[[5, 1, 9, 3, 8, 7], 3] -> 7
+[[4, 4, 4], 2] -> 4
+[[1], 1] -> 1
+'''
+
+[378]
+name = "kth_smallest"
+args = ["matrix", "k"]
+cases = '''
+[[[1, 4], [2, 6]], 3] -> 4
+[[[1, 2, 3], [2, 3, 4], [3, 4, 5]], 5] -> 3
+[[[7]], 1] -> 7
+'''
+
+[347]
+name = "top_k_frequent"
+args = ["nums", "k"]
+order = "any"
+cases = '''
+[[4, 4, 4, 2, 2, 9], 2] -> [4, 2]
+[[5, 6, 6, 7, 7, 7], 1] -> [7]
+[[1], 1] -> [1]
+'''
+
+[217]
+name = "contains_duplicate"
+args = ["nums"]
+cases = '''
+[[3, 1, 3]] -> true
+[[1, 2, 3]] -> false
+[[]] -> false
+'''
+
+[49]
+name = "group_anagrams"
+args = ["words"]
+order = "deep"
+cases = '''
+[["tea", "cat", "ate", "dog", "act"]] -> [["tea", "ate"], ["cat", "act"], ["dog"]]
+[["aab", "abb"]] -> [["aab"], ["abb"]]
+[[""]] -> [[""]]
+'''
+
+[239]
+name = "max_sliding_window"
+args = ["nums", "k"]
+cases = '''
+[[4, 1, 3, 5, 2], 3] -> [4, 5, 5]
+[[7, 2, 4, 1], 2] -> [7, 4, 4]
+[[9, 8, 7], 1] -> [9, 8, 7]
+'''
+
+[992]
+name = "subarrays_with_k_distinct"
+args = ["nums", "k"]
+cases = '''
+[[1, 2, 1, 3], 2] -> 4
+[[5, 5], 1] -> 3
+[[1, 2], 3] -> 0
+'''
+
+[904]
+name = "total_fruit"
+args = ["fruits"]
+cases = '''
+[[3, 3, 3, 1, 2, 1, 1, 2]] -> 5
+[[1, 2, 1, 3, 3]] -> 3
+[[0]] -> 1
+'''
+
+[238]
+name = "product_except_self"
+args = ["nums"]
+cases = '''
+[[2, 3, 4]] -> [12, 8, 6]
+[[0, 5, 2]] -> [10, 0, 0]
+[[0, 0]] -> [0, 0]
+'''
+
+[303]
+class = "NumArray"
+args = ["nums"]
+methods = ["sum_range(left, right)"]
+cases = '''
+[["NumArray", [2, 5, 1, 3]], ["sum_range", 1, 3], ["sum_range", 0, 0]] -> [null, 9, 2]
+[["NumArray", [-1, 1]], ["sum_range", 0, 1]] -> [null, 0]
+'''
+
+[307]
+class = "NumArray"
+args = ["nums"]
+methods = ["update(index, value)", "sum_range(left, right)"]
+cases = '''
+[["NumArray", [2, 5, 1, 3]], ["sum_range", 1, 3], ["update", 1, 9], ["sum_range", 1, 3]] -> [null, 9, null, 13]
+[["NumArray", [7]], ["update", 0, 1], ["sum_range", 0, 0]] -> [null, null, 1]
+'''
+
+[146]
+class = "LRUCache"
+args = ["capacity"]
+methods = ["get(key)", "put(key, value)"]
+cases = '''
+[["LRUCache", 2], ["put", 1, 10], ["put", 2, 20], ["get", 1], ["put", 3, 30], ["get", 2], ["get", 1]] -> [null, null, null, 10, null, -1, 10]
+[["LRUCache", 2], ["put", 1, 10], ["put", 2, 20], ["put", 1, 11], ["put", 3, 30], ["get", 1], ["get", 2]] -> [null, null, null, null, null, 11, -1]
+'''
+
+[295]
+class = "MedianFinder"
+args = []
+methods = ["add_num(num)", "find_median()"]
+cases = '''
+[["MedianFinder"], ["add_num", 5], ["find_median"], ["add_num", 2], ["find_median"], ["add_num", 9], ["find_median"]] -> [null, null, 5, null, 3.5, null, 5]
+[["MedianFinder"], ["add_num", 1], ["add_num", 1], ["add_num", 8], ["add_num", 9], ["find_median"]] -> [null, null, null, null, null, 4.5]
+'''
+
+[141]
+name = "has_cycle"
+args = ["head: cycle"]
+cases = '''
+[[[3, 2, 0], 1]] -> true
+[[[1], 0]] -> true
+[[[1, 2], -1]] -> false
+[[[], -1]] -> false
+'''
+
+[206]
+name = "reverse_list"
+args = ["head: list"]
+gives = "list"
+cases = '''
+[[1, 2, 3]] -> [3, 2, 1]
+[[7]] -> [7]
+[[]] -> []
+'''
+
+[138]
+name = "copy_random_list"
+args = ["head: random"]
+gives = "random"
+cases = '''
+[[[7, null], [13, 0], [11, 2]]] -> [[7, null], [13, 0], [11, 2]]
+[[[1, 1], [2, 1]]] -> [[1, 1], [2, 1]]
+[[]] -> []
+'''
+
+[54]
+name = "spiral_order"
+args = ["matrix"]
+cases = '''
+[[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]] -> [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
+[[[1], [2], [3]]] -> [1, 2, 3]
+[[[6, 7]]] -> [6, 7]
+'''
+
+[48]
+name = "rotate"
+args = ["matrix"]
+gives = "first"
+cases = '''
+[[[1, 2, 3], [4, 5, 6], [7, 8, 9]]] -> [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+[[[1, 2], [3, 4]]] -> [[3, 1], [4, 2]]
+[[[5]]] -> [[5]]
+'''
+
+[289]
+name = "game_of_life"
+args = ["board"]
+cases = '''
+[[[0, 1, 0], [0, 1, 0], [0, 1, 0]]] -> [[0, 0, 0], [1, 1, 1], [0, 0, 0]]
+[[[1, 1], [1, 0]]] -> [[1, 1], [1, 1]]
+[[[1]]] -> [[0]]
+'''

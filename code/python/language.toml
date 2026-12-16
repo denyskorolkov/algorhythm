@@ -1,0 +1,12 @@
+# What the page needs to know about this language.
+# engine: how web/run.js runs it. Leave it out and the page shows the code without the Run button.
+
+name = "Python"
+engine = "pyodide"
+indent = 4
+
+# The empty solution a reader starts from. {args} of a method follow self, so they bring their own comma.
+[stub]
+function = "def {name}({args}):\n    pass\n"
+class = "class {name}:\n    def __init__(self{args}):\n        pass\n"
+method = "\n    def {name}(self{args}):\n        pass\n"

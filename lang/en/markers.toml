@@ -1,0 +1,149 @@
+# why = how the phrase argues for the pattern.
+
+[linked-list]
+name = "Linked list"
+why = "No access by index, only next. What is left is pointers at different speeds and rewiring the links."
+
+[tree]
+name = "Tree"
+why = "There are no cycles, and the answer of a node is built from the answers of its children."
+
+[graph]
+name = "Graph"
+why = "Nodes and links are given directly: you need a walk and a seen set."
+
+[grid]
+name = "Grid or matrix"
+why = "The index is a pair of numbers. The main decision is the order in which you visit the cells."
+
+[moves]
+name = "Moves to neighboring cells"
+why = "A cell and its neighbors: the grid has turned into a graph."
+
+[sorted]
+name = "Sorted"
+why = "Order lets you throw out some candidates without checking them."
+
+[intervals]
+name = "Intervals"
+why = "A pair of start and end. After sorting, only a neighbor can overlap."
+
+[brackets]
+name = "Brackets and nesting"
+why = "The last one opened is the first one closed, and that is a stack."
+
+[queries]
+name = "Many range queries"
+why = "The same array is asked many times, so it pays to compute in advance."
+
+[contiguous]
+name = "Contiguous piece"
+why = "The answer is described by two boundaries, l and r."
+
+[best-window]
+name = "Longest or shortest piece"
+why = "Grow on the right, shrink on the left, remember the best length."
+
+[subsequence]
+name = "Subsequence"
+why = "The piece is not contiguous: every element can be taken or skipped."
+
+[k-limit]
+name = "A budget of k inside the piece"
+why = "A condition with a budget of k. “At most k” can only go bad when the window grows."
+
+[size-k]
+name = "Window of fixed length"
+why = "The length is given: add on the right, remove on the left."
+
+[sum-equals]
+name = "Sum of a piece equals a target"
+why = "The sum of a piece is the difference of two prefixes."
+
+[ways]
+name = "In how many ways"
+why = "Count the variants without listing them: add up the answers to smaller problems."
+
+[modulo]
+name = "Answer modulo 10⁹+7"
+why = "The answer is huge, so the variants are counted, not written out."
+
+[all-variants]
+name = "Return all variants"
+why = "They want the variants themselves, not how many there are: choose, go deeper, undo."
+
+[best-value]
+name = "Best total of choices"
+why = "There is a choice at every step, and the total is made of those choices."
+
+[shortest-path]
+name = "Fewest steps"
+why = "Every step costs the same, so the first layer where you meet the target is the answer."
+
+[kth]
+name = "K-th or k best"
+why = "You do not need the full order, remembering the k best is enough."
+
+[take-extreme]
+name = "Take the extreme again and again"
+why = "After every step you need a new minimum or maximum."
+
+[next-greater]
+name = "Nearest greater or smaller"
+why = "An element waits in the stack for the one that will answer it."
+
+[frequency]
+name = "Repeats and frequencies"
+why = "“Have I seen this” is a question for memory with O(1) access."
+
+[pair]
+name = "Find a pair or a triplet"
+why = "Fix one, then ask the memory or the order for the other."
+
+[palindrome]
+name = "Palindrome"
+why = "Symmetry: two pointers meet in the middle."
+
+[components]
+name = "Islands and regions"
+why = "Start a walk from every unvisited node and count the starts."
+
+[levels]
+name = "By levels"
+why = "Layer by layer: the queue holds exactly one level."
+
+[depth]
+name = "Depth, ancestor, path from the root"
+why = "The answer of a parent is built from the answers of its children."
+
+[dependencies]
+name = "Dependencies and order"
+why = "A node is ready when everything it depends on is ready."
+
+[turn]
+name = "Rotate, spiral, diagonal"
+why = "The algorithm here is in the order of the indexes, not in the logic."
+
+[minimax]
+name = "Smallest X that works"
+why = "Checking one X is easy, and the answers “no…no, yes…yes” are monotonic."
+
+[reverse]
+name = "Reverse or rearrange"
+why = "The order changes, not the values, so pointers are enough."
+
+[design]
+name = "Design a structure"
+why = "They ask not for an answer but for a set of operations and their cost."
+
+[tiny-n]
+name = "Tiny input, n ≤ 20"
+why = "The author allows an exponential solution: brute force is intended."
+
+[log-time]
+name = "O(log n) required"
+why = "You only get a logarithm by throwing out half each time."
+
+[in-place]
+name = "In place, O(1) memory"
+why = "The memory is taken away, only pointers are left."

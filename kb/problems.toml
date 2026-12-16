@@ -1,6 +1,6 @@
 # Statements are retold in our own words; links lead to the originals on LeetCode.
 # main = the pattern we teach for it. also = other answers that are fair.
-# note = what to notice (a trap, or the phrase that decides).
+# The note shown next to a problem lives in lang/*/problems.toml.
 
 # One phrase apart: the same-looking statement, another pattern.
 pairs = [[3, 300], [209, 560], [1, 167], [20, 22], [322, 39], [435, 1235], [994, 743], [704, 128],
@@ -13,7 +13,6 @@ title = "Longest Substring Without Repeats"
 main = "window"
 also = ["hash"]
 text = "You are given a string s. Find the length of the longest substring in which no character appears twice.\n\nLimits: 0 <= s.length <= 50000."
-note = "Substring, то есть непрерывный кусок, и просят самый длинный. Плохое окно не станет хорошим от расширения."
 
 [[problem]]
 lc = 560
@@ -22,7 +21,6 @@ title = "Subarray Sum Equals K"
 main = "prefix"
 also = ["hash"]
 text = "Given an integer array nums and an integer k, count the contiguous subarrays whose sum equals k.\n\nLimits: 1 <= nums.length <= 20000, -1000 <= nums[i] <= 1000."
-note = "Похоже на окно, но в ограничениях спрятан минус: −1000 <= nums[i]. Сужение может увеличить сумму."
 
 [[problem]]
 lc = 209
@@ -31,7 +29,6 @@ title = "Minimum Size Subarray Sum"
 main = "window"
 also = ["prefix", "binary-search"]
 text = "You have an array of positive integers nums and a positive target. Return the length of the shortest contiguous subarray with a sum of at least target, or 0 if there is none.\n\nLimits: 1 <= nums.length <= 100000, 1 <= nums[i] <= 10000."
-note = "Сравни с 560: здесь все числа положительные, поэтому сумма растёт вместе с окном."
 
 [[problem]]
 lc = 300
@@ -40,7 +37,6 @@ title = "Longest Increasing Subsequence"
 main = "dp"
 also = ["binary-search"]
 text = "Given an integer array nums, return the length of the longest strictly increasing subsequence. Elements keep their order but do not have to stand next to each other.\n\nLimits: 1 <= nums.length <= 2500."
-note = "Одна приставка решает всё: subsequence, а не substring. Границ l и r больше нет."
 
 [[problem]]
 lc = 1
@@ -49,7 +45,6 @@ title = "Two Sum"
 main = "hash"
 also = []
 text = "Given an array of integers in no particular order and a target, return indices of the two numbers that add up to the target. Exactly one pair works.\n\nLimits: 2 <= nums.length <= 10000."
-note = "Нужны индексы, а порядка нет. Сортировка для двух указателей эти индексы потеряет."
 
 [[problem]]
 lc = 167
@@ -58,7 +53,6 @@ title = "Two Sum II"
 main = "two-pointers"
 also = ["binary-search"]
 text = "The array numbers is sorted in non-decreasing order. Find two numbers that add up to target and return their positions. You may use only constant extra space."
-note = "Та же задача, что 1, но порядок дан, а память отняли."
 
 [[problem]]
 lc = 15
@@ -67,7 +61,6 @@ title = "3Sum"
 main = "two-pointers"
 also = []
 text = "Given an integer array nums, return every triplet of values that adds up to zero. The result must not contain duplicate triplets.\n\nLimits: 3 <= nums.length <= 3000."
-note = "Зафиксируй одно число, и останется Two Sum II. Повторы убирает сортировка."
 
 [[problem]]
 lc = 11
@@ -76,7 +69,6 @@ title = "Container With Most Water"
 main = "two-pointers"
 also = []
 text = "There are n vertical walls of different heights. Pick two lines so that, together with the ground, they hold the maximum amount of water."
-note = "Слова «пара» и «максимум» тянут к перебору или DP. Решает монотонность: низкую стенку можно выкинуть."
 
 [[problem]]
 lc = 20
@@ -85,7 +77,6 @@ title = "Valid Parentheses"
 main = "stack"
 also = []
 text = "A string contains only brackets of three kinds. Decide whether every opening bracket is closed by the same kind of bracket and in the correct order."
-note = "Последняя открытая закрывается первой. Это определение стека."
 
 [[problem]]
 lc = 22
@@ -94,7 +85,6 @@ title = "Generate Parentheses"
 main = "backtracking"
 also = ["dp"]
 text = "Given n pairs of parentheses, generate all combinations of well-formed parentheses.\n\nLimits: 1 <= n <= 8."
-note = "Скобки тянут к стеку, но проверять нечего: строки надо придумать. n <= 8 разрешает перебор."
 
 [[problem]]
 lc = 739
@@ -103,7 +93,6 @@ title = "Daily Temperatures"
 main = "stack"
 also = []
 text = "For each day you know the temperature. For each day, tell how many days you have to wait until a warmer day comes. If it never does, answer 0."
-note = "Каждый день ждёт того, кто на него ответит. Ждущие лежат в стеке."
 
 [[problem]]
 lc = 84
@@ -112,7 +101,6 @@ title = "Largest Rectangle in Histogram"
 main = "stack"
 also = []
 text = "A histogram is given by the heights of its bars, each of width 1. Find the area of the largest rectangle that fits inside the histogram.\n\nLimits: 1 <= heights.length <= 100000."
-note = "Прямоугольник кончается там, где встретился первый меньший столбец."
 
 [[problem]]
 lc = 704
@@ -121,7 +109,6 @@ title = "Binary Search"
 main = "binary-search"
 also = []
 text = "An array of distinct integers is sorted in ascending order. Return the index of target or -1. The algorithm must run in O(log n) time."
-note = "Два маркера сразу: отсортировано и O(log n)."
 
 [[problem]]
 lc = 128
@@ -130,7 +117,6 @@ title = "Longest Consecutive Sequence"
 main = "hash"
 also = []
 text = "Given an unsorted array of integers, return the length of the longest run of consecutive values, in any positions. The algorithm must run in O(n) time."
-note = "Unsorted и O(n): сортировать нельзя, делить пополам нечего. Спрашивай у множества, есть ли x − 1."
 
 [[problem]]
 lc = 875
@@ -139,7 +125,6 @@ title = "Koko Eating Bananas"
 main = "binary-search"
 also = []
 text = "There are n piles of bananas and h hours. Each hour Koko picks one pile and eats up to k bananas from it. Return the minimum integer speed k such that all piles are gone within h hours.\n\nLimits: 1 <= piles[i] <= 1000000000."
-note = "Слова sorted нет. Отсортированы сами ответы: если успела со скоростью k, успеет и с k + 1."
 
 [[problem]]
 lc = 1011
@@ -148,7 +133,6 @@ title = "Ship Packages Within D Days"
 main = "binary-search"
 also = []
 text = "Packages must leave in the given order, and each day the ship takes as many as fit. Return the least weight capacity needed to ship everything within the given days."
-note = "«Минимальное X, при котором получается». Проверить одно X легко."
 
 [[problem]]
 lc = 56
@@ -157,7 +141,6 @@ title = "Merge Intervals"
 main = "intervals"
 also = []
 text = "Given a list of intervals [start, end], merge all overlapping intervals and return the list of intervals that cover the same points."
-note = "После сортировки по началу сравнивать надо только с последним."
 
 [[problem]]
 lc = 435
@@ -166,7 +149,6 @@ title = "Non-overlapping Intervals"
 main = "intervals"
 also = ["dp"]
 text = "Given a list of intervals, remove as few of them as possible so that the rest are non-overlapping. Return how many you removed."
-note = "Все отрезки равноценны, поэтому жадность по концу честная."
 
 [[problem]]
 lc = 1235
@@ -175,7 +157,6 @@ title = "Maximum Profit in Job Scheduling"
 main = "dp"
 also = ["binary-search", "intervals"]
 text = "Each job has a start time, an end time and a profit. Choose jobs whose intervals do not overlap and return the maximum total profit."
-note = "Почти 435, но у отрезков появилась цена. Жадность по концу берёт дешёвый и теряет дорогой."
 
 [[problem]]
 lc = 253
@@ -184,7 +165,6 @@ title = "Meeting Rooms II"
 main = "intervals"
 also = ["heap", "prefix"]
 text = "You are given the intervals of several meetings. Return the minimum number of rooms so that no two meetings share a room at the same time."
-note = "Не сливать, а считать, сколько идёт одновременно: +1 на начале, −1 на конце."
 
 [[problem]]
 lc = 994
@@ -193,7 +173,6 @@ title = "Rotting Oranges"
 main = "bfs"
 also = ["matrix"]
 text = "In an m x n grid some cells hold fresh oranges and some hold rotten ones. Every minute a rotten orange spoils the fresh ones in adjacent cells. Return the minimum number of minutes until no fresh orange is left, or -1."
-note = "Минуты это слои. Все гнилые стартуют одновременно: источников много."
 
 [[problem]]
 lc = 743
@@ -202,7 +181,6 @@ title = "Network Delay Time"
 main = "heap"
 also = ["bfs", "dfs"]
 text = "A network of n nodes is a directed graph with weighted edges: each weight is the travel time of a signal. A signal starts at node k. Return the minimum time until every node receives it."
-note = "Выглядит как BFS, но рёбра разной длины. Очередь меняем на кучу, получается Дейкстра."
 
 [[problem]]
 lc = 200
@@ -211,7 +189,6 @@ title = "Number of Islands"
 main = "bfs"
 also = ["dfs", "matrix"]
 text = "An m x n grid is a map of land and water. An island is a group of land cells connected horizontally or vertically. Return the number of islands."
-note = "Матрица тут только упаковка. По ней ходят, значит это граф."
 
 [[problem]]
 lc = 102
@@ -220,7 +197,6 @@ title = "Level Order Traversal"
 main = "bfs"
 also = ["dfs"]
 text = "Given the root of a binary tree, return its values level by level, from left to right."
-note = "Дерево тянет к DFS, слово level возвращает к очереди."
 
 [[problem]]
 lc = 104
@@ -229,7 +205,6 @@ title = "Maximum Depth of Binary Tree"
 main = "dfs"
 also = ["bfs"]
 text = "Given the root of a binary tree, return its maximum depth: the number of nodes on the longest way from the root down to a leaf."
-note = "Родителю хватает одного числа от каждого ребёнка."
 
 [[problem]]
 lc = 543
@@ -238,7 +213,6 @@ title = "Diameter of Binary Tree"
 main = "dfs"
 also = []
 text = "Given the root of a binary tree, return its diameter: the length of the longest path between any two nodes. The path may miss the root."
-note = "Функция возвращает одно (глубину), а записывает другое (лучший путь через узел)."
 
 [[problem]]
 lc = 207
@@ -247,7 +221,6 @@ title = "Course Schedule"
 main = "topo"
 also = ["dfs", "bfs"]
 text = "There are n courses, and prerequisites says which course must be taken before which. Decide whether you can finish all courses."
-note = "Связь с направлением «сначала, потом». Цикл значит «нельзя»."
 
 [[problem]]
 lc = 797
@@ -256,7 +229,6 @@ title = "All Paths From Source to Target"
 main = "backtracking"
 also = ["dfs", "bfs"]
 text = "Given a directed acyclic graph with n nodes, find all possible paths from node 0 to node n - 1 and return them in any order.\n\nLimits: 2 <= n <= 15."
-note = "Нужны все пути, а не кратчайший. seen отрезал бы нужное."
 
 [[problem]]
 lc = 78
@@ -265,7 +237,6 @@ title = "Subsets"
 main = "backtracking"
 also = []
 text = "Given an array of distinct integers, return all possible subsets.\n\nLimits: 1 <= nums.length <= 10."
-note = "Вернуть все и вход из 10 элементов: перебор задуман автором."
 
 [[problem]]
 lc = 39
@@ -274,7 +245,6 @@ title = "Combination Sum"
 main = "backtracking"
 also = ["dp"]
 text = "Given distinct candidates and a target, return all unique combinations of candidates with a sum equal to the target. A candidate may be used many times."
-note = "Сравни с 322: там нужно одно число, здесь сами наборы."
 
 [[problem]]
 lc = 322
@@ -283,7 +253,6 @@ title = "Coin Change"
 main = "dp"
 also = ["bfs"]
 text = "You have unlimited coins of several values. Return the fewest number of coins that make up the amount, or -1 if it is impossible.\n\nLimits: 1 <= amount <= 10000."
-note = "Выбор на каждом шаге, а подзадачи повторяются. Списка наборов не просят."
 
 [[problem]]
 lc = 70
@@ -292,7 +261,6 @@ title = "Climbing Stairs"
 main = "dp"
 also = []
 text = "A staircase has n steps, and each time you climb 1 or 2 of them. Return the number of distinct ways to reach the top."
-note = "Считать способы, не перечисляя. Развилок в коде нет вообще, это чистая свёртка."
 
 [[problem]]
 lc = 198
@@ -301,7 +269,6 @@ title = "House Robber"
 main = "dp"
 also = []
 text = "Houses stand in a row, each with some money. You cannot rob two houses that stand next to each other. Return the maximum amount of money you can take."
-note = "Взять дом или пропустить. Условие спряталось внутрь max."
 
 [[problem]]
 lc = 516
@@ -310,7 +277,6 @@ title = "Longest Palindromic Subsequence"
 main = "dp"
 also = []
 text = "Given a string s, return the length of its longest palindromic subsequence.\n\nLimits: 1 <= s.length <= 1000."
-note = "Палиндром тянет к двум указателям. Но концы не совпали, и неясно, какой выкинуть."
 
 [[problem]]
 lc = 125
@@ -319,7 +285,6 @@ title = "Valid Palindrome"
 main = "two-pointers"
 also = []
 text = "Keep only the letters and digits of a phrase, in lowercase. Decide whether it is a palindrome."
-note = "Симметрия: идём с двух концов к центру."
 
 [[problem]]
 lc = 215
@@ -328,7 +293,6 @@ title = "Kth Largest Element"
 main = "heap"
 also = []
 text = "Given an integer array nums and an integer k, return the kth largest element. Can you solve it without sorting?"
-note = "Полный порядок не нужен, хватит k лучших."
 
 [[problem]]
 lc = 378
@@ -337,7 +301,6 @@ title = "Kth Smallest in a Sorted Matrix"
 main = "binary-search"
 also = ["heap", "matrix"]
 text = "In an n x n matrix every row and column is sorted in ascending order. Return the kth smallest element. Use less than O(n^2) memory."
-note = "«K-й» зовёт кучу, но порядок уже дан. Ищи само число делением пополам."
 
 [[problem]]
 lc = 347
@@ -346,7 +309,6 @@ title = "Top K Frequent Elements"
 main = "heap"
 also = ["hash"]
 text = "Given an array nums and an integer k, return the k most frequent elements. The order of the answer does not matter."
-note = "Память посчитает частоты, а выбрать из них k лучших сможет куча."
 
 [[problem]]
 lc = 217
@@ -355,7 +317,6 @@ title = "Contains Duplicate"
 main = "hash"
 also = []
 text = "Given an array of integers, return true if any value appears at least twice."
-note = "Чистое «видел ли я это»."
 
 [[problem]]
 lc = 49
@@ -364,7 +325,6 @@ title = "Group Anagrams"
 main = "hash"
 also = []
 text = "Given a list of words, put the anagrams together. Two words are anagrams if one uses exactly the letters of the other."
-note = "Одинаковые по сути слова получают один ключ."
 
 [[problem]]
 lc = 239
@@ -373,7 +333,6 @@ title = "Sliding Window Maximum"
 main = "stack"
 also = ["window", "heap"]
 text = "A sliding window of size k moves over the array from left to right, one step at a time. Return the maximum of each window.\n\nLimits: 1 <= k <= nums.length <= 100000."
-note = "Окно есть, но счётчик не знает следующего максимума. Внутри окна живёт монотонная очередь."
 
 [[problem]]
 lc = 992
@@ -382,7 +341,6 @@ title = "Subarrays with K Different Integers"
 main = "window"
 also = ["hash", "prefix"]
 text = "Given an array nums and an integer k, count the contiguous subarrays that contain exactly k different integers."
-note = "«Ровно k» не монотонно. Считай «не больше k» минус «не больше k − 1»."
 
 [[problem]]
 lc = 904
@@ -391,7 +349,6 @@ title = "Fruit Into Baskets"
 main = "window"
 also = ["hash"]
 text = "Apple trees and other trees grow in one row, and each gives one fruit of its type. You have two baskets, one type per basket. Start anywhere, walk right and pick one fruit from every tree until a fruit does not fit. Return the maximum number of fruits."
-note = "Ложный маркер: trees здесь настоящие яблони. Переведи сюжет: самый длинный кусок, где не больше двух разных."
 
 [[problem]]
 lc = 238
@@ -400,7 +357,6 @@ title = "Product of Array Except Self"
 main = "prefix"
 also = []
 text = "For every position i return the product of all numbers except nums[i]. Division is not allowed. The algorithm must run in O(n) time."
-note = "Громкого маркера нет. Запрет деления намекает: склей префикс слева и префикс справа."
 
 [[problem]]
 lc = 303
@@ -409,7 +365,6 @@ title = "Range Sum Query, Immutable"
 main = "prefix"
 also = ["design"]
 text = "An array never changes. Answer many queries: the sum of the elements between positions left and right."
-note = "Много запросов к одному массиву: посчитай префиксы один раз."
 
 [[problem]]
 lc = 307
@@ -418,7 +373,6 @@ title = "Range Sum Query, Mutable"
 main = "design"
 also = ["prefix"]
 text = "Answer queries of two kinds: update the value at an index, or return the sum of the elements between positions left and right. Design a data structure that handles both fast."
-note = "Одно слово update, и префиксы портятся после каждого изменения."
 
 [[problem]]
 lc = 146
@@ -427,7 +381,6 @@ title = "LRU Cache"
 main = "design"
 also = ["hash", "linked"]
 text = "Design a data structure for a cache of fixed capacity that evicts the least recently used key. Both get and put must run in O(1) on average."
-note = "Словарь даёт доступ, список даёт порядок. Вместе получается O(1)."
 
 [[problem]]
 lc = 295
@@ -436,7 +389,6 @@ title = "Median From Data Stream"
 main = "heap"
 also = ["design"]
 text = "Design a data structure that accepts numbers from a stream one by one and can return the median of everything seen so far at any moment."
-note = "Просят структуру, но суть в слове median: две кучи навстречу друг другу."
 
 [[problem]]
 lc = 141
@@ -445,7 +397,6 @@ title = "Linked List Cycle"
 main = "linked"
 also = ["two-pointers", "hash"]
 text = "Given the head of a linked list, decide whether it contains a cycle. Try to use constant memory."
-note = "Быстрый догонит медленного, только если есть круг."
 
 [[problem]]
 lc = 206
@@ -454,7 +405,6 @@ title = "Reverse Linked List"
 main = "linked"
 also = []
 text = "Given the head of a singly linked list, reverse the list and return the new head."
-note = "Перевесь next назад, но сначала запомни, куда идти."
 
 [[problem]]
 lc = 138
@@ -463,7 +413,6 @@ title = "Copy List with Random Pointer"
 main = "hash"
 also = ["linked"]
 text = "Each node of a linked list has next and also a random pointer to any node or to null. Return a deep copy of the list."
-note = "Одного прохода с указателями мало: копия нужного узла может ещё не существовать."
 
 [[problem]]
 lc = 54
@@ -472,7 +421,6 @@ title = "Spiral Matrix"
 main = "matrix"
 also = []
 text = "Return all elements of an m x n matrix in spiral order, clockwise from the top left corner."
-note = "Порядок клеток известен до чтения значений. Четыре границы сходятся внутрь."
 
 [[problem]]
 lc = 48
@@ -481,7 +429,6 @@ title = "Rotate Image"
 main = "matrix"
 also = []
 text = "Rotate an n x n matrix by 90 degrees clockwise. Do it in-place, without a second matrix."
-note = "Транспонируй и разверни строки. Развилок нет, одна арифметика индексов."
 
 [[problem]]
 lc = 289
@@ -490,4 +437,3 @@ title = "Game of Life"
 main = "matrix"
 also = []
 text = "On an m x n board each cell is alive or dead. The next state of every cell depends on its eight neighbors, and all cells change simultaneously. Return the board after one step."
-note = "Simultaneously: если писать на месте, сосед прочтёт уже новое значение."

@@ -1,0 +1,21 @@
+# idea = what the patterns of a family share. differ = what tells them apart.
+
+[memory]
+name = "One pass and memory"
+idea = "Walk from left to right once and keep just enough to never go back."
+differ = "They differ only in what the memory holds."
+
+[monotone]
+name = "Monotonicity"
+idea = "There is a condition that changes in one direction only. Some options can be thrown out without a check."
+differ = "They differ in what they cut off: a half, an edge or the tail of the window."
+
+[traverse]
+name = "Walking over states"
+idea = "There are nodes and neighbors. A node can be a cell, a vertex or an unfinished answer."
+differ = "They differ in the order of the walk and the rule for seen."
+
+[reuse]
+name = "Reuse"
+idea = "What was counted once is never counted again."
+differ = "They differ in what they keep: subproblems, best candidates or fresh keys."

@@ -1,6 +1,9 @@
 """Which solutions really have no conditions? Counted from the syntax tree, not by eye.
 
-    python3 -m algorhythm.branches "<path to 00-Pattern-Templates.md>"
+    python3 -m algorhythm.branches path/to/solutions.md
+
+The file holds solutions in ```python blocks, each with its LeetCode number in a comment
+on the `def` line: `def two_sum(nums, target):  # 1`.
 
 A fork    = if / ternary / filter in a comprehension / and-or used as a decision.
 A loop by data = `while`: how many steps it makes depends on the values, not on the size.

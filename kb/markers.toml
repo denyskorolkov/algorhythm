@@ -1,269 +1,196 @@
 # A marker is one phrase in the statement that moves the odds between patterns.
 # Regexes must work both in Python `re` and in JavaScript RegExp (flag i).
-# look: given  = what you are given  (что дали)
-#       asked  = what you are asked  (что спросили)
-#       limits = what is restricted  (что ограничили)
-# for   = patterns this phrase is an argument for (the `why`). A human decides that.
+# look: given  = what you are given
+#       asked  = what you are asked
+#       limits = what is restricted
+# for   = patterns this phrase is an argument for. A human decides that.
+# The name of a marker and the reason it argues live in lang/*/markers.toml.
 # Votes, i.e. how STRONG the argument is, are NOT written here: `python3 -m algorhythm.learn` counts them on real problems.
 
 # ---------- given ----------
 [linked-list]
 for = ["linked", "two-pointers"]
 look = "given"
-name = "Связный список"
 re = 'linked[ -]lists?|singly|doubly'
-why = "Нет доступа по индексу, только next. Остаются указатели на разной скорости и перевешивание ссылок."
 
 [tree]
 for = ["dfs", "bfs"]
 look = "given"
-name = "Дерево"
 re = '\bbinary (?:search )?trees?\b|(?<!fruit )\btrees?\b|\bsubtrees?\b|\bleaf\b|\bleaves\b'
-why = "Циклов нет, ответ узла собирается из ответов детей."
 
 [graph]
 for = ["dfs", "bfs", "topo"]
 look = "given"
-name = "Граф"
 re = '\bgraphs?\b|\bedges?\b|\bundirected\b|\bneighbou?rs?\b|\bnetwork\b|\bcities\b'
-why = "Узлы и связи заданы явно: нужен обход и множество seen."
 
 [grid]
 for = ["matrix", "bfs", "dfs"]
 look = "given"
-name = "Сетка или матрица"
 re = '\bm x n\b|\bn x n\b|\bmatri(?:x|ces)\b|\bgrid\b|\bboard\b'
-why = "Индекс из двух чисел. Главное решение: в каком порядке перечислять клетки."
 
 [moves]
 for = ["bfs", "dfs", "backtracking"]
 look = "given"
-name = "Ходы по соседним клеткам"
 re = '\bup, down\b|4-directional(?:ly)?|\badjacent (?:land )?cells?\b|\bhorizontally (?:or|and) vertically\b|\bneighbou?ring cells?\b|\badjacent to\b'
-why = "Клетка и её соседи: сетка превратилась в граф."
 
 [sorted]
 for = ["binary-search", "two-pointers"]
 look = "given"
-name = "Отсортировано"
 re = '\bsorted (?:array|list|integer|in|arrays|lists)\b|\bis sorted\b|\bare sorted\b|\b(?:non-decreasing|ascending|increasing) order\b'
-why = "Порядок позволяет выкинуть часть кандидатов, не проверяя их."
 
 [intervals]
 for = ["intervals", "heap", "prefix"]
 look = "given"
-name = "Отрезки"
 re = '\bintervals?\b|\bmeetings?\b|\bnon-?overlapping\b|\bevents?\b[^.\n]{0,40}\b(?:start|end)'
-why = "Пара начало и конец. После сортировки пересечься может только сосед."
 
 [brackets]
 for = ["stack", "backtracking"]
 look = "given"
-name = "Скобки и вложенность"
 re = '\bparenthes[ie]s\b|\bbrackets?\b|\bnested\b|\bexpression\b|\bopening\b'
-why = "Последний открытый закрывается первым, это и есть стек."
 
 [queries]
 for = ["prefix", "binary-search"]
 look = "given"
-name = "Много запросов к диапазонам"
 re = '\bqueries\b|\bquery\b'
-why = "Один и тот же массив спрашивают много раз: выгодно посчитать заранее."
 
 # ---------- asked ----------
 [contiguous]
 for = ["window", "prefix"]
 look = "asked"
-name = "Непрерывный кусок"
 re = '\bsub-?arrays?\b|\bsubstrings?\b|\bcontiguous\b'
-why = "Ответ описывается двумя границами l и r."
 
 [best-window]
 for = ["window"]
 look = "asked"
-name = "Самый длинный или короткий кусок"
 re = '\b(?:longest|shortest|smallest|minimum length|maximum length|length of the (?:longest|shortest|smallest)|minimal length|maximum (?:size|number))\b[^.\n]{0,60}\b(?:sub-?array|substring|window)\b'
-why = "Расширяй справа, сужай слева, помни лучшую длину."
 
 [subsequence]
 for = ["dp"]
 look = "asked"
-name = "Подпоследовательность"
 re = '\bsubsequences?\b'
-why = "Кусок не непрерывный: каждый элемент можно взять или пропустить."
 
 [k-limit]
 for = ["window", "heap"]
 look = "asked"
-name = "Бюджет k внутри куска"
 re = '\b(?:at most|at least|no more than|exactly|up to) k\b|\bk (?:distinct|different|flips?|zeros?|0.s)\b'
-why = "Условие с запасом k. «Не больше k» портится только при расширении."
 
 [size-k]
 for = ["window"]
 look = "asked"
-name = "Окно фиксированной длины"
 re = '\b(?:size|length) (?:of )?k\b|\bk consecutive\b|\bwindow of size\b|\bsliding window\b'
-why = "Длина задана: добавил справа, убрал слева."
 
 [sum-equals]
 for = ["prefix", "window"]
 look = "asked"
-name = "Сумма куска равна цели"
 re = '\bsums? (?:equals?|is equal|that equals?)\b|\bsums? (?:to|up to) (?:k|target|goal|zero|0)\b|\bwhose sum\b|\bwith (?:a )?sum\b|\bdivisible by k\b|\bsum of (?:the |its |all )?(?:elements|numbers|values)\b'
-why = "Сумма куска равна разности двух префиксов."
 
 [ways]
 for = ["dp"]
 look = "asked"
-name = "Сколькими способами"
 re = '\bnumber of (?:\w+ ){0,2}ways\b|\bhow many (?:\w+ ){0,2}ways\b|\bways to\b'
-why = "Считать варианты, не перечисляя их: складывай ответы меньших задач."
 
 [modulo]
 for = ["dp"]
 look = "asked"
-name = "Ответ по модулю 10⁹+7"
 re = '\bmodulo\b|\b10\^?9 ?\+ ?7\b'
-why = "Ответ огромен, значит варианты считают, а не выписывают."
 
 [all-variants]
 for = ["backtracking"]
 look = "asked"
-name = "Вернуть все варианты"
 re = '\b(?:return|find|generate|print|list)\b[^.\n]{0,40}\ball\b[^.\n]{0,50}\b(?:combinations?|permutations?|subsets?|possible|valid|unique|solutions?|ways)\b|\bpower set\b|\ball (?:the )?possible\b'
-why = "Нужны сами варианты, а не их число: выбрать, углубиться, отменить."
 
 [best-value]
 for = ["dp", "heap"]
 look = "asked"
-name = "Лучшая цена выбора"
 re = '\b(?:minimum|maximum|fewest|least|largest|lowest|highest|max|min)\b[^.\n]{0,30}\b(?:costs?|profits?|score|money|coins?|points|amount|sum|price|revenue|path sum)\b'
-why = "На каждом шаге выбор, а итог складывается из выборов."
 
 [shortest-path]
 for = ["bfs", "heap"]
 look = "asked"
-name = "Минимум шагов"
 re = '\bshortest (?:path|distance|sequence|transformation|clear)\b|\b(?:minimum|fewest|least|smallest) number of (?:steps|moves|minutes|jumps|turns|days)\b|\bnearest\b|\bminimum (?:time|distance)\b'
-why = "Одинаковая цена шага: первый слой, где встретил цель, и есть ответ."
 
 [kth]
 for = ["heap", "binary-search"]
 look = "asked"
-name = "K-й или k лучших"
 re = '\bk-?th\b|\bk (?:\w+ )?(?:most|largest|smallest|closest|weakest|strongest|highest|lowest|pairs)\b|\btop k\b|\bmedian\b'
-why = "Полный порядок не нужен, достаточно помнить k лучших."
 
 [take-extreme]
 for = ["heap"]
 look = "asked"
-name = "Снова и снова брать крайний"
 re = '\b(?:choose|pick|take|remove|select|pop|smash)\b[^.\n]{0,40}\b(?:largest|smallest|heaviest|maximum|minimum|biggest|highest|lowest)\b'
-why = "После каждого шага нужен новый минимум или максимум."
 
 [next-greater]
 for = ["stack"]
 look = "asked"
-name = "Ближайший больший или меньший"
 re = '\bnext (?:greater|smaller|warmer)\b|\bwarmer\b|\bhistogram\b|\b(?:first|next|nearest|closest) (?:\w+ ){0,3}(?:strictly )?(?:greater|smaller|larger|taller|less)\b|\bto (?:the|its) right\b'
-why = "Элемент ждёт в стеке того, кто на него ответит."
 
 [frequency]
 for = ["hash"]
 look = "asked"
-name = "Повторы и частоты"
 re = '\bduplicates?\b|\bappears?\b|\boccurs?\b|\boccurrences?\b|\bfrequenc(?:y|ies)\b|\banagrams?\b|\btwice\b|\bnumber of distinct\b'
-why = "Вопрос «видел ли я это» решает память с доступом за O(1)."
 
 [pair]
 for = ["two-pointers", "hash"]
 look = "asked"
-name = "Найти пару или тройку"
 re = '\btwo numbers\b|\bpairs?\b|\btriplets?\b|\bquadruplets?\b|\bindices of the two\b|\btwo (?:distinct )?(?:indices|elements|integers|lines)\b'
-why = "Зафиксируй одного, второго спроси у памяти или у порядка."
 
 [palindrome]
 for = ["two-pointers", "dp", "backtracking"]
 look = "asked"
-name = "Палиндром"
 re = '\bpalindrom(?:e|es|ic)\b'
-why = "Симметрия: два указателя сходятся к центру."
 
 [components]
 for = ["dfs", "bfs"]
 look = "asked"
-name = "Острова и области"
 re = '\bislands?\b|\bconnected components?\b|\bregions?\b|\bprovinces?\b|\bsurrounded\b|\benclosed?\b|\bflood\b|\bconnected\b'
-why = "Запусти обход из каждого непосещённого узла и посчитай запуски."
 
 [levels]
 for = ["bfs", "dfs"]
 look = "asked"
-name = "По уровням"
 re = '\blevels?\b|\blevel order\b|\bsame depth\b|\bdeepest\b'
-why = "Слой за слоем: в очереди ровно один уровень."
 
 [depth]
 for = ["dfs", "bfs"]
 look = "asked"
-name = "Глубина, предок, путь от корня"
 re = '\bdepth\b|\bheight of (?:the |a )?(?:binary )?tree\b|\bheight-balanced\b|\bancestors?\b|\bdiameter\b|\broot-to-leaf\b|\bdescendants?\b|\bparent\b'
-why = "Ответ родителя собирается из ответов детей."
 
 [dependencies]
 for = ["topo", "dfs"]
 look = "asked"
-name = "Зависимости и порядок"
 re = '\bprerequisites?\b|\bdependenc(?:y|ies)\b|\bcourses?\b|\bacyclic\b|\bDAG\b|\btopological\b|\bmust (?:be )?(?:\w+ )?(?:come|placed|finished|completed|taken|done) before\b'
-why = "Узел готов, когда готовы все, от кого он зависит."
 
 [turn]
 for = ["matrix"]
 look = "asked"
-name = "Повернуть, спираль, диагональ"
 re = '\brotat(?:e|ed|ion)\b|\bspiral\b|\bdiagonals?\b|\btransposed?\b|\bclockwise\b'
-why = "Алгоритм здесь в порядке индексов, не в логике."
 
 [minimax]
 for = ["binary-search", "heap", "dp"]
 look = "asked"
-name = "Минимальное X, при котором получается"
 re = '\bminimi[sz]e the (?:maximum|largest)\b|\bmaximi[sz]e the (?:minimum|smallest)\b|\b(?:minimum|smallest|maximum|largest|least) (?:possible )?(?:\w+ )?(?:speed|capacity|divisor|integer|value|time|weight|days?|force|rate|k)\b[^.\n]{0,50}\b(?:such that|so that|to|within|that will|needed)\b|\bis minimi[sz]ed\b'
-why = "Проверить X легко, а ответ «нет…нет, да…да» монотонен."
 
 [reverse]
 for = ["linked", "two-pointers", "stack"]
 look = "asked"
-name = "Развернуть или переставить"
 re = '\brevers(?:e|ed|ing)\b|\breorder\b|\brearrange\b|\bswap\b|\brelative order\b'
-why = "Меняется порядок, а не значения: хватает указателей."
 
 [design]
 for = ["design"]
 look = "asked"
-name = "Спроектировать структуру"
 re = '\bimplement the \w+ class\b|\bdesign (?:a|an|the)\b|\binitiali[sz]es the\b|\bdata structure (?:that|for|to)\b|\bcache\b'
-why = "Спрашивают не ответ, а набор операций и их цену."
 
 # ---------- limits ----------
 [tiny-n]
 for = ["backtracking", "dp"]
 look = "limits"
-name = "Крошечный вход, n ≤ 20"
 re = '\b(?:n|length|size|m|k|maxChoosableInteger)\s*(?:<=|≤)\s*(?:[5-9]|1\d|20)\b(?![\d^]|\s*\*)'
-why = "Автор разрешает экспоненту: перебор задуман."
 
 [log-time]
 for = ["binary-search"]
 look = "limits"
-name = "Требуют O(log n)"
 re = '\bO\(\s*(?:\w+ ?\* ?)?log\b|\blogarithmic\b'
-why = "Логарифм получается, только если выкидывать половину."
 
 [in-place]
 for = ["two-pointers", "linked"]
 look = "limits"
-name = "На месте, O(1) памяти"
 re = '\bin-?place\b|\bO\(1\) (?:extra |auxiliary )?(?:space|memory)\b|\bconstant (?:extra )?(?:space|memory)\b|\bextra (?:space|memory|array)\b'
-why = "Память отобрали, остаются указатели."

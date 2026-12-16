@@ -1,0 +1,190 @@
+# 16 patterns, 4 families and the fold: the same 21 skeletons in every code language.
+# {{name}} is a comment, its words live in lang/*/code.toml.
+
+hash = '''
+memory = {}
+for i, x in enumerate(items):
+    if wanted(x) in memory:      # {{ask}}
+        return memory[wanted(x)], i
+    memory[x] = i                # {{keep}}
+'''
+
+prefix = '''
+memory = {0: 1}                  # {{empty}}
+prefix = answer = 0
+for x in items:
+    prefix += x
+    answer += memory.get(prefix - k, 0)
+    memory[prefix] = memory.get(prefix, 0) + 1
+'''
+
+stack = '''
+waiting = []
+for i, x in enumerate(items):
+    while waiting and items[waiting[-1]] < x:
+        j = waiting.pop()        # {{answer}}
+        answer[j] = i - j
+    waiting.append(i)
+'''
+
+intervals = '''
+intervals.sort()                 # {{by-start}}
+kept = []
+for start, end in intervals:
+    if kept and start <= kept[-1][1]:
+        kept[-1][1] = max(kept[-1][1], end)
+    else:
+        kept.append([start, end])
+'''
+
+linked = '''
+slow = fast = head
+while fast and fast.next:
+    slow = slow.next
+    fast = fast.next.next
+    if slow is fast:
+        return True              # {{cycle}}
+return slow                      # {{middle}}
+'''
+
+two-pointers = '''
+l, r = 0, len(a) - 1
+while l < r:
+    total = a[l] + a[r]
+    if total == target: return l, r
+    if total < target: l += 1    # {{hopeless}}
+    else:              r -= 1
+'''
+
+window = '''
+l = 0
+for r, x in enumerate(items):
+    add(x)
+    while not valid():
+        remove(items[l])
+        l += 1                   # {{never-back}}
+    best = max(best, r - l + 1)
+'''
+
+binary-search = '''
+lo, hi = smallest, largest
+while lo < hi:
+    mid = (lo + hi) // 2
+    if ok(mid): hi = mid         # {{left}}
+    else:       lo = mid + 1     # {{right}}
+return lo
+'''
+
+bfs = '''
+queue, seen, steps = deque(sources), set(sources), 0
+while queue:
+    for _ in range(len(queue)):  # {{layer}}
+        node = queue.popleft()
+        for nb in neighbors(node):
+            if nb not in seen:
+                seen.add(nb)     # {{mark}}
+                queue.append(nb)
+    steps += 1
+'''
+
+dfs = '''
+def solve(node):
+    if not node:
+        return 0
+    left, right = solve(node.left), solve(node.right)
+    best = max(best, left + right)   # {{through}}
+    return 1 + max(left, right)      # {{parent}}
+'''
+
+topo = '''
+ready = deque(n for n in nodes if unmet[n] == 0)
+while ready:
+    node = ready.popleft()
+    order.append(node)
+    for nxt in dependents[node]:
+        unmet[nxt] -= 1
+        if unmet[nxt] == 0:
+            ready.append(nxt)
+has_cycle = len(order) < len(nodes)
+'''
+
+backtracking = '''
+def explore(start):
+    if complete(path):
+        result.append(path[:])
+    for i in range(start, len(items)):
+        path.append(items[i])    # {{choose}}
+        explore(i + 1)           # {{deeper}}
+        path.pop()               # {{undo}}
+'''
+
+matrix = '''
+top, bottom, left, right = 0, m - 1, 0, n - 1
+while top <= bottom and left <= right:
+    walk_top_row();     top += 1
+    walk_right_col();   right -= 1
+    if top <= bottom: walk_bottom_row(); bottom -= 1
+    if left <= right: walk_left_col();   left += 1
+'''
+
+dp = '''
+@cache
+def best(state):
+    if is_base(state):
+        return base_value
+    return min(best(smaller) + cost
+               for smaller, cost in choices(state))
+'''
+
+heap = '''
+best = []
+for x in items:
+    heappush(best, (key(x), x))
+    if len(best) > k:
+        heappop(best)            # {{weakest}}
+'''
+
+design = '''
+class LRU:
+    def get(self, key):
+        self.order.move_to_end(key)   # {{fresh}}
+        return self.order[key]
+    def put(self, key, value):
+        self.order[key] = value
+        if len(self.order) > self.size:
+            self.order.popitem(last=False)
+'''
+
+memory = '''
+for x in items:
+    answer = use(memory, x)
+    memory = update(memory, x)
+'''
+
+monotone = '''
+while candidates:
+    probe = pick(candidates)
+    candidates -= cannot_win(probe)
+'''
+
+traverse = '''
+while frontier:
+    node = frontier.take()
+    for nb in neighbors(node):
+        if nb not in seen:
+            seen.add(nb); frontier.put(nb)
+'''
+
+reuse = '''
+def solve(task):
+    if task not in saved:
+        saved[task] = best(solve(t) for t in smaller(task))
+    return saved[task]
+'''
+
+fold = '''
+state = start
+for x in items:
+    state = step(state, x)   # {{same}}
+return state
+'''
