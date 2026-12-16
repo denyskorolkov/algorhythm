@@ -3,152 +3,268 @@
 [range]
 group = "flow"
 re = '\bfor \(let \w+ = '
-code = "for (let i = 1; i < 4; i++) {  // 1, 2, 3"
+code = """
+for (let i = 1; i < 4; i++) {
+  console.log(i);
+}"""
+gives = """
+1
+2
+3"""
 
 [each]
 group = "flow"
 re = '\bfor \(const [^;]+ of '
-code = "for (const x of nums) {"
+code = """
+for (const x of [3, 8, 2]) {
+  console.log(x);
+}"""
+gives = """
+3
+8
+2"""
 
 [enumerate]
 group = "flow"
 re = '\.entries\(\)'
-code = "for (const [i, x] of nums.entries()) {"
+code = """
+for (const [i, x] of [3, 8, 2].entries()) {
+  console.log(i, x);
+}"""
+gives = """
+0 3
+1 8
+2 2"""
 
 [unpack]
 group = "flow"
 re = '(?:const|let) \[|\(\[\w+, \w+\]\)'
-code = "const [time, node] = [3, 1];"
+code = """
+let [l, r] = [0, 4];
+[l, r] = [r, l];
+console.log(l, r);"""
+gives = "4 0"
 
 [ternary]
 group = "flow"
 re = ' \? .+ : |^\s*\? '
-code = 'const kind = x % 2 === 0 ? "even" : "odd";'
+code = """
+const x: number = 7;
+const kind = x % 2 === 0 ? "even" : "odd";
+console.log(kind);"""
+gives = "odd"
 
 [ends]
 group = "list"
 re = '\.at\(-1\)'
-code = "const last = nums.at(-1);"
+code = """
+const nums = [3, 8, 2];
+console.log(nums.at(-1), nums.at(-2));"""
+gives = "2 8"
 
 [append]
 group = "list"
 re = '\.push\(|\.pop\(\)'
 code = """
-stack.push(x);
-const x = stack.pop();"""
+const stack = [3];
+stack.push(8);
+console.log(stack);
+console.log(stack.pop(), stack);"""
+gives = """
+[ 3, 8 ]
+8 [ 3 ]"""
 
 [copy]
 group = "list"
 re = '\[\.\.\.'
 code = """
-[...path]  // a copy
-[...heights, 0]  // and one more at the end"""
+const path = [3, 8];
+console.log([...path]);
+console.log([...path, 0]);"""
+gives = """
+[ 3, 8 ]
+[ 3, 8, 0 ]"""
 
 [repeat]
 group = "list"
 re = '\.fill\('
-code = "const answer = Array(n).fill(0);"
+code = """
+const answer = Array(3).fill(0);
+console.log(answer);"""
+gives = "[ 0, 0, 0 ]"
 
 [collect]
 group = "list"
 re = '\.(?:map|filter)\('
-code = "const squares = nums.filter((x) => x > 0).map((x) => x * x);"
+code = """
+const nums = [3, -1, 2];
+console.log(nums.filter((x) => x > 0).map((x) => x * x));"""
+gives = "[ 9, 4 ]"
 
 [dict]
 group = "map"
 re = '\bnew Map\b'
 code = """
 const place = new Map<string, number>();
-place.set(x, i);"""
+place.set("a", 0);
+place.set("b", 1);
+console.log(place.get("b"), place.size);"""
+gives = "1 2"
 
 [get]
 group = "map"
 re = '\?\?'
-code = "const n = counts.get(x) ?? 0;  // 0 if there is no x"
+code = """
+const counts = new Map([["a", 2]]);
+console.log(counts.get("a") ?? 0);
+console.log(counts.get("b") ?? 0);"""
+gives = """
+2
+0"""
 
 [in]
 group = "map"
 re = '\.has\('
-code = "if (seen.has(x)) {"
+code = """
+const seen = new Set([3, 8]);
+if (seen.has(8)) {
+  console.log("yes");
+}"""
+gives = "yes"
 
 [set]
 group = "map"
 re = '\bnew Set\b'
 code = """
 const seen = new Set<number>();
-seen.add(x);"""
+seen.add(3);
+seen.add(3);
+console.log(seen.size, seen.has(3));"""
+gives = "1 true"
 
 [items]
 group = "map"
 re = '\.(?:keys|values)\(\)'
-code = "for (const key of counts.keys()) {"
+code = """
+const counts = new Map([["a", 2], ["b", 1]]);
+for (const key of counts.keys()) {
+  console.log(key, counts.get(key));
+}"""
+gives = """
+a 2
+b 1"""
 
 [sort]
 group = "math"
 re = '\.sort\(\(a, b\)'
-code = "nums.sort((a, b) => a - b);  // without it 10 stands before 9"
+code = """
+console.log([10, 9, 1].sort());
+console.log([10, 9, 1].sort((a, b) => a - b));"""
+gives = """
+[ 1, 10, 9 ]
+[ 1, 9, 10 ]"""
 
 [best]
 group = "math"
 re = '\bMath\.(?:max|min)\('
-code = "best = Math.max(best, r - l + 1);"
+code = """
+let best = 3;
+for (const x of [2, 5, 4]) {
+  best = Math.max(best, x);
+}
+console.log(best);"""
+gives = "5"
 
 [inf]
 group = "math"
 re = '\bInfinity\b'
-code = "let best = Infinity;  // any number is smaller"
+code = """
+let best = Infinity;
+best = Math.min(best, 7);
+console.log(best);"""
+gives = "7"
 
 [sum]
 group = "math"
 re = '\.reduce\('
-code = "const total = nums.reduce((sum, x) => sum + x, 0);"
+code = """
+const nums = [3, 8, 2];
+console.log(nums.reduce((sum, x) => sum + x, 0));"""
+gives = "13"
 
 [floor]
 group = "math"
 re = '\bMath\.floor\('
-code = "const mid = Math.floor((lo + hi) / 2);"
+code = "console.log(Math.floor(7 / 2), 7 / 2, 7 % 2);"
+gives = "3 3.5 1"
 
 [join]
 group = "text"
 re = '\.join\('
-code = 'const word = ["a", "b"].join("");  // "ab"'
+code = """
+console.log(["a", "b"].join(""));
+console.log(["a", "b"].join("-"));"""
+gives = """
+ab
+a-b"""
 
 [clean]
 group = "text"
 re = '\.replace\(/'
-code = 's = s.toLowerCase().replace(/[^a-z0-9]/g, "");'
+code = """
+const s = "A b, C";
+console.log(s.toLowerCase().replace(/[^a-z0-9]/g, ""));"""
+gives = "abc"
 
 [inner]
 group = "func"
 re = '^\s+function |^\s+const \w+ = \([^)]*\) =>'
 code = """
 function solve(nums: number[]) {
-  function explore(i: number) { ... }  // sees nums
-  explore(0);
-}"""
+  const double = (i: number) => nums[i] * 2;
+  return double(0) + double(1);
+}
+console.log(solve([3, 8]));"""
+gives = "22"
 
 [class]
 group = "func"
 re = '^class '
 code = """
-class Counter {
-  constructor(private n: number) {}
-}"""
+class Tally {
+  private n = 0;
+  add() {
+    this.n++;
+    return this.n;
+  }
+}
+const t = new Tally();
+console.log(t.add(), t.add());"""
+gives = "1 2"
 
 [sure]
 group = "func"
 re = '[\w\)\]]!(?=[.;,\[\)\s+])'
-code = "const x = stack.pop()!;  // I know it is not empty"
+code = """
+const stack = [3, 8];
+const x = stack.pop()!;
+console.log(x + 1);"""
+gives = "9"
 
 [queue]
 group = "tools"
 re = '\.shift\(\)'
-code = "const node = queue.shift();"
+code = """
+const queue = [3, 8];
+queue.push(2);
+console.log(queue.shift(), queue);"""
+gives = "3 [ 8, 2 ]"
 
 [heap]
 group = "tools"
 re = '\bnew PriorityQueue\b'
 code = """
 const heap = new PriorityQueue<number>((a, b) => a - b);
-heap.enqueue(x);
-const smallest = heap.dequeue();"""
+for (const x of [3, 8, 2]) heap.enqueue(x);
+console.log(heap.dequeue(), heap.front());"""
+gives = "2 3"

@@ -60,7 +60,7 @@ Create a folder in `code/`, for example `code/java`. Python and TypeScript are t
 - `shapes.toml`: how to bring the input to the right form, for the same problems as in `code/python`. The last line is the new form.
 - `engines.toml`: the shared code of a family and the code of every knob value, the same keys as in `code/python`.
 - `keys.toml`: the lines to know by heart, by engine, or by problem when it has no engine.
-- `syntax.toml`: the pieces of syntax the solutions use, each with a regex that finds it and a short example. The words live in `lang/*/syntax.toml`. Without this file the Syntax tab is empty for the language.
+- `syntax.toml`: the pieces of syntax the solutions use, each with a regex that finds it, a short example that can be run (`code`) and what it prints (`gives`, a test compares it). The words live in `lang/*/syntax.toml`, and `[pieces.<id>.<code language>]` there takes the command apart: a part of it and what that part does. Without this file the Syntax tab is empty for the language.
 - `skeletons.toml`: the same 21 keys as in `code/python`. Write comments as `{{key}}`: their words come from `lang/*/code.toml`, so they are already translated.
 - `solutions/`: one file per problem, named `0001-two-sum.java`. No comments, so there is nothing to translate.
 

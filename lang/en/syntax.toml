@@ -14,134 +14,403 @@ tools = "Ready-made tools"
 name = "Counting loop"
 what = "Goes over numbers. The right end is not included."
 
+[pieces.range.python]
+"range(1, 4)" = "1, 2, 3. The right end is not included"
+"range(4)" = "0, 1, 2, 3. Without a start it goes from zero"
+"range(3, 0, -1)" = "3, 2, 1. The third number is the step"
+
+[pieces.range.typescript]
+"let i = 1" = "where to start"
+"i < 4" = "go on while this is true"
+"i++" = "what to do after every step"
+
 [pieces.each]
 name = "Loop over values"
 what = "Gives the items one by one when their places do not matter."
+
+[pieces.each.typescript]
+"of" = "gives the values: 3, 8, 2"
+"in" = "gives the places as strings: \"0\", \"1\", \"2\". Do not use it for a list"
 
 [pieces.enumerate]
 name = "Place and value together"
 what = "Gives the index and the item at once, no need for nums[i]."
 
+[pieces.enumerate.python]
+"enumerate(nums)" = "gives pairs: the place from zero and the value"
+"i, x" = "takes every pair apart into two names"
+"enumerate(nums, 1)" = "the same, but the places start from one"
+
+[pieces.enumerate.typescript]
+".entries()" = "gives pairs: the place from zero and the value"
+"[i, x]" = "takes every pair apart into two names"
+
 [pieces.unpack]
 name = "Several names at once"
 what = "Takes a pair apart into two names. The right side is computed first, so it also swaps values."
+
+[pieces.unpack.python]
+"l, r = 0, 4" = "the first name takes the first value, the second takes the second"
+"l, r = r, l" = "swaps: both on the right are read first"
+
+[pieces.unpack.typescript]
+"[l, r] = [0, 4]" = "the first name takes the first value, the second takes the second"
+"[l, r] = [r, l]" = "swaps: both on the right are read first"
 
 [pieces.truthy]
 name = "Empty means no"
 what = "An empty list, 0 and None count as “no” in a condition."
 
+[pieces.truthy.python]
+"while queue" = "the same as while len(queue) > 0"
+"if not node" = "there is no node, it is None"
+"if x" = "careful: 0 also counts as “no”"
+
 [pieces.ternary]
 name = "Choice in one line"
 what = "Picks one of two values. For actions a plain if is clearer."
+
+[pieces.ternary.python]
+"\"even\" if …" = "the value when the condition holds. It stands first"
+"else \"odd\"" = "the value when it does not"
+
+[pieces.ternary.typescript]
+"? \"even\"" = "the value when the condition holds"
+": \"odd\"" = "the value when it does not"
 
 [pieces.ends]
 name = "The last item"
 what = "Counts from the end. This is how you look at the top of a stack."
 
+[pieces.ends.python]
+"nums[-1]" = "the last one"
+"nums[-2]" = "the one before it"
+
+[pieces.ends.typescript]
+"nums.at(-1)" = "the last one"
+"nums[-1]" = "does not work, it is undefined"
+
 [pieces.append]
 name = "Put on top, take off"
 what = "Both work at the end of the list and cost one step."
+
+[pieces.append.python]
+".append(x)" = "puts at the end and returns nothing"
+".pop()" = "takes the last one off and gives it"
+".pop(0)" = "takes the first one, but moves all the rest: O(n)"
+
+[pieces.append.typescript]
+".push(x)" = "puts at the end"
+".pop()" = "takes the last one off and gives it"
 
 [pieces.copy]
 name = "Copy and piece"
 what = "Makes a new list. Without a copy the answer would change together with path."
 
+[pieces.copy.python]
+"nums[1:3]" = "places 1 and 2. The right end is not included"
+"nums[:2]" = "the first two"
+"nums[:]" = "a copy of the whole list"
+
+[pieces.copy.typescript]
+"[...path]" = "a copy of the whole list"
+"[...path, 0]" = "a copy with one more at the end"
+".slice(1, 3)" = "places 1 and 2. The right end is not included"
+
 [pieces.repeat]
 name = "A list of the needed length"
 what = "All places are filled with the same value from the start."
+
+[pieces.repeat.python]
+"[0] * 3" = "three zeros"
+"[[0] * 3] * 2" = "a trap: both rows are the same list"
+"[[0] * 3 for _ in range(2)]" = "this way the rows are separate"
+
+[pieces.repeat.typescript]
+"Array(3)" = "three empty places"
+".fill(0)" = "puts zero in all of them"
+"Array.from({ length: 2 }, () => Array(3).fill(0))" = "a grid where the rows are separate"
 
 [pieces.collect]
 name = "New list from an old one"
 what = "Takes every item, checks it and changes it, all in one line."
 
+[pieces.collect.python]
+"for x in nums" = "take each one"
+"if x > 0" = "keep only these"
+"x * x" = "what goes to the new list. It is written first"
+
+[pieces.collect.typescript]
+".filter(…)" = "keep those for which it is true"
+".map(…)" = "replace each one with the result"
+
 [pieces.dict]
 name = "Hash map"
 what = "Keeps “key → value”. Writing and reading cost one step."
+
+[pieces.dict.python]
+"{}" = "an empty map"
+"place[\"a\"] = 0" = "write or replace"
+"place[\"a\"]" = "read. Without the key it is a KeyError"
+"del place[\"a\"]" = "remove the key"
+
+[pieces.dict.typescript]
+"Map<string, number>" = "the key is a string, the value is a number"
+".set(key, value)" = "write or replace"
+".get(key)" = "read. Without the key it is undefined"
+".size" = "how many keys"
 
 [pieces.get]
 name = "Value or a spare one"
 what = "If the key is missing, gives the spare value and no error."
 
+[pieces.get.python]
+".get(key, 0)" = "the second value is for when there is no key"
+".get(key)" = "without it you get None"
+
+[pieces.get.typescript]
+"?? 0" = "takes 0 when the left side is undefined or null"
+"|| 0" = "similar, but it also replaces an empty string"
+
 [pieces.in]
 name = "Is it here"
 what = "One step in a map and a set. In a list it is a walk through everything."
+
+[pieces.in.python]
+"x in seen" = "is there such a key or item"
+"x not in seen" = "is it absent"
+
+[pieces.in.typescript]
+".has(x)" = "is there such a key or item"
+"!seen.has(x)" = "is it absent"
 
 [pieces.counter]
 name = "Ready-made counter"
 what = "A map where a missing key is 0."
 
+[pieces.counter.python]
+"Counter(\"abca\")" = "counts at once: a 2, b 1, c 1"
+"counts[\"z\"]" = "there is no such key, you get 0 without an error"
+"counts[x] += 1" = "no check for the first time"
+
 [pieces.group]
 name = "A list for every key"
 what = "Makes an empty list when the key comes for the first time."
+
+[pieces.group.python]
+"defaultdict(list)" = "what a new key starts with: an empty list"
+"roads[1].append(2)" = "there was no key 1, the list appeared by itself"
 
 [pieces.set]
 name = "Set"
 what = "Keeps no repeats and answers “is it here” in one step."
 
+[pieces.set.python]
+"set()" = "an empty set. {} is a map"
+".add(x)" = "changes nothing the second time"
+".remove(x)" = "remove. Without it there is a KeyError"
+
+[pieces.set.typescript]
+".add(x)" = "changes nothing the second time"
+".delete(x)" = "remove"
+".size" = "how many different ones"
+
 [pieces.items]
 name = "Walk through a map"
 what = "Gives the keys, the values or both."
+
+[pieces.items.python]
+".items()" = "pairs: the key and the value"
+".values()" = "only the values"
+"for key in counts" = "only the keys"
+
+[pieces.items.typescript]
+".keys()" = "only the keys"
+".values()" = "only the values"
+"of counts" = "pairs: the key and the value"
 
 [pieces.sort]
 name = "Sorting"
 what = "Costs O(n log n). See whether it changes the list itself."
 
+[pieces.sort.python]
+"sorted(nums)" = "a new list, the old one stays"
+"nums.sort()" = "changes the list itself and returns None"
+"key=lambda p: p[1]" = "what to compare by: the second in a pair"
+"reverse=True" = "from larger to smaller"
+
+[pieces.sort.typescript]
+".sort()" = "without a rule it compares as strings: 10 before 9"
+"(a, b) => a - b" = "from smaller to larger"
+"(a, b) => b - a" = "from larger to smaller"
+
 [pieces.best]
 name = "Keep the record"
 what = "Leaves the larger or the smaller of the two."
+
+[pieces.best.python]
+"max(best, x)" = "the larger of the two"
+"min(best, x)" = "the smaller of the two"
+"max(nums)" = "the largest in the list"
+
+[pieces.best.typescript]
+"Math.max(best, x)" = "the larger of the two"
+"Math.max(...nums)" = "the largest in the list"
 
 [pieces.inf]
 name = "Infinity"
 what = "A starting value for a record that the first real one will beat."
 
+[pieces.inf.python]
+"inf" = "larger than any number. A start for min"
+"-inf" = "smaller than any. A start for max"
+
+[pieces.inf.typescript]
+"Infinity" = "larger than any number. A start for min"
+"-Infinity" = "smaller than any. A start for max"
+
 [pieces.sum]
 name = "Sum in one line"
 what = "Adds up everything the loop inside gives."
+
+[pieces.sum.python]
+"sum(nums)" = "add everything up"
+"… if x > 2" = "add only these"
+
+[pieces.sum.typescript]
+"(sum, x) => sum + x" = "what there was and the next item"
+", 0" = "where to start"
 
 [pieces.floor]
 name = "Division without a remainder"
 what = "Throws away the part after the point. A place in a list must be whole."
 
+[pieces.floor.python]
+"7 // 2" = "the whole part: 3"
+"7 / 2" = "plain division: 3.5"
+"7 % 2" = "the remainder: 1"
+
+[pieces.floor.typescript]
+"Math.floor(7 / 2)" = "the whole part: 3"
+"7 % 2" = "the remainder: 1"
+
 [pieces.join]
 name = "Letters into a string"
 what = "Glues a list of strings. What stands before it goes between them."
+
+[pieces.join.python]
+"\"\"" = "what goes between the letters. Nothing here"
+".join(letters)" = "the list of strings to glue"
+
+[pieces.join.typescript]
+".join(\"\")" = "what goes between the letters. Nothing here"
+".join()" = "with nothing inside it puts commas"
 
 [pieces.clean]
 name = "Clean a string"
 what = "One case for all letters, and nothing but letters and digits."
 
+[pieces.clean.python]
+".isalnum()" = "is it a letter or a digit?"
+".lower()" = "in small letters"
+
+[pieces.clean.typescript]
+".toLowerCase()" = "in small letters"
+"[^a-z0-9]" = "everything except letters and digits"
+"/g" = "replace all of them, not just the first"
+
 [pieces.inner]
 name = "Function inside a function"
 what = "Sees the names of the outer one, so there is less to pass."
+
+[pieces.inner.python]
+"def double(i)" = "lives only inside solve"
+"nums[i]" = "takes nums from outside"
+
+[pieces.inner.typescript]
+"const double = (i) =>" = "lives only inside solve"
+"nums[i]" = "takes nums from outside"
 
 [pieces.nonlocal]
 name = "Change an outer name"
 what = "Without it an assignment makes a new name inside."
 
+[pieces.nonlocal.python]
+"nonlocal best" = "change the best that is outside"
+"best.append(x)" = "a list needs no nonlocal: the name stays, the contents change"
+
 [pieces.cache]
 name = "Remember answers"
 what = "The second call with the same arguments takes the answer ready."
+
+[pieces.cache.python]
+"@cache" = "keeps the answer for every set of arguments"
+"square(3)" = "the second time the function did not run: one “counting”"
 
 [pieces.class]
 name = "Class"
 what = "Keeps data between calls. The fields are set once, at the start."
 
+[pieces.class.python]
+"__init__" = "runs once, when it is created"
+"self.n" = "a field, it lives between calls"
+"self" = "the object itself, the first parameter of every method"
+
+[pieces.class.typescript]
+"private n = 0" = "a field, it lives between calls"
+"this.n" = "inside the class a field is taken through this"
+"constructor(…)" = "runs once, when it is created"
+
 [pieces.sure]
 name = "“It is there for sure”"
 what = "Tells TypeScript that the value is not empty. It checks nothing at run time."
+
+[pieces.sure.typescript]
+"!" = "removes undefined from the type"
+"stack.pop()" = "without ! the type is “number or undefined”, you cannot add to it"
 
 [pieces.queue]
 name = "Queue"
 what = "Takes from the front."
 
+[pieces.queue.python]
+"deque([3, 8])" = "a list with two fast ends"
+".popleft()" = "takes the first one in one step"
+".append(x)" = "puts at the end"
+
+[pieces.queue.typescript]
+".shift()" = "takes the first one. Slow on a long list"
+".push(x)" = "puts at the end"
+
 [pieces.heap]
 name = "Heap"
 what = "Always gives the smallest. Putting in and taking out cost O(log n)."
+
+[pieces.heap.python]
+"heappush(heap, x)" = "put in"
+"heappop(heap)" = "take the smallest"
+"heap[0]" = "look at the smallest without taking it"
+"-x" = "put it with a minus, and the largest comes first"
+
+[pieces.heap.typescript]
+"(a, b) => a - b" = "the smallest comes first"
+".enqueue(x)" = "put in"
+".dequeue()" = "take the first one"
+".front()" = "look at the first one without taking it"
 
 [pieces.sums]
 name = "Running sums"
 what = "Gives the sum after every number."
 
+[pieces.sums.python]
+"accumulate(nums)" = "3, 3 + 8, 3 + 8 + 2"
+"initial=0" = "adds a zero at the start"
+"list(…)" = "without it this is not a list yet"
+
 [pieces.bisect]
 name = "Ready-made binary search"
 what = "In a sorted list finds the place after all the equal ones."
+
+[pieces.bisect.python]
+"bisect_right(nums, 3)" = "the place after all the threes"
+"bisect_left(nums, 3)" = "the place of the first three: 1"
