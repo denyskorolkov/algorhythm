@@ -1,0 +1,517 @@
+{
+ "prior": {
+  "hash": 4,
+  "prefix": 3,
+  "stack": 2,
+  "linked": 1,
+  "two-pointers": 3,
+  "window": 2,
+  "binary-search": 3,
+  "bfs": 3,
+  "dfs": 3,
+  "topo": 0,
+  "backtracking": 2,
+  "matrix": 3,
+  "dp": 4,
+  "heap": 3,
+  "intervals": 0,
+  "design": 0
+ },
+ "base": {
+  "hash": 0.2777,
+  "prefix": 0.0859,
+  "stack": 0.0608,
+  "linked": 0.0251,
+  "two-pointers": 0.0947,
+  "window": 0.0683,
+  "binary-search": 0.1273,
+  "bfs": 0.111,
+  "dfs": 0.1317,
+  "topo": 0.015,
+  "backtracking": 0.0476,
+  "matrix": 0.1166,
+  "dp": 0.2621,
+  "heap": 0.084,
+  "intervals": 0.0138
+ },
+ "votes": {
+  "linked-list": {
+   "linked": 5,
+   "two-pointers": 1
+  },
+  "tree": {
+   "dfs": 3,
+   "bfs": 2
+  },
+  "graph": {
+   "dfs": 2,
+   "bfs": 2,
+   "topo": 3
+  },
+  "grid": {
+   "matrix": 3,
+   "bfs": 1
+  },
+  "moves": {
+   "bfs": 2,
+   "dfs": 2
+  },
+  "sorted": {
+   "binary-search": 1,
+   "two-pointers": 1
+  },
+  "intervals": {
+   "intervals": 4,
+   "heap": 1,
+   "prefix": 1
+  },
+  "brackets": {
+   "stack": 3,
+   "backtracking": 2
+  },
+  "queries": {
+   "prefix": 2,
+   "binary-search": 1
+  },
+  "contiguous": {
+   "window": 2,
+   "prefix": 1
+  },
+  "best-window": {
+   "window": 3
+  },
+  "subsequence": {
+   "dp": 1
+  },
+  "k-limit": {
+   "window": 2,
+   "heap": 1
+  },
+  "size-k": {
+   "window": 2
+  },
+  "sum-equals": {
+   "prefix": 2
+  },
+  "ways": {
+   "dp": 1
+  },
+  "modulo": {
+   "dp": 1
+  },
+  "all-variants": {
+   "backtracking": 3
+  },
+  "best-value": {
+   "dp": 1,
+   "heap": 1
+  },
+  "shortest-path": {
+   "bfs": 2,
+   "heap": 1
+  },
+  "kth": {
+   "heap": 2,
+   "binary-search": 1
+  },
+  "take-extreme": {
+   "heap": 3
+  },
+  "next-greater": {
+   "stack": 2
+  },
+  "frequency": {
+   "hash": 1
+  },
+  "pair": {
+   "two-pointers": 1
+  },
+  "palindrome": {
+   "two-pointers": 2,
+   "dp": 1,
+   "backtracking": 1
+  },
+  "components": {
+   "dfs": 2,
+   "bfs": 2
+  },
+  "levels": {
+   "bfs": 2,
+   "dfs": 2
+  },
+  "depth": {
+   "dfs": 3,
+   "bfs": 1
+  },
+  "dependencies": {
+   "topo": 5,
+   "dfs": 2
+  },
+  "turn": {
+   "matrix": 2
+  },
+  "minimax": {
+   "binary-search": 1,
+   "heap": 1
+  },
+  "reverse": {
+   "linked": 1,
+   "two-pointers": 1
+  },
+  "design": {
+   "design": 3
+  },
+  "tiny-n": {
+   "backtracking": 3
+  },
+  "log-time": {
+   "binary-search": 2
+  },
+  "in-place": {
+   "two-pointers": 2,
+   "linked": 2
+  }
+ },
+ "seen": {
+  "linked-list": {
+   "n": 40,
+   "share": {
+    "linked": 0.975,
+    "two-pointers": 0.275
+   }
+  },
+  "tree": {
+   "n": 158,
+   "share": {
+    "dfs": 0.816,
+    "bfs": 0.386
+   }
+  },
+  "graph": {
+   "n": 125,
+   "share": {
+    "dfs": 0.56,
+    "bfs": 0.4,
+    "topo": 0.088
+   }
+  },
+  "grid": {
+   "n": 214,
+   "share": {
+    "matrix": 0.85,
+    "bfs": 0.266
+   }
+  },
+  "moves": {
+   "n": 61,
+   "share": {
+    "bfs": 0.623,
+    "dfs": 0.475
+   }
+  },
+  "sorted": {
+   "n": 104,
+   "share": {
+    "binary-search": 0.327,
+    "two-pointers": 0.163
+   }
+  },
+  "intervals": {
+   "n": 46,
+   "share": {
+    "intervals": 0.326,
+    "heap": 0.174,
+    "prefix": 0.217
+   }
+  },
+  "brackets": {
+   "n": 37,
+   "share": {
+    "stack": 0.486,
+    "backtracking": 0.162
+   }
+  },
+  "queries": {
+   "n": 50,
+   "share": {
+    "prefix": 0.3,
+    "binary-search": 0.24
+   }
+  },
+  "contiguous": {
+   "n": 220,
+   "share": {
+    "window": 0.332,
+    "prefix": 0.182
+   }
+  },
+  "best-window": {
+   "n": 46,
+   "share": {
+    "window": 0.609
+   }
+  },
+  "subsequence": {
+   "n": 73,
+   "share": {
+    "dp": 0.534
+   }
+  },
+  "k-limit": {
+   "n": 69,
+   "share": {
+    "window": 0.304,
+    "heap": 0.232
+   }
+  },
+  "size-k": {
+   "n": 39,
+   "share": {
+    "window": 0.333
+   }
+  },
+  "sum-equals": {
+   "n": 97,
+   "share": {
+    "prefix": 0.258
+   }
+  },
+  "ways": {
+   "n": 55,
+   "share": {
+    "dp": 0.709
+   }
+  },
+  "modulo": {
+   "n": 103,
+   "share": {
+    "dp": 0.728
+   }
+  },
+  "all-variants": {
+   "n": 61,
+   "share": {
+    "backtracking": 0.344
+   }
+  },
+  "best-value": {
+   "n": 183,
+   "share": {
+    "dp": 0.492,
+    "heap": 0.175
+   }
+  },
+  "shortest-path": {
+   "n": 82,
+   "share": {
+    "bfs": 0.415,
+    "heap": 0.171
+   }
+  },
+  "kth": {
+   "n": 37,
+   "share": {
+    "heap": 0.405,
+    "binary-search": 0.27
+   }
+  },
+  "take-extreme": {
+   "n": 28,
+   "share": {
+    "heap": 0.536
+   }
+  },
+  "next-greater": {
+   "n": 45,
+   "share": {
+    "stack": 0.2
+   }
+  },
+  "frequency": {
+   "n": 252,
+   "share": {
+    "hash": 0.595
+   }
+  },
+  "pair": {
+   "n": 245,
+   "share": {
+    "two-pointers": 0.143
+   }
+  },
+  "palindrome": {
+   "n": 31,
+   "share": {
+    "two-pointers": 0.355,
+    "dp": 0.387,
+    "backtracking": 0.097
+   }
+  },
+  "components": {
+   "n": 74,
+   "share": {
+    "dfs": 0.595,
+    "bfs": 0.541
+   }
+  },
+  "levels": {
+   "n": 30,
+   "share": {
+    "bfs": 0.667,
+    "dfs": 0.5
+   }
+  },
+  "depth": {
+   "n": 66,
+   "share": {
+    "dfs": 0.879,
+    "bfs": 0.318
+   }
+  },
+  "dependencies": {
+   "n": 10,
+   "share": {
+    "topo": 0.5,
+    "dfs": 0.6
+   }
+  },
+  "turn": {
+   "n": 49,
+   "share": {
+    "matrix": 0.592
+   }
+  },
+  "minimax": {
+   "n": 46,
+   "share": {
+    "binary-search": 0.348,
+    "heap": 0.196
+   }
+  },
+  "reverse": {
+   "n": 102,
+   "share": {
+    "linked": 0.069,
+    "two-pointers": 0.186
+   }
+  },
+  "design": {
+   "n": 3,
+   "share": {}
+  },
+  "tiny-n": {
+   "n": 155,
+   "share": {
+    "backtracking": 0.355
+   }
+  },
+  "log-time": {
+   "n": 9,
+   "share": {
+    "binary-search": 0.889
+   }
+  },
+  "in-place": {
+   "n": 35,
+   "share": {
+    "two-pointers": 0.457,
+    "linked": 0.143
+   }
+  }
+ },
+ "anti": {
+  "window-negative": [
+   -1,
+   1
+  ],
+  "window-subsequence": [
+   0,
+   0
+  ],
+  "window-exactly": [
+   0,
+   1
+  ],
+  "window-max": [
+   0,
+   2
+  ],
+  "pointers-indices": [
+   -1,
+   2
+  ],
+  "pointers-subsequence": [
+   -1,
+   1
+  ],
+  "hash-constant": [
+   -1,
+   2
+  ],
+  "hash-topk": [
+   0,
+   2
+  ],
+  "binary-unsorted": [
+   0,
+   0
+  ],
+  "bfs-weights": [
+   -1,
+   2
+  ],
+  "bfs-allpaths": [
+   0,
+   2
+  ],
+  "dfs-shortest": [
+   -1,
+   1
+  ],
+  "topo-undirected": [
+   0,
+   0
+  ],
+  "backtracking-count": [
+   -1,
+   1
+  ],
+  "dp-list": [
+   0,
+   2
+  ],
+  "stack-generate": [
+   -1,
+   2
+  ],
+  "intervals-weighted": [
+   0,
+   1
+  ],
+  "prefix-update": [
+   -1,
+   2
+  ],
+  "linked-random": [
+   -1,
+   2
+  ],
+  "matrix-walk": [
+   0,
+   2
+  ],
+  "matrix-simultaneous": [
+   -1,
+   2
+  ],
+  "heap-sorted": [
+   0,
+   2
+  ],
+  "design-stream": [
+   -1,
+   2
+  ]
+ },
+ "trained_on": 1595
+}

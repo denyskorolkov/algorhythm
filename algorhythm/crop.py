@@ -1,0 +1,64 @@
+"""Cut the generated illustration sheets in art/ into web/img/*.webp."""
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+ROOT = Path(__file__).resolve().parent.parent
+ART, OUT = ROOT / "art", ROOT / "web" / "img"
+SHEET = [["hash", "prefix", "stack", "intervals"],
+         ["linked", "two-pointers", "window", "binary-search"],
+         ["bfs", "dfs", "topo", "backtracking"],
+         ["matrix", "dp", "heap", "design"]]
+FAMILIES = ["memory", "monotone", "traverse", "reuse"]
+
+
+def ink(img):
+    """Mask of everything that is not paper."""
+    diff = ImageChops.difference(img, Image.new("RGB", img.size, "white")).convert("L")
+    return diff.point(lambda v: 255 if v > 28 else 0)
+
+
+def runs(mask, axis, count):
+    """Split a mask into `count` blocks at its widest empty gaps along an axis."""
+    line = mask.resize((mask.width, 1) if axis == "x" else (1, mask.height), Image.BOX)
+    values = [v > 0 for v in line.get_flattened_data()]
+    edges = [i for i, v in enumerate(values) if v]
+    gaps = sorted(((b - a, a, b) for a, b in zip(edges, edges[1:]) if b - a > 1), reverse=True)
+    cuts = sorted((a, b) for _, a, b in gaps[:count - 1])
+    starts = [edges[0]] + [b for _, b in cuts]
+    ends = [a for a, _ in cuts] + [edges[-1]]
+    return list(zip(starts, ends))
+
+
+def save(img, box, name, size):
+    cell = img.crop(box)
+    tight = ink(cell).getbbox()
+    cell = cell.crop(tight)
+    cell.thumbnail(size, Image.LANCZOS)
+    pad = Image.new("RGB", (cell.width + 8, cell.height + 8), "white")
+    pad.paste(cell, (4, 4))
+    # push the near-white paper to pure white so the drawing sits on the page without a halo
+    pad = pad.point(lambda v: 255 if v > 243 else v)
+    pad.save(OUT / f"{name}.webp", quality=82, method=6)
+    print(name, pad.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    sheet = Image.open(ART / "patterns-sheet.png").convert("RGB")
+    mask = ink(sheet)
+    for names, (top, bottom) in zip(SHEET, runs(mask, "y", 4)):
+        row = mask.crop((0, top, sheet.width, bottom + 1))
+        for name, (left, right) in zip(names, runs(row, "x", 4)):
+            save(sheet, (left, top, right + 1, bottom + 1), name, (380, 380))
+    strip = Image.open(ART / "families-sheet.jpeg").convert("RGB")
+    for name, (left, right) in zip(FAMILIES, runs(ink(strip), "x", 4)):
+        save(strip, (left, 0, right + 1, strip.height), name, (460, 460))
+    pens = ART / "pens.png"
+    if pens.exists():
+        img = Image.open(pens).convert("RGB")
+        save(img, (0, 0, *img.size), "pens", (1100, 700))
+
+
+if __name__ == "__main__":
+    main()

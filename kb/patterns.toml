@@ -1,0 +1,286 @@
+# family: memory · monotone · traverse · reuse
+# invariant = what stays true after every step. If it breaks, the pattern gives a wrong answer.
+# check     = the one question to ask before trusting the pattern.
+
+[hash]
+name = "Hash map"
+family = "memory"
+gist = "Помни виденное и спрашивай за O(1)"
+invariant = "В памяти лежат все элементы левее текущего, и только они."
+check = "Хватит ли одного вопроса к памяти, чтобы узнать ответ для x?"
+knobs = ["что храним: значение, индекс или счётчик", "что спрашиваем: сам x, target − x, ключ группы"]
+code = '''
+memory = {}
+for i, x in enumerate(items):
+    if wanted(x) in memory:      # сначала спросить
+        return memory[wanted(x)], i
+    memory[x] = i                # потом запомнить
+'''
+lc = [1, 217, 49, 128]
+
+[prefix]
+name = "Prefix sum"
+family = "memory"
+gist = "Кусок равен разности двух префиксов"
+invariant = "prefix равен сумме всех элементов от начала до текущего."
+check = "Можно ли получить кусок вычитанием одного префикса из другого?"
+knobs = ["чем копим: сумма, произведение, xor, счётчик", "что ищем: prefix − k, остаток, ничего"]
+code = '''
+memory = {0: 1}                  # пустой префикс
+prefix = answer = 0
+for x in items:
+    prefix += x
+    answer += memory.get(prefix - k, 0)
+    memory[prefix] = memory.get(prefix, 0) + 1
+'''
+lc = [560, 238, 303]
+
+[stack]
+name = "Monotonic stack"
+family = "memory"
+gist = "В стеке ждут те, кому ещё не ответили"
+invariant = "Значения в стеке монотонны, и ни у кого из них ещё нет ответа."
+check = "Отвечает ли новый элемент сразу всем, кто слабее него?"
+knobs = ["направление: убывает для «больший», растёт для «меньший»", "что записать при pop: расстояние, значение, площадь"]
+code = '''
+waiting = []
+for i, x in enumerate(items):
+    while waiting and items[waiting[-1]] < x:
+        j = waiting.pop()        # x и есть ответ для j
+        answer[j] = i - j
+    waiting.append(i)
+'''
+lc = [739, 503, 84, 20, 155]
+
+[intervals]
+name = "Intervals"
+family = "memory"
+gist = "Отсортируй и сравнивай только с последним"
+invariant = "Все отрезки до последнего сохранённого уже закончились и ни с кем не пересекутся."
+check = "После сортировки достаточно ли смотреть на одного соседа?"
+knobs = ["сортировка: по началу, чтобы сливать, по концу, чтобы выбирать", "что делать при пересечении: слить, выкинуть, посчитать"]
+code = '''
+intervals.sort()                 # по началу
+kept = []
+for start, end in intervals:
+    if kept and start <= kept[-1][1]:
+        kept[-1][1] = max(kept[-1][1], end)
+    else:
+        kept.append([start, end])
+'''
+lc = [56, 57, 435, 253]
+
+[linked]
+name = "Linked list"
+family = "memory"
+gist = "Два указателя на разной скорости"
+invariant = "Быстрый прошёл ровно вдвое больше медленного."
+check = "Хватит ли одного прохода и пары указателей вместо индексов?"
+knobs = ["скорости и стартовый зазор", "перевешивать ли next по дороге"]
+code = '''
+slow = fast = head
+while fast and fast.next:
+    slow = slow.next
+    fast = fast.next.next
+    if slow is fast:
+        return True              # цикл
+return slow                      # иначе середина
+'''
+lc = [206, 141, 876]
+
+[two-pointers]
+name = "Two pointers"
+family = "monotone"
+gist = "Порядок заменяет память"
+invariant = "Ответ, если он есть, лежит между l и r: всё выкинутое заведомо хуже."
+check = "Говорит ли сравнение, какой из двух указателей двигать?"
+knobs = ["откуда старт: с концов или оба слева", "правило: кого двигать и почему он безнадёжен"]
+code = '''
+l, r = 0, len(a) - 1
+while l < r:
+    total = a[l] + a[r]
+    if total == target: return l, r
+    if total < target: l += 1    # l безнадёжен со всеми
+    else:              r -= 1
+'''
+lc = [167, 15, 11, 125]
+
+[window]
+name = "Sliding window"
+family = "monotone"
+gist = "Расширяй справа, сужай слева"
+invariant = "Окно [l, r] допустимо, и левее l начинать уже бессмысленно."
+check = "Если кусок плохой, останется ли плохим любой, который его содержит?"
+knobs = ["что помнить об окне", "когда сужать: плохо, хорошо или длина больше k", "когда записывать: после сужения или внутри"]
+code = '''
+l = 0
+for r, x in enumerate(items):
+    add(x)
+    while not valid():
+        remove(items[l])
+        l += 1                   # назад l не идёт никогда
+    best = max(best, r - l + 1)
+'''
+lc = [3, 424, 904, 1004, 209, 76, 438, 567, 239, 992, 121]
+
+[binary-search]
+name = "Binary search"
+family = "monotone"
+gist = "Найди первое «да» в ряду нет…нет, да…да"
+invariant = "Граница между «нет» и «да» всегда внутри [lo, hi]."
+check = "Если x подходит, подходит ли любой больший x?"
+knobs = ["где ищем: индексы или сами ответы", "что такое ok(x)"]
+code = '''
+lo, hi = smallest, largest
+while lo < hi:
+    mid = (lo + hi) // 2
+    if ok(mid): hi = mid         # граница здесь или левее
+    else:       lo = mid + 1     # граница правее
+return lo
+'''
+lc = [704, 35, 875, 1011, 153, 33, 74]
+
+[bfs]
+name = "BFS"
+family = "traverse"
+gist = "Слой за слоем от источника"
+invariant = "В очереди узлы на расстоянии d или d + 1, ближние впереди."
+check = "Все ли шаги стоят одинаково?"
+knobs = ["кто источники: один или сразу много", "кто соседи", "что считать: слои, узлы, первый приход"]
+code = '''
+queue, seen, steps = deque(sources), set(sources), 0
+while queue:
+    for _ in range(len(queue)):  # ровно один слой
+        node = queue.popleft()
+        for nb in neighbors(node):
+            if nb not in seen:
+                seen.add(nb)     # помечать при постановке
+                queue.append(nb)
+    steps += 1
+'''
+lc = [102, 994, 200]
+
+[dfs]
+name = "DFS"
+family = "traverse"
+gist = "Ответ узла собирается из ответов детей"
+invariant = "Когда функция вернулась из узла, всё его поддерево посчитано."
+check = "Хватает ли родителю одного числа от каждого ребёнка?"
+knobs = ["что вернуть для пустого узла", "как объединить детей", "нужен ли побочный глобальный ответ"]
+code = '''
+def solve(node):
+    if not node:
+        return 0
+    left, right = solve(node.left), solve(node.right)
+    best = max(best, left + right)   # ответ «через узел»
+    return 1 + max(left, right)      # нужно родителю
+'''
+lc = [104, 543, 226]
+
+[topo]
+name = "Topological sort"
+family = "traverse"
+gist = "Бери того, чьи зависимости уже готовы"
+invariant = "В очереди только узлы, у которых не осталось невыполненных зависимостей."
+check = "Есть ли у каждой связи направление «сначала, потом»?"
+knobs = ["кто от кого зависит", "что вернуть: порядок, да или нет, число волн"]
+code = '''
+ready = deque(n for n in nodes if unmet[n] == 0)
+while ready:
+    node = ready.popleft()
+    order.append(node)
+    for nxt in dependents[node]:
+        unmet[nxt] -= 1
+        if unmet[nxt] == 0:
+            ready.append(nxt)
+has_cycle = len(order) < len(nodes)
+'''
+lc = [207, 210]
+
+[backtracking]
+name = "Backtracking"
+family = "traverse"
+gist = "Выбери, углубись, отмени"
+invariant = "После возврата из ветки path точно такой, каким был до неё."
+check = "Просят сами варианты, и вход крошечный?"
+knobs = ["когда записывать", "откуда начинать цикл", "что отсекать заранее"]
+code = '''
+def explore(start):
+    if complete(path):
+        result.append(path[:])
+    for i in range(start, len(items)):
+        path.append(items[i])    # выбрать
+        explore(i + 1)           # углубиться
+        path.pop()               # отменить
+'''
+lc = [78, 39, 46, 90, 22]
+
+[matrix]
+name = "Matrix"
+family = "traverse"
+gist = "Порядок обхода клеток и действие над клеткой"
+invariant = "Каждая клетка пройдена ровно один раз, а прочитанное значение ещё не перезаписано."
+check = "Известен ли порядок клеток заранее, до чтения значений?"
+knobs = ["порядок: строки, спираль, диагонали r − c", "писать на месте или в копию"]
+code = '''
+top, bottom, left, right = 0, m - 1, 0, n - 1
+while top <= bottom and left <= right:
+    walk_top_row();     top += 1
+    walk_right_col();   right -= 1
+    if top <= bottom: walk_bottom_row(); bottom -= 1
+    if left <= right: walk_left_col();   left += 1
+'''
+lc = [54, 59, 48, 73, 289, 1329]
+
+[dp]
+name = "Dynamic programming"
+family = "reuse"
+gist = "Перебор, который ничего не решает дважды"
+invariant = "Все меньшие подзадачи уже решены, и их ответы не изменятся."
+check = "Собирается ли ответ из ответов меньших таких же задач?"
+knobs = ["что значит dp[i]", "переход", "база"]
+code = '''
+@cache
+def best(state):
+    if is_base(state):
+        return base_value
+    return min(best(smaller) + cost
+               for smaller, cost in choices(state))
+'''
+lc = [322, 70, 198, 139, 300]
+
+[heap]
+name = "Heap"
+family = "reuse"
+gist = "Держи k лучших, слабейший на вершине"
+invariant = "В куче k лучших из просмотренных, на вершине худший из них."
+check = "Нужен ли каждый раз только крайний, а не весь порядок?"
+knobs = ["по какому ключу сравнивать", "размер: k или все", "минус для «самых маленьких»"]
+code = '''
+best = []
+for x in items:
+    heappush(best, (key(x), x))
+    if len(best) > k:
+        heappop(best)            # вылетает слабейший
+'''
+lc = [215, 347, 973, 23]
+
+[design]
+name = "Design"
+family = "reuse"
+gist = "Сложи две структуры, чтобы каждая операция стоила O(1)"
+invariant = "Обе структуры всегда описывают один и тот же набор ключей."
+check = "Какая операция самая частая, и какая структура делает её за O(1)?"
+knobs = ["набор операций и их цена", "что считать порядком: давность, частота, значение"]
+code = '''
+class LRU:
+    def get(self, key):
+        self.order.move_to_end(key)   # стал самым свежим
+        return self.order[key]
+    def put(self, key, value):
+        self.order[key] = value
+        if len(self.order) > self.size:
+            self.order.popitem(last=False)
+'''
+lc = [146]
+

@@ -1,0 +1,234 @@
+# An antimarker cancels a pattern that the markers have just suggested, and says where to go.
+# from -> to : the edge on the map.   from == to : stay, but the plain template breaks.
+# re    : the phrase that cancels.
+# need  : markers, at least one of which must also be found (the context). Empty = always.
+
+[[anti]]
+id = "window-negative"
+from = "window"
+to = "prefix"
+name = "сумма и отрицательные числа"
+re = '-\s?\d[\d^]*\s*(?:<=|≤)\s*(?:nums|arr|a|values?|num)\w*(?:\[i\]|i)'
+need = ["sum-equals"]
+broken = "Расширил окно, а сумма уменьшилась. Сужать или расширять, уже не понять."
+fix = "Считай префиксные суммы и ищи разность в памяти."
+
+[[anti]]
+id = "window-subsequence"
+from = "window"
+to = "dp"
+name = "subsequence"
+re = '\bsubsequences?\b'
+need = ["best-window", "contiguous", "k-limit", "best-value"]
+broken = "Кусок не непрерывный: двух границ l и r мало, чтобы его описать."
+fix = "Состояние «лучший ответ на первых i»: элемент берём или пропускаем."
+
+[[anti]]
+id = "window-exactly"
+from = "window"
+to = "window"
+name = "ровно k"
+re = '\bexactly k\b|\bk (?:distinct|different) (?:integers|characters|elements)\b'
+need = ["contiguous"]
+broken = "«Ровно k» не монотонно: сужая окно, можно проскочить мимо."
+fix = "Посчитай «не больше k» минус «не больше k−1»."
+
+[[anti]]
+id = "window-max"
+from = "window"
+to = "stack"
+name = "максимум каждого окна"
+re = '\bmax(?:imum)? (?:of each|in each|sliding)\b|\b(?:maximum|minimum|largest|smallest) (?:element |value |number )?(?:of|in) (?:each|every|the|that|all) (?:\w+ )?(?:window|sub-?arrays?)\b'
+need = ["contiguous", "size-k"]
+broken = "Максимум ушёл из окна слева, а счётчик не знает следующего."
+fix = "Держи внутри окна убывающую монотонную очередь."
+
+[[anti]]
+id = "pointers-indices"
+from = "two-pointers"
+to = "hash"
+name = "порядка нет, а индексы нужны"
+re = '\breturn (?:the )?indices\b|\bunsorted\b'
+need = ["pair"]
+broken = "Без порядка сумма не говорит, какой указатель двигать. Сортировка потеряет индексы."
+fix = "Запомни значение и индекс, спрашивай дополнение."
+
+[[anti]]
+id = "pointers-subsequence"
+from = "two-pointers"
+to = "dp"
+name = "палиндром, но подпоследовательность"
+re = '\bpalindromic subsequences?\b|\blongest (?:common )?(?:\w+ )?subsequence\b'
+need = ["palindrome", "subsequence"]
+broken = "Концы не совпали, и непонятно, какой из них выкинуть."
+fix = "Проверь оба варианта и запомни ответ для пары границ."
+
+[[anti]]
+id = "hash-constant"
+from = "hash"
+to = "two-pointers"
+name = "память O(1)"
+re = '\bconstant (?:extra )?(?:space|memory)\b|\bO\(1\) (?:extra |auxiliary )?(?:space|memory)\b|\bin-?place\b'
+need = ["frequency", "pair", "sorted"]
+broken = "Память отобрали, хранить виденное негде."
+fix = "Порядок заменяет память: два указателя."
+
+[[anti]]
+id = "hash-topk"
+from = "hash"
+to = "heap"
+name = "k самых частых"
+re = '\bk (?:\w+ )?(?:most|largest|smallest|closest|weakest|strongest|highest)\b|\bk-?th\b'
+need = ["frequency"]
+broken = "Частоты посчитаны, но память не знает, кто в топе."
+fix = "Поверх частот держи кучу размера k."
+
+[[anti]]
+id = "binary-unsorted"
+from = "binary-search"
+to = "hash"
+name = "порядка нет"
+re = '\bunsorted\b|\bnot sorted\b'
+need = []
+broken = "Середина ничего не говорит о половинах, выкидывать нельзя."
+fix = "Сложи всё в множество и спрашивай соседей по значению."
+
+[[anti]]
+id = "bfs-weights"
+from = "bfs"
+to = "heap"
+name = "у рёбер разный вес"
+re = '\bweight(?:s|ed)?\b|\btravel times?\b|\bprobabilit(?:y|ies)\b|\btime it takes\b|\bminimum (?:total )?cost\b'
+need = ["graph", "moves", "shortest-path"]
+broken = "Ближайший по числу шагов может быть дальше по цене."
+fix = "Замени очередь кучей: бери самый дешёвый узел. Это Дейкстра."
+
+[[anti]]
+id = "bfs-allpaths"
+from = "bfs"
+to = "backtracking"
+name = "все пути, а не кратчайший"
+re = '\ball (?:the )?(?:possible )?(?:paths|routes)\b|\bevery possible path\b|\bvisit every\b'
+need = ["graph", "grid", "moves"]
+broken = "seen отсекает путь, который пришёл вторым, а он тоже нужен."
+fix = "Помечай узел только на время своей ветки и снимай пометку."
+
+[[anti]]
+id = "dfs-shortest"
+from = "dfs"
+to = "bfs"
+name = "кратчайший путь или уровень"
+re = '\bshortest\b|\b(?:minimum|fewest) number of (?:steps|moves|minutes)\b|\blevels?\b|\bnearest\b'
+need = ["graph", "grid", "tree", "moves"]
+broken = "Глубина сначала найдёт длинный путь и не знает, что он длинный."
+fix = "Иди слоями: первый приход и есть кратчайший."
+
+[[anti]]
+id = "topo-undirected"
+from = "topo"
+to = "dfs"
+name = "рёбра без направления"
+re = '\bundirected\b|\bbidirectional\b'
+need = ["graph", "dependencies"]
+broken = "Нет «раньше» и «позже», степень входа ничего не значит."
+fix = "Обычный обход с seen."
+
+[[anti]]
+id = "backtracking-count"
+from = "backtracking"
+to = "dp"
+name = "нужно число, а не список"
+re = '\bmodulo\b|\b(?:return|find|count|calculate|compute) (?:the )?(?:total )?number of\b|\bhow many\b'
+need = ["all-variants", "ways", "tiny-n"]
+broken = "Перечислять миллиард вариантов ради одного числа."
+fix = "Складывай ответы меньших подзадач и запоминай их."
+
+[[anti]]
+id = "dp-list"
+from = "dp"
+to = "backtracking"
+name = "верни сами варианты"
+re = '\breturn all\b|\ball (?:possible |unique |distinct |valid )*(?:combinations|permutations|subsets|sentences|partition\w*|solutions)\b'
+need = ["all-variants"]
+broken = "Таблица хранит число или лучший ответ, сами варианты в ней потеряны."
+fix = "Выбрать, углубиться, отменить."
+
+[[anti]]
+id = "stack-generate"
+from = "stack"
+to = "backtracking"
+name = "построить все скобки"
+re = '\b(?:generate|return) all\b|\ball combinations of well-formed\b|\ball the possible\b'
+need = ["brackets"]
+broken = "Стек проверяет готовую строку, но не умеет её придумывать."
+fix = "Достраивай по скобке, пока строка остаётся допустимой."
+
+[[anti]]
+id = "intervals-weighted"
+from = "intervals"
+to = "dp"
+name = "у отрезков есть цена"
+re = '\bprofits?\b|\bvaluei?\b|\btipi?\b|\bearn(?:ings)?\b|\bgold'
+need = ["intervals"]
+broken = "Жадность берёт тот, что раньше кончился, и теряет дорогой."
+fix = "Отсортируй по концу и выбирай: взять отрезок или пропустить."
+
+[[anti]]
+id = "prefix-update"
+from = "prefix"
+to = "design"
+name = "массив меняется между запросами"
+re = '\bupdates?\b|\bupdated\b|\bmodif(?:y|ied|ies)\b'
+need = ["queries", "sum-equals"]
+broken = "Одно изменение портит все префиксы справа."
+fix = "Нужна структура с обновлением: дерево Фенвика или отрезков."
+
+[[anti]]
+id = "linked-random"
+from = "linked"
+to = "hash"
+name = "указатель в случайное место"
+re = '\brandom pointers?\b|\bdeep copy\b'
+need = []
+broken = "Копия узла, на который смотрит random, может ещё не существовать."
+fix = "Память: старый узел → новый узел."
+
+[[anti]]
+id = "matrix-walk"
+from = "matrix"
+to = "bfs"
+name = "по клеткам ходят"
+re = '\b4-directional(?:ly)?\b|\bislands?\b|\badjacent (?:land )?cells?\b|\bconnected\b|\bwalls?\b|\bregions?\b'
+need = ["grid"]
+broken = "Порядок обхода зависит от содержимого, фиксированный не годится."
+fix = "Клетка стала узлом графа: очередь и seen."
+
+[[anti]]
+id = "matrix-simultaneous"
+from = "matrix"
+to = "matrix"
+name = "все клетки одновременно"
+re = '\bsimultaneous(?:ly)?\b|\bnext (?:state|generation)\b'
+need = ["grid"]
+broken = "Сосед читает уже новое значение вместо старого."
+fix = "Читай из копии, пиши в оригинал."
+
+[[anti]]
+id = "heap-sorted"
+from = "heap"
+to = "binary-search"
+name = "данные уже отсортированы"
+re = '\bsorted (?:array|arrays|in|matrix|list)\b|\bis sorted\b|\bare sorted\b'
+need = ["kth"]
+broken = "Куча заново строит порядок, который вам уже дали."
+fix = "Ищи границу делением пополам."
+
+[[anti]]
+id = "design-stream"
+from = "design"
+to = "heap"
+name = "медиана или k-й в потоке"
+re = '\bmedian\b|\bk-?th (?:largest|smallest|highest)\b'
+need = ["design"]
+broken = "Словарь и список не помнят, кто посередине."
+fix = "Две кучи навстречу друг другу."

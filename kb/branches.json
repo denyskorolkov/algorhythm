@@ -1,0 +1,458 @@
+{
+ "two_sum": {
+  "lc": 1,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "contains_duplicate": {
+  "lc": 217,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "group_anagrams": {
+  "lc": 49,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "longest_consecutive": {
+  "lc": 128,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "subarray_sum": {
+  "lc": 560,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "product_except_self": {
+  "lc": 238,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "two_sum_sorted": {
+  "lc": 167,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 1
+ },
+ "three_sum": {
+  "lc": 15,
+  "helpers": [],
+  "forks": 3,
+  "whiles": 2
+ },
+ "max_area": {
+  "lc": 11,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "is_palindrome": {
+  "lc": 125,
+  "helpers": [],
+  "forks": 3,
+  "whiles": 1
+ },
+ "length_of_longest_substring": {
+  "lc": 3,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "character_replacement": {
+  "lc": 424,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "total_fruit": {
+  "lc": 904,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "longest_ones": {
+  "lc": 1004,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "min_subarray_len": {
+  "lc": 209,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "min_window": {
+  "lc": 76,
+  "helpers": [],
+  "forks": 4,
+  "whiles": 1
+ },
+ "find_anagrams": {
+  "lc": 438,
+  "helpers": [],
+  "forks": 3,
+  "whiles": 0
+ },
+ "check_inclusion": {
+  "lc": 567,
+  "helpers": [
+   "find_anagrams"
+  ],
+  "forks": 3,
+  "whiles": 0
+ },
+ "max_sliding_window": {
+  "lc": 239,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 1
+ },
+ "subarrays_with_k_distinct": {
+  "lc": 992,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "max_profit": {
+  "lc": 121,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "daily_temperatures": {
+  "lc": 739,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "next_greater_circular": {
+  "lc": 503,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "largest_rectangle": {
+  "lc": 84,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "is_valid_parentheses": {
+  "lc": 20,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 0
+ },
+ "MinStack": {
+  "lc": 155,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "search": {
+  "lc": 704,
+  "helpers": [
+   "first_true"
+  ],
+  "forks": 2,
+  "whiles": 1
+ },
+ "min_eating_speed": {
+  "lc": 875,
+  "helpers": [
+   "first_true"
+  ],
+  "forks": 1,
+  "whiles": 1
+ },
+ "ship_within_days": {
+  "lc": 1011,
+  "helpers": [
+   "first_true"
+  ],
+  "forks": 2,
+  "whiles": 1
+ },
+ "find_min_rotated": {
+  "lc": 153,
+  "helpers": [
+   "first_true"
+  ],
+  "forks": 1,
+  "whiles": 1
+ },
+ "search_rotated": {
+  "lc": 33,
+  "helpers": [
+   "first_true"
+  ],
+  "forks": 3,
+  "whiles": 1
+ },
+ "merge": {
+  "lc": 56,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "insert": {
+  "lc": 57,
+  "helpers": [
+   "merge"
+  ],
+  "forks": 1,
+  "whiles": 0
+ },
+ "erase_overlap_intervals": {
+  "lc": 435,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "min_meeting_rooms": {
+  "lc": 253,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "find_kth_largest": {
+  "lc": 215,
+  "helpers": [
+   "top_k"
+  ],
+  "forks": 1,
+  "whiles": 0
+ },
+ "top_k_frequent": {
+  "lc": 347,
+  "helpers": [
+   "top_k"
+  ],
+  "forks": 1,
+  "whiles": 0
+ },
+ "k_closest": {
+  "lc": 973,
+  "helpers": [
+   "top_k"
+  ],
+  "forks": 1,
+  "whiles": 0
+ },
+ "merge_k_sorted": {
+  "lc": 23,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 1
+ },
+ "level_order": {
+  "lc": 102,
+  "helpers": [
+   "bfs_levels"
+  ],
+  "forks": 3,
+  "whiles": 1
+ },
+ "oranges_rotting": {
+  "lc": 994,
+  "helpers": [
+   "bfs_levels",
+   "grid_neighbors"
+  ],
+  "forks": 5,
+  "whiles": 1
+ },
+ "num_islands": {
+  "lc": 200,
+  "helpers": [
+   "bfs_levels",
+   "grid_neighbors"
+  ],
+  "forks": 3,
+  "whiles": 1
+ },
+ "max_depth": {
+  "lc": 104,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "diameter": {
+  "lc": 543,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "invert_tree": {
+  "lc": 226,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "topo_order": {
+  "lc": 210,
+  "helpers": [],
+  "forks": 3,
+  "whiles": 1
+ },
+ "can_finish": {
+  "lc": 207,
+  "helpers": [
+   "topo_order"
+  ],
+  "forks": 3,
+  "whiles": 1
+ },
+ "subsets": {
+  "lc": 78,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "combination_sum": {
+  "lc": 39,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 0
+ },
+ "permutations": {
+  "lc": 46,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 0
+ },
+ "subsets_with_dup": {
+  "lc": 90,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "generate_parenthesis": {
+  "lc": 22,
+  "helpers": [],
+  "forks": 3,
+  "whiles": 0
+ },
+ "coin_change_top_down": {
+  "lc": 322,
+  "helpers": [],
+  "forks": 3,
+  "whiles": 0
+ },
+ "coin_change": {
+  "lc": 322,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 0
+ },
+ "climb_stairs": {
+  "lc": 70,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "rob": {
+  "lc": 198,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "word_break": {
+  "lc": 139,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "length_of_lis": {
+  "lc": 300,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 0
+ },
+ "reverse_list": {
+  "lc": 206,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "has_cycle": {
+  "lc": 141,
+  "helpers": [],
+  "forks": 1,
+  "whiles": 1
+ },
+ "middle_node": {
+  "lc": 876,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 1
+ },
+ "LRUCache": {
+  "lc": 146,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 0
+ },
+ "spiral_order": {
+  "lc": 54,
+  "helpers": [
+   "spiral_cells"
+  ],
+  "forks": 2,
+  "whiles": 1
+ },
+ "generate_matrix": {
+  "lc": 59,
+  "helpers": [
+   "spiral_cells"
+  ],
+  "forks": 2,
+  "whiles": 1
+ },
+ "rotate": {
+  "lc": 48,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "set_zeroes": {
+  "lc": 73,
+  "helpers": [],
+  "forks": 4,
+  "whiles": 0
+ },
+ "game_of_life": {
+  "lc": 289,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 0
+ },
+ "diagonal_sort": {
+  "lc": 1329,
+  "helpers": [],
+  "forks": 0,
+  "whiles": 0
+ },
+ "search_matrix": {
+  "lc": 74,
+  "helpers": [
+   "first_true"
+  ],
+  "forks": 1,
+  "whiles": 1
+ },
+ "search_matrix_ii": {
+  "lc": 240,
+  "helpers": [],
+  "forks": 2,
+  "whiles": 1
+ }
+}
