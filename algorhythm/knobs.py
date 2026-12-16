@@ -59,7 +59,8 @@ def assemble(parts, chosen, names):
                 line = line[:slot.start()] + inner + line[slot.end():]
             yield line, mine
 
-    return list(lines(parts["code"], None))
+    out = list(lines(parts["code"], None))
+    return out[next(i for i, (line, _) in enumerate(out) if line):]      # no function above the code: no gap either
 
 
 def functions(parts, chosen, names):

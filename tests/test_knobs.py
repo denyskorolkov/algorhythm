@@ -111,6 +111,14 @@ class Code(unittest.TestCase):
         self.assertIsNone(owner["l += 1"])
 
 
+    def test_only_an_unclear_piece_is_a_function(self):
+        """Adding the size of the window does not show that it counts subarrays, so it has a name. The word lights it too."""
+        for kit, name in (("python", "count_ending_at_r("), ("typescript", "countEndingAtR(")):
+            for lc in ("3", "209", "567", "904", "992"):
+                owners = [knob for line, knob in glued(lc, kit) if name in line]
+                self.assertEqual(owners, ["record"] * 2 if lc == "992" else [], f"{kit} {lc}")
+
+
 class Reading(unittest.TestCase):
     def read(self, text, engine="window"):
         return {knob: (got["value"], got["how"]) for knob, got in knobs.tune(text, ENGINES[engine]).items()}

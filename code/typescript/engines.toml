@@ -7,7 +7,11 @@
 # blank           what stands there while nobody has turned the knob
 
 [window]
-code = "<<passes.frame>>"
+code = '''
+<<record.helper>>
+
+<<passes.frame>>
+'''
 body = '''
 <<remember.start>>
 <<record.start>>
@@ -62,12 +66,23 @@ start = '''
 const need = new Map(), k = <<sample>>.length;
 for (const c of <<sample>>) need.set(c, (need.get(c) ?? 0) + 1);
 '''
-after = "if (r - l + 1 === k && [...need].every(([c, n]) => counts.get(c) === n)) return true;"
+helper = '''
+function sameCounts<T>(a: Map<T, number>, b: Map<T, number>): boolean {
+  if (a.size !== b.size) return false;
+  return [...a].every(([x, n]) => b.get(x) === n);
+}
+'''
+after = "if (sameCounts(counts, need)) return true;"
 end = "return false;"
 
 [window.record.count]
+helper = '''
+function countEndingAtR(l: number, r: number): number {
+  return r - l + 1;  // they start at l, l + 1, ..., r
+}
+'''
 start = "let answer = 0;"
-after = "answer += r - l + 1;"
+after = "answer += countEndingAtR(l, r);"
 end = "return answer;"
 
 [window.record.shortest]

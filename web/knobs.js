@@ -38,7 +38,8 @@ function assemble(parts, chosen, names) {
     }
     return [[line, mine]];
   });
-  return lines(parts.code, null);
+  const out = lines(parts.code, null);
+  return out.slice(out.findIndex(([line]) => line));              // no function above the code: no gap either
 }
 
 // The same recipe as one loop and the functions it calls: [[line, knob, is it the loop], …]

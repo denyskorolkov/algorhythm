@@ -4,9 +4,16 @@
 # <<name>>        a name from the recipe: items, limit, the name of the function and its arguments
 # <<body>>        the shared code of the engine. It starts from `code`.
 # blank           what stands there while nobody has turned the knob
+#
+# A piece of code gets a name and becomes a function only when it changes from problem to problem AND does not show
+# what it does by itself. A loop, a plain comparison, a running best stay in place.
 
 [window]
-code = "<<passes.frame>>"
+code = '''
+<<record.helper>>
+
+<<passes.frame>>
+'''
 body = '''
 <<remember.start>>
 <<record.start>>
@@ -63,8 +70,12 @@ if counts == need:
 end = "return False"
 
 [window.record.count]
+helper = '''
+def count_ending_at_r(l, r):
+    return r - l + 1  # they start at l, l + 1, ..., r
+'''
 start = "answer = 0"
-after = "answer += r - l + 1"
+after = "answer += count_ending_at_r(l, r)"
 end = "return answer"
 
 [window.record.shortest]

@@ -730,9 +730,9 @@ function drawOne() {
   const code = codeOf(r), lines = swap && !breaks ? compare(codeOf(s.base), code) : code.map((l) => ["", ...l]);
   $("o-code").innerHTML = lines.map(([sign, line, knob, loop]) => {
     // Among functions the shared code that can be wrong is the loop alone, not the lines that start it.
-    const who = owner(sign === "-" ? s.base : r, knob), bad = breaks && who === swap.holds && (loop || who !== "shared" || !split(r));
+    const who = owner(sign === "-" ? s.base : r, knob), bad = line && breaks && who === swap.holds && (loop || who !== "shared" || !split(r));
     const quiet = who === "idle" || (split(r) && who === "shared");
-    return `<span class="ln${sign === "-" ? " gone" : sign || on(who) ? " on" : ""}${bad ? " bad" : ""}${quiet ? " quiet" : ""}${line ? "" : " gap"}" data-who="${who}"${sign === "-" || who === "idle" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
+    return `<span class="ln${sign === "-" ? " gone" : line && (sign || on(who)) ? " on" : ""}${bad ? " bad" : ""}${quiet ? " quiet" : ""}${line ? "" : " gap"}" data-who="${who}"${sign === "-" || who === "idle" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
   }).join("");
   $("o-say").innerHTML = swap ? sayOf(s, breaks) : O.on ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`;
   $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap ? offer(s) : "") + (swap ? proofOf(s, breaks) +  `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
