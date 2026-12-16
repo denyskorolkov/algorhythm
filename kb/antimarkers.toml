@@ -1,6 +1,7 @@
 # An antimarker cancels a pattern that the markers have just suggested, and says where to go.
 # from -> to : the edge on the map.   from == to : stay, but the plain template breaks.
 # re    : the phrase that cancels.
+# breaks: which of the questions in lang/*/questions.toml loses its answer. So far only for the window.
 # need  : markers, at least one of which must also be found (the context). Empty = always.
 # The name, what breaks and how to fix it live in lang/*/antimarkers.toml.
 
@@ -8,6 +9,7 @@
 id = "window-negative"
 from = "window"
 to = "prefix"
+breaks = "discard"
 re = '-\s?\d[\d^]*\s*(?:<=|≤)\s*(?:nums|arr|a|values?|num)\w*(?:\[i\]|i)'
 need = ["sum-equals"]
 
@@ -15,6 +17,7 @@ need = ["sum-equals"]
 id = "window-subsequence"
 from = "window"
 to = "dp"
+breaks = "order"
 re = '\bsubsequences?\b'
 need = ["best-window", "contiguous", "k-limit", "best-value"]
 
@@ -22,6 +25,7 @@ need = ["best-window", "contiguous", "k-limit", "best-value"]
 id = "window-exactly"
 from = "window"
 to = "window"
+breaks = "question"
 re = '\bexactly k\b|\bk (?:distinct|different) (?:integers|characters|elements)\b'
 need = ["contiguous"]
 
@@ -29,6 +33,7 @@ need = ["contiguous"]
 id = "window-max"
 from = "window"
 to = "stack"
+breaks = "memory"
 re = '\bmax(?:imum)? (?:of each|in each|sliding)\b|\b(?:maximum|minimum|largest|smallest) (?:element |value |number )?(?:of|in) (?:each|every|the|that|all) (?:\w+ )?(?:window|sub-?arrays?)\b'
 need = ["contiguous", "size-k"]
 

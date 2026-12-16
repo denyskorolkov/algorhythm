@@ -38,7 +38,15 @@ const lc = (n) => `https://leetcode.com/problems/${D.links[n]}/`;
 const pic = (p) => `<div class="pic"><img src="${src(p)}" alt=""></div>`;
 
 /* ---------- painting a statement ---------- */
-function paint(text, res, { bare = false, sel = null } = {}) {
+// Knob phrases are underlined inside and outside the marks, and each one ends with the number of its knob.
+function underline(text, a, b, places) {
+  const cuts = [...new Set([a, b, ...places.flatMap((p) => [p.a, p.b]).filter((x) => x > a && x < b)])].sort((x, y) => x - y);
+  return cuts.slice(1).map((to, i) => {
+    const part = esc(text.slice(cuts[i], to)), inside = places.some((p) => p.a <= cuts[i] && to <= p.b);
+    return (inside ? `<u class="knob">${part}</u>` : part) + places.filter((p) => p.b === to).map((p) => `<sup class="kn">${p.n}</sup>`).join("");
+  }).join("");
+}
+function paint(text, res, { bare = false, sel = null, places = [] } = {}) {
   const all = [];
   for (const [id, at] of Object.entries(res.fired)) for (const [a, b] of at) all.push({ a, b, id, cut: 1, w: 99 });
   for (const [key, at] of Object.entries(res.found)) {
@@ -52,7 +60,7 @@ function paint(text, res, { bare = false, sel = null } = {}) {
   let out = "", at = 0;
   const named = new Set();
   for (const s of keep) {
-    out += esc(text.slice(at, s.a));
+    out += underline(text, at, s.a, places);
     const best = s.cut ? null : strongest(s.id);
     const vote = best && V.votes[s.id]?.[best];
     const first = !named.has(s.cut + s.id);
@@ -63,10 +71,10 @@ function paint(text, res, { bare = false, sel = null } = {}) {
     const on = sel && sel.id === s.id && !!sel.cut === !!s.cut;
     out += `<mark class="${s.cut ? "cut" : ink(best)}${on ? " on" : ""}${bare ? " bare" : ""}"`
       + (bare ? "" : ` tabindex="0" role="button" data-id="${s.id}" data-cut="${s.cut}"`)
-      + `>${esc(text.slice(s.a, s.b))}${first ? `<b>${esc(tag)}</b>` : ""}</mark>`;
+      + `>${underline(text, s.a, s.b, places)}${first ? `<b>${esc(tag)}</b>` : ""}</mark>`;
     at = s.b;
   }
-  return out + esc(text.slice(at));
+  return out + underline(text, at, text.length, places);
 }
 
 /* ---------- reader ---------- */
@@ -98,6 +106,7 @@ function drawReader() {
   const res = detect(text);
   const top = res.order[0];
   const silent = !Object.keys(res.found).length;
+  const rec = recipeOf(prob, text, silent ? null : top);
   if (!R.sel || !(R.sel.cut ? res.fired : res.found)[R.sel.id]) {
     const cut = Object.keys(res.fired)[0];
     const mark = Object.keys(res.found).sort((a, b) => (V.votes[b]?.[top] || 0) - (V.votes[a]?.[top] || 0))[0];
@@ -113,7 +122,7 @@ function drawReader() {
   $("ownbox").hidden = !R.ownOn;
 
   $("sheet").innerHTML = (prob ? `<span class="num"><a href="${lc(prob.lc)}">${prob.lc}. ${esc(prob.title)}</a>, ${esc(txt("read.retold"))}</span>` : "")
-    + (text.trim() ? paint(text, res, { sel: R.sel }) : `<span class="soft">${esc(txt("read.empty"))}</span>`);
+    + (text.trim() ? paint(text, res, { sel: R.sel, places: rec?.places }) : `<span class="soft">${esc(txt("read.empty"))}</span>`);
 
   const miss = prob && prob.main !== top;
   const fair = miss && prob.also.includes(top);
@@ -130,6 +139,7 @@ function drawReader() {
     return `<div><h3>${esc(title)}</h3><div class="chips">${keys.map((k) => `<button class="chip ${ink(strongest(k))}${!R.sel?.cut && R.sel?.id === k ? " on" : ""}" data-id="${k}" data-cut="0">${esc(mname(k))}</button>`).join("") || `<span class="soft">${esc(txt("read.nomarkers"))}</span>`}</div></div>`;
   }).join("") + `<div><h3>${esc(txt("read.cancelled"))}</h3><div class="chips">${Object.keys(res.fired).map((id) => `<button class="chip cut${R.sel?.cut && R.sel.id === id ? " on" : ""}" data-id="${id}" data-cut="1">${esc(aname(id))}</button>`).join("") || `<span class="soft">${esc(txt("read.noanti"))}</span>`}</div></div>`;
   $("why").innerHTML = R.sel ? why(R.sel) : "";
+  drawRecipe(rec, prob);
   if (W.lc !== (prob?.lc ?? 0) || W.words !== U.lang + U.prog) drawSolve(prob);
 }
 
@@ -140,7 +150,7 @@ function why({ id, cut }) {
     const a = ANTI[id], e = E.anti[id], same = a.from === a.to, w = X.antimarkers[id];
     const from = pname(a.from), to = pname(a.to);
     const demo = D.runs[a.from].findIndex((r) => r.anti === id);
-    return `<div><p class="soft">${esc(txt("why.anti", { name: w.name }))}</p><p class="big">${esc(w.broken)}</p><p style="margin-top:12px">${esc(w.fix)}</p>
+    return `<div><p class="soft">${esc(txt("why.anti", { name: w.name }))}</p><p class="big">${esc(w.broken)}</p><p style="margin-top:12px">${esc(w.fix)}</p>${a.breaks ? `<p class="soft" style="margin-top:12px">${esc(txt("recipe.breaks", { question: X.questions[a.breaks] }))}</p>` : ""}
       <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">${demo > 0 ? `<a class="btn main" href="#p-${a.from}" data-run="${demo}">${esc(txt("why.demo"))}</a>` : ""}<a class="btn" href="#p-${a.to}">${esc(same ? txt("why.open", { name: to }) : txt("why.go", { name: to }))}</a></p></div>
       <div>${e.n < 4 ? `<p>${esc(txt("why.few", { n: e.n }))}</p>`
         : `<p class="soft">${esc(txt("why.compare", { n: e.n }))}</p><div class="bars">${bar(txt("why.without", { name: from }), e.from[0], "base")}${bar(txt("why.with", { name: from }), e.from[1], "blk")}${same ? "" : bar(txt("why.without", { name: to }), e.to[0], "base", ink(a.to)) + bar(txt("why.with", { name: to }), e.to[1], "", ink(a.to))}</div>`}</div>`;
@@ -150,6 +160,66 @@ function why({ id, cut }) {
     <div>${share.length ? `<p class="soft">${esc(txt("why.share", { n: seen.n }))}</p><div class="bars">${share.map(([p, v]) => bar(pname(p), v, "", ink(p)) + bar(txt("why.all"), V.base[p], "base")).join("")}</div>`
       : `<p>${esc(txt("why.byhand"))}</p>`}</div>`;
 }
+
+/* ---------- recipe: phrase, knob, line of code, neighbours ---------- */
+const kname = (engine, knob) => X.engines[engine][knob].name;
+const kvalue = (engine, knob, value, names) => (value ? fill(X.engines[engine][knob][value], { ...D.engines[engine].names, ...names }) : txt("recipe.unset"));
+
+// What the page knows about the knobs of this statement, or null when its pattern has no engine yet.
+function recipeOf(prob, text, top) {
+  const known = prob && D.recipes[prob.lc], odd = prob && D.exceptions[prob.lc];
+  if (odd) return { key: odd.engine, odd };
+  const key = known ? known.engine : prob ? null : top;
+  if (!D.engines[key]) return null;
+  const engine = D.engines[key], read = tune(text, engine), order = Object.keys(engine.knobs);
+  const chosen = known ? known.knobs : Object.fromEntries(Object.entries(read).map(([k, r]) => [k, r.value]));
+  const places = order.flatMap((knob, i) => (read[knob]?.at || []).slice(0, 1).map(([a, b]) => ({ a, b, n: i + 1 })));
+  const names = known ? namesFor(engine, known, D.tests[prob.lc]) : engine.names;
+  return { key, engine, read, order, chosen, places, names, known, text };
+}
+// Where the value of a knob came from. The page never hides that a phrase was silent or misleading.
+function source(r, knob) {
+  const got = r.read[knob], quote = got?.at && r.text.slice(...got.at[0]), values = Object.keys(r.engine.knobs[knob]);
+  if (got && got.value !== r.chosen[knob]) return [quote ? txt("recipe.wrong", { phrase: quote, value: kvalue(r.key, knob, got.value, r.names) }) : txt("recipe.silent"), "none"];
+  if (!got) return [r.known ? txt("recipe.silent") : txt("recipe.open", { options: values.map((v) => kvalue(r.key, knob, v, r.names)).join("; ") }), "none"];
+  if (got.how === "phrase") return [txt("recipe.phrase", { phrase: quote }), ""];
+  return [got.how === "needs" ? txt("recipe.needs", { n: r.order.indexOf(got.by) + 1 }) : txt("recipe.usual"), ""];
+}
+// The usual value adds nothing of its own, so its lines count as shared code.
+const numberOf = (r, knob) => (knob && !r.engine.knobs[knob][r.chosen[knob]]?.usual ? r.order.indexOf(knob) + 1 : 0);
+
+function drawRecipe(r, prob) {
+  const box = $("recipe");
+  box.hidden = !r;
+  if (!r) return;
+  box.className = "wrap band " + ink(r.key);
+  if (r.odd) { box.innerHTML = `<h2>${esc(txt("recipe.exception", { name: pname(r.key) }))}</h2><p style="margin-top:12px;max-width:46em">${esc(X.recipes[prob.lc])}</p>`; return; }
+  const code = assemble(D.code[U.prog].engines[r.key], r.chosen, r.names);
+  const near = neighbours(r.engine, r.chosen, D.recipes, prob?.lc);
+  box.innerHTML = `<h2>${esc(txt("recipe.title"))}</h2><p style="margin-top:8px;max-width:46em">${esc(txt("recipe.intro", { name: pname(r.key) }))}</p>
+    <div class="note"><h3>${esc(txt("recipe.check"))}</h3><p style="margin-top:6px"><b>${esc(X.patterns[r.key].check)}</b> ${esc(r.known ? X.recipes[prob.lc] : txt("recipe.own"))}</p></div>
+    <div class="recipe"><div><h3>${esc(txt("recipe.knobs"))}</h3><ol class="knobs">${r.order.map((knob, i) => {
+      const [said, cls] = source(r, knob);
+      return `<li data-n="${i + 1}" tabindex="0"><span class="kn">${i + 1}</span><div><p class="small soft">${esc(kname(r.key, knob))}</p><p><b>${esc(kvalue(r.key, knob, r.chosen[knob], r.names))}</b></p><p class="small said ${cls}">${esc(said)}</p></div></li>`;
+    }).join("")}</ol></div>
+    <div><div class="codehead" style="margin-top:0"><h3>${esc(txt("recipe.code"))}</h3>${progPick()}</div>
+      <pre class="lines">${code.map(([line, knob]) => `<span class="ln" data-n="${(line && numberOf(r, knob)) || ""}">${esc(line)}\n</span>`).join("")}</pre>
+      ${prob ? `<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">${ENGINES[D.code[U.prog].engine] ? `<button class="btn main" data-do="recipe">${esc(txt("recipe.run"))}</button>` : ""}<button class="btn" data-do="">${esc(txt("recipe.write"))}</button></p>` : ""}</div></div>
+    <h3 style="margin-top:32px">${esc(txt("recipe.near"))}</h3><div class="rows" style="margin-top:12px">${near.map(([n, knobs]) => `<div class="row near"><div><a href="#lc-${n}"><b>${n}. ${esc(byLc[n].title)}</b></a><p class="small soft">${esc(txt("recipe.apart", { n: knobs.length }))}</p></div><ul>${knobs.map((k) =>
+      `<li><span class="soft">${esc(kname(r.key, k))}:</span> ${esc(kvalue(r.key, k, r.chosen[k], r.names))} → <b>${esc(kvalue(r.key, k, D.recipes[n].knobs[k], D.recipes[n].names))}</b></li>`).join("")}</ul></div>`).join("")}</div>`;
+  light(1);
+}
+function light(n) { for (const el of $("recipe").querySelectorAll("[data-n]")) el.classList.toggle("on", el.dataset.n === String(n)); }
+for (const event of ["click", "focusin", "pointerover"]) $("recipe").addEventListener(event, (e) => { const el = e.target.closest("[data-n]"); if (el?.dataset.n) light(el.dataset.n); });
+$("recipe").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-do]");
+  if (!b) return;
+  if (W.stage) W.runner[U.prog].stop();
+  Object.assign(W, { showing: b.dataset.do, done: null });
+  drawSolve(byLc[R.lc]);
+  $("solve").scrollIntoView({ block: "start" });
+  if (W.showing) $("s-run").click(); else $("s-code").focus({ preventScroll: true });
+});
 
 function pickMark(e) {
   const el = e.target.closest("[data-id]");
@@ -200,6 +270,12 @@ function wires() {
 const ro = new ResizeObserver(() => { wires(); curve(); });
 ro.observe($("board"));
 
+function familyTable(p) {
+  if (!D.engines[p]) return "";
+  const knobs = Object.keys(D.engines[p].knobs), rows = Object.entries(D.recipes).filter(([, r]) => r.engine === p);
+  return `<h3 style="margin-top:36px">${esc(txt("recipe.family"))}</h3><div class="scroll"><table class="family"><tr><th>${esc(txt("recipe.problem"))}</th>${knobs.map((k) => `<th>${esc(kname(p, k))}</th>`).join("")}</tr>${rows.map(([n, r]) =>
+    `<tr><td><a href="#lc-${n}"><b>${n}</b>. ${esc(byLc[n].title)}</a></td>${knobs.map((k) => `<td>${esc(kvalue(p, k, r.knobs[k], r.names))}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
 function drawPattern() {
   const p = B.p, x = X.patterns[p], c = ink(p);
   const voters = Object.keys(M).filter((k) => V.votes[k]?.[p]).sort((a, b) => V.votes[b][p] - V.votes[a][p]);
@@ -210,8 +286,8 @@ function drawPattern() {
     <div><h2 id="ptitle">${esc(x.name)}</h2><p style="margin-top:6px">${esc(x.gist)}.</p>
       <p class="inv"><span>${esc(x.invariant)}</span></p>
       <dl><div><dt>${esc(txt("patterns.check"))}</dt><dd>${esc(x.check)}</dd></div>
-      <div><dt>${esc(txt("patterns.knobs"))}</dt><dd><ul>${x.knobs.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></dd></div></dl></div>
-    <div class="player ${c}" id="player"></div></div>
+      <div><dt>${esc(txt("patterns.knobs"))}</dt><dd><ul>${(D.engines[p] ? Object.entries(D.engines[p].knobs).map(([k, values]) => `${kname(p, k)}: ${Object.keys(values).map((v) => kvalue(p, k, v)).join("; ")}`) : x.knobs).map((k) => `<li>${esc(k)}</li>`).join("")}</ul></dd></div></dl></div>
+    <div class="player ${c}" id="player"></div></div>${familyTable(p)}
     <div class="two" style="margin-top:36px"><div><h3>${esc(txt("patterns.voters"))}</h3><div class="rows" style="margin-top:12px">${voters.map((k) => `<div class="row"><div><span class="chip ${c}">${esc(mname(k))} +${V.votes[k][p]}</span><p class="small" style="margin-top:6px">${esc(X.markers[k].why)}</p></div><div class="bars">${V.seen[k].share[p] != null ? bar(txt("patterns.with"), V.seen[k].share[p], "", c) + bar(txt("why.all"), V.base[p], "base") : `<span class="small soft">${esc(txt("patterns.byhand"))}</span>`}</div></div>`).join("")}</div></div>
     <div><div class="codehead" style="margin-top:0"><h3>${esc(txt("patterns.skeleton"))}</h3><span class="tools">${progPick()}<button class="btn flat" id="copy">${esc(txt("patterns.copy"))}</button></span></div><pre id="code">${esc(code(p))}</pre>
       <h3 style="margin-top:24px">${esc(txt("patterns.problems"))}</h3><div class="lcs">${P[p].lc.map((n) => `<a class="btn flat" href="${byLc[n] ? "#lc-" + n : lc(n)}" title="${esc(D.links[n])}">${n}</a>`).join("")}</div></div></div>
@@ -358,12 +434,16 @@ function drawHow() {
   $("limits").innerHTML = [
     txt("limits.anti", { n: ad.with[0], all: ad.n, before: ad.without[0], unseen: au.with[0], unseenall: au.n, unseenbefore: au.without[0] }),
     txt("limits.peeked", { first: pct(full[0]), three: pct(full[1]) }),
-    txt("limits.tags"), txt("limits.bylabel"), txt("limits.retold"), txt("limits.english"),
+    txt("limits.tags"), txt("limits.bylabel"), txt("limits.retold"), txt("limits.knobs", knobNumbers()), txt("limits.english"),
   ].map((s) => `<li>${esc(s)}</li>`).join("");
   $("foot").textContent = txt("foot.base", {
     patterns: txt("foot.patterns", { n: Object.keys(P).length }), markers: txt("foot.markers", { n: all }),
     anti: txt("foot.anti", { n: D.anti.length }), problems: txt("foot.problems", { n: D.problems.length }), trained: E.trained,
   }) + " " + X.sets[U.art].credit;
+}
+function knobNumbers() {                                      // the number of passes is left out: it is almost always the usual one
+  const { passes, ...rest } = E.knobs.unseen, sum = (cell) => Object.values(rest).reduce((s, k) => s + k[cell], 0);
+  return { n: Object.values(passes).reduce((s, v) => s + v, 0), right: sum("right"), wrong: sum("wrong"), silent: sum("silent"), no: sum("hush") + sum("false"), false: sum("false") };
 }
 function curve() {
   const svg = $("curve"), w = svg.clientWidth, h = 340;
@@ -402,7 +482,7 @@ const sol = Object.values(D.branches).map((r) => ({ ...r, n: r.forks + r.whiles 
 const zero = sol.filter((r) => !r.n).length;
 
 /* ---------- write a solution and run it ---------- */
-const W = { lc: 0, showing: false, stage: "", done: null, runner: {} };
+const W = { lc: 0, showing: "", stage: "", done: null, runner: {} };
 const signature = (a) => a.split(":")[0];
 function stub(lc) {
   const s = D.tests[lc], kit = D.code[U.prog].stub;
@@ -421,12 +501,16 @@ const readCases = (text) => text.split("\n").map((line, i) => ({ line: i + 1, te
     return want ? { args, want: JSON.parse(want) } : { args };
   } catch { return { bad: l }; }
 });
+function glued(lc) {                                          // the code of a recipe, ready to run
+  const r = D.recipes[lc];
+  return assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[lc])).map(([line]) => line + "\n").join("");
+}
 function drawSolve(prob) {
   const box = $("solve"), kit = D.code[U.prog], answer = prob && kit.solutions[prob.lc];
   W.words = U.lang + U.prog;
   if (W.lc !== (prob?.lc ?? 0)) {
     if (W.stage) W.runner[U.prog].stop();
-    Object.assign(W, { lc: prob?.lc ?? 0, showing: false, done: null });
+    Object.assign(W, { lc: prob?.lc ?? 0, showing: "", done: null });
   }
   box.hidden = !answer;
   if (!answer) return;
@@ -447,7 +531,7 @@ function drawSolve(prob) {
   own.value = store.get("tests." + prob.lc, "") || tests.cases.trim();
   const fit = (el) => { el.style.height = "auto"; el.style.height = el.scrollHeight + 4 + "px"; };
   const load = () => {
-    editor.value = W.showing ? answer.trim() + "\n" : store.get(draftKey(), "") || stub(prob.lc);
+    editor.value = W.showing === "recipe" ? glued(prob.lc) : W.showing ? answer.trim() + "\n" : store.get(draftKey(), "") || stub(prob.lc);
     editor.readOnly = W.showing;
     $("s-show").textContent = W.showing ? txt("solve.hide") : txt("solve.show");
     $("s-reset").hidden = W.showing;
@@ -457,7 +541,7 @@ function drawSolve(prob) {
   editor.addEventListener("input", () => { store.set(draftKey(), editor.value); fit(editor); });
   editor.addEventListener("keydown", (e) => typing(e, editor, kit.indent));
   own.addEventListener("input", () => { store.set("tests." + prob.lc, own.value); fit(own); });
-  $("s-show").addEventListener("click", () => { W.showing = !W.showing; W.done = null; load(); drawResult(); });
+  $("s-show").addEventListener("click", () => { W.showing = W.showing ? "" : "answer"; W.done = null; load(); drawResult(); });
   $("s-reset").addEventListener("click", () => { store.set(draftKey(), ""); store.set("tests." + prob.lc, ""); own.value = tests.cases.trim(); W.done = null; load(); drawResult(); });
   $("s-run")?.addEventListener("click", () => runSolution(tests, answer));
   drawResult();

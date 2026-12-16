@@ -1,0 +1,26 @@
+# The knobs of every engine and the values they take. name = the knob, the rest are its values.
+# {limit} and {target} are filled in from the recipe of the problem.
+
+[window.remember]
+name = "What to remember about the window"
+counts = "how many of each element are inside"
+sum = "the sum"
+
+[window.shrink]
+name = "When to shrink"
+size = "the window is longer than k"
+repeat = "copies of x in the window: more than {limit}"
+distinct = "more than {limit} different elements"
+enough = "the sum has reached {target}"
+
+[window.record]
+name = "When to write the answer down"
+match = "after shrinking: is it the same as the sample"
+count = "after shrinking: add every window that ends at r"
+shortest = "inside the shrinking: the shortest so far"
+longest = "after shrinking: the longest so far"
+
+[window.passes]
+name = "How many passes"
+difference = "two: “at most {limit}” minus “at most {limit} − 1”"
+one = "one"

@@ -51,6 +51,10 @@ def needed():
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
     out |= {f"problems.{p['lc']}": None for p in kb.problems()}
+    out |= {f"recipes.{lc}": None for lc in kb.recipes() | kb.exceptions()}
+    out |= {f"questions.{a['breaks']}": None for a in kb.antimarkers() if "breaks" in a}
+    out |= {f"engines.{name}.{knob}.{word}": None for name, engine in kb.engines().items()
+            for knob, values in engine["knobs"].items() for word in ("name", *values)}
     for kit in kb.code().values():
         out |= {f"code.{key}.{name}": None for key, text in kit["skeletons"].items() for name in COMMENT.findall(text)}
     for run in (r for runs in traces.build().values() for r in runs):
@@ -91,10 +95,16 @@ def language_problems(languages=None):
 def code_problems(code=None):
     skeletons = {*kb.patterns(), *kb.families(), "fold"}
     numbers = {p["lc"] for p in kb.problems()}
+    parts = {f"{name}.{part}" for name, engine in kb.engines().items()
+             for part in ("code", "body", *(f"{knob}.{value}" for knob, values in engine["knobs"].items() for value in (*values, "blank")))}
     out = []
     for name, kit in (code or kb.code()).items():
         out += [f"{name}: no skeleton {key}" for key in sorted(skeletons - kit["skeletons"].keys())]
         out += [f"{name}: nobody uses skeleton {key}" for key in sorted(kit["skeletons"].keys() - skeletons)]
+        have = {f"{e}.{part}" for e, engine in kit["engines"].items() for part, v in engine.items() if isinstance(v, str)}
+        have |= {f"{e}.{knob}.{value}" for e, engine in kit["engines"].items() for knob, vs in engine.items() if isinstance(vs, dict) for value in vs}
+        out += [f"{name}: no engine part {part}" for part in sorted(parts - have)]
+        out += [f"{name}: nobody uses engine part {part}" for part in sorted(have - parts)]
         out += [f"{name}: no solution for {lc}" for lc in sorted(numbers - kit["solutions"].keys())]
         out += [f"{name}: nobody uses solution {lc}" for lc in sorted(kit["solutions"].keys() - numbers)]
         out += [f"{name}: language.toml has no {field}" for field in ("name", "indent", "stub") if not kit.get(field)]

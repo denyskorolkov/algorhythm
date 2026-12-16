@@ -1,4 +1,5 @@
 # invariant = what stays true after every step. check = the question to ask before trusting the pattern.
+# knobs = what changes from problem to problem. The window has none here: its knobs live in engines.toml.
 
 [hash]
 name = "Hash map"
@@ -47,7 +48,6 @@ name = "Sliding window"
 gist = "Grow on the right, shrink on the left"
 invariant = "The window [l, r] is valid, and starting to the left of l is already pointless."
 check = "If a piece is bad, does every piece that contains it stay bad?"
-knobs = ["what to remember about the window", "when to shrink: when it is bad, when it is good, or when it is longer than k", "when to record: after shrinking or inside it"]
 
 [binary-search]
 name = "Binary search"

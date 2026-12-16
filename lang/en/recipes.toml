@@ -1,0 +1,8 @@
+# The answer to the check question of the pattern for one problem. For an exception: why it does not fit the engine.
+
+3 = "Yes. A repeat inside a piece stays inside every longer piece around it."
+209 = "Yes, turned around: once the sum is enough, every longer piece has enough too. This works only because all numbers are positive."
+904 = "Yes. Three kinds of fruit in a piece are still at least three in every longer one."
+992 = "Not for “exactly k”: a longer piece can become good and then bad again. “At most k” passes the check, so the code asks it twice and subtracts."
+567 = "Yes. The only bad window here is one longer than the sample, and growing makes it longer still."
+239 = "A window is there, but a counter or a sum cannot tell the next maximum when the old one leaves on the left. It takes a monotonic queue, and that is the engine of another pattern."

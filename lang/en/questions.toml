@@ -1,0 +1,6 @@
+# The questions every pattern answers. An antimarker breaks the answer to one of them (breaks in kb/antimarkers.toml).
+
+order = "in what order do we go?"
+memory = "what do we remember?"
+question = "what do we ask at every step?"
+discard = "what may we throw away for good?"

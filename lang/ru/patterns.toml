@@ -1,4 +1,5 @@
 # invariant = what stays true after every step. check = the question to ask before trusting the pattern.
+# knobs = what changes from problem to problem. The window has none here: its knobs live in engines.toml.
 
 [hash]
 name = "Hash map"
@@ -47,7 +48,6 @@ name = "Sliding window"
 gist = "Расширяй справа, сужай слева"
 invariant = "Окно [l, r] допустимо, и левее l начинать уже бессмысленно."
 check = "Если кусок плохой, останется ли плохим любой, который его содержит?"
-knobs = ["что помнить об окне", "когда сужать: плохо, хорошо или длина больше k", "когда записывать: после сужения или внутри"]
 
 [binary-search]
 name = "Binary search"

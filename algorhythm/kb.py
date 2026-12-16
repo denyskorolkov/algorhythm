@@ -66,6 +66,24 @@ def cases(text):
             for line in text.strip().splitlines()]
 
 
+def engines():
+    return _toml(KB / "engines.toml")
+
+
+def recipes():
+    """{"3": {engine, knobs, names}}, only the problems that come down to an engine."""
+    return {lc: r for lc, r in _toml(KB / "recipes.toml").items() if not r.get("exception")}
+
+
+def exceptions():
+    """{"239": {engine}}: problems that look like an engine and do not come down to it."""
+    return {lc: r for lc, r in _toml(KB / "recipes.toml").items() if r.get("exception")}
+
+
+def labels():
+    return _toml(KB / "labels.toml")
+
+
 def votes():
     return _json("votes")
 
@@ -82,13 +100,14 @@ def languages(root=ROOT):
 
 
 def code(root=ROOT):
-    """{name: {name, engine, stub, run, skeletons, solutions}}: every code language."""
+    """{name: {name, engine, stub, run, skeletons, engines, solutions}}: every code language."""
     out = {}
     for name in _folders(root / "code", "python"):
         home = root / "code" / name
         run = next(home.glob("run.*"), None)
         out[name] = _toml(home / "language.toml") | {
             "skeletons": {k: v.strip("\n") for k, v in _toml(home / "skeletons.toml").items()},
+            "engines": _toml(home / "engines.toml") if (home / "engines.toml").exists() else {},
             "solutions": {int(f.name[:4]): f.read_text(encoding="utf-8") for f in sorted((home / "solutions").glob("[0-9]*"))},
             "run": run.read_text(encoding="utf-8") if run else ""}
     return out

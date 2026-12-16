@@ -92,6 +92,27 @@ mark.bare b{display:none}
 .bar b{font-variant-numeric:tabular-nums}
 .note{background:var(--wash);border-radius:10px;padding:16px 18px;margin-top:22px}
 
+/* recipe */
+.kn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:var(--cut-bg);color:var(--cut-ink);font:700 13px/1 var(--ui)}
+u.knob{text-decoration:underline 2px;text-underline-offset:5px;text-decoration-skip-ink:none}
+sup.kn{vertical-align:super;margin:0 1px 0 3px;min-width:18px;height:18px;font-size:12px;line-height:1}
+mark.cut sup.kn{background:var(--cut-ink);color:var(--cut-bg)}
+.recipe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px clamp(24px,4vw,56px);margin-top:26px;align-items:start}
+.recipe .codehead{min-height:24px}
+.knobs{list-style:none;padding:0;margin:10px 0 0}
+.knobs li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer}
+.knobs li.on{background:var(--wash)}
+.said{margin-top:3px}.said.none{border-left:3px solid var(--ink);padding-left:8px;margin-top:6px}
+.lines{padding:12px 0}
+.ln{display:block;width:max-content;min-width:100%;padding-right:18px;white-space:pre}
+.ln::before{content:attr(data-n);display:inline-block;width:20px;margin:0 12px 0 10px;text-align:center;color:var(--soft);font:700 13px/1 var(--ui)}
+.ln.on{background:var(--c);color:#111114}.ln.on::before{color:#111114}
+.near ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.scroll{overflow-x:auto;margin-top:12px}
+.family{border-collapse:collapse;min-width:780px;width:100%;font-size:15px}
+.family th,.family td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-top:1px solid var(--line);font-weight:400}
+.family th{border-top:0;color:var(--soft);font-size:14px}
+
 /* solve */
 .solve{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px clamp(24px,4vw,56px);margin-top:22px;align-items:start}
 .solve .codehead{min-height:44px}
@@ -105,7 +126,7 @@ mark.bare b{display:none}
 .result dl{margin:0;gap:2px}.result dl{grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
 .result dt{font-weight:400;font-size:14px;color:var(--soft);line-height:1.7}
 .result dd{margin:0;font:14px/1.7 var(--code);white-space:pre-wrap;overflow-wrap:anywhere}
-.codebox,.result dd{font-variant-ligatures:none}
+.codebox,.result dd,.lines{font-variant-ligatures:none}
 #s-state{font-weight:600}
 
 /* patterns */
@@ -212,7 +233,7 @@ pre{background:var(--wash);border-radius:10px;padding:16px 18px;font:14px/1.6 va
 footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 
 @media(max-width:900px){
- .reader,.detail,.train,.two,.why,.solve{grid-template-columns:minmax(0,1fr)}
+ .reader,.detail,.train,.two,.why,.solve,.recipe{grid-template-columns:minmax(0,1fr)}
  .verdict{border-left:0;border-top:2px solid var(--ink);padding:18px 0 0}
  .looks,.fams{grid-template-columns:1fr 1fr}
 }

@@ -22,6 +22,7 @@ def data(root=kb.ROOT):
     return {
         "patterns": kb.patterns(), "families": kb.families(), "markers": kb.markers(),
         "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(), "tests": kb.tests(),
+        "engines": kb.engines(), "recipes": kb.recipes(), "exceptions": kb.exceptions(),
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
         "lang": kb.languages(root), "code": kb.code(root), "sets": list(sets),
@@ -44,6 +45,7 @@ def build(root=kb.ROOT, out=OUT):
     page = say((WEB / "index.html").read_text(encoding="utf-8"), everything["lang"][kb.MAIN_LANG]["page"])
     parts = {"/*{{style}}*/": (WEB / "style.css").read_text(encoding="utf-8"),
              "/*{{detect}}*/": (WEB / "detect.js").read_text(encoding="utf-8"),
+             "/*{{knobs}}*/": (WEB / "knobs.js").read_text(encoding="utf-8"),
              "/*{{run}}*/": (WEB / "run.js").read_text(encoding="utf-8"),
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
              "/*{{data}}*/null": json.dumps(everything, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}

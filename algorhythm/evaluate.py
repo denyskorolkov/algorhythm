@@ -5,7 +5,7 @@ A hit means: the pattern we put first (or in the top three) is among the problem
 """
 import json
 
-from . import kb
+from . import kb, knobs
 from .detect import detect, rules
 from .learn import labelled, learn, split_by
 from .mine import is_dev
@@ -97,6 +97,7 @@ def main():
         "anti": antimarker_evidence(rows, table),
     }
     evidence["anti_rows"] = anti_effect(dev, hold, table)
+    evidence["knobs"] = {"dev": knobs.score(dev), "unseen": knobs.score(hold)}
     (kb.KB / "evidence.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=1))
     print({k: v for k, v in evidence.items() if k not in ("curve", "anti")})
     for step, c in enumerate(evidence["curve"]):

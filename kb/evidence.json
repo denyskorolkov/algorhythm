@@ -466,5 +466,67 @@
     62
    ]
   }
+ },
+ "knobs": {
+  "dev": {
+   "remember": {
+    "right": 29,
+    "wrong": 2,
+    "silent": 10,
+    "hush": 37,
+    "false": 31
+   },
+   "shrink": {
+    "right": 24,
+    "wrong": 0,
+    "silent": 16,
+    "hush": 68,
+    "false": 1
+   },
+   "record": {
+    "right": 32,
+    "wrong": 0,
+    "silent": 5,
+    "hush": 44,
+    "false": 28
+   },
+   "passes": {
+    "right": 76,
+    "wrong": 1,
+    "silent": 0,
+    "hush": 0,
+    "false": 32
+   }
+  },
+  "unseen": {
+   "remember": {
+    "right": 9,
+    "wrong": 0,
+    "silent": 8,
+    "hush": 13,
+    "false": 5
+   },
+   "shrink": {
+    "right": 8,
+    "wrong": 1,
+    "silent": 8,
+    "hush": 18,
+    "false": 0
+   },
+   "record": {
+    "right": 13,
+    "wrong": 0,
+    "silent": 3,
+    "hush": 13,
+    "false": 6
+   },
+   "passes": {
+    "right": 27,
+    "wrong": 2,
+    "silent": 0,
+    "hush": 0,
+    "false": 6
+   }
+  }
  }
 }

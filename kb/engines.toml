@@ -1,0 +1,64 @@
+# An engine is the code that a whole family of problems shares. A knob is a place where those problems differ.
+# A recipe (kb/recipes.toml) is one value for every knob. The code of every value lives in code/*/engines.toml,
+# the words in lang/*/engines.toml. The section name is the pattern the engine belongs to.
+#
+# [engine.names]             what the code calls its inputs when the problem is unknown
+# [engine.knobs.KNOB.VALUE]  the order of knobs is the order on the page
+#   re      a phrase in the statement that turns the knob to this value. The first value that matches wins.
+#           No re = no phrase can do it. Regexes must work both in Python and in JavaScript (flag i).
+#   needs   values of EARLIER knobs this value cannot live without
+#   usual   the value to assume when no phrase says otherwise
+#
+# Check phrases on the training problems only: python3 -m algorhythm.knobs
+
+[window.names]
+name = "solve"
+args = "items, ..."
+items = "items"
+sample = "sample"
+limit = "k"
+target = "target"
+
+# ---------- what to remember about the window ----------
+[window.knobs.remember.counts]
+re = '\b(?:distinct|different|unique|repeat(?:ed|ing)|permutations?|anagrams?|occurrences?)\b|\bfrequency of\b|\bappears?\b'
+
+[window.knobs.remember.sum]
+re = '\b(?:sum|average)\b'
+
+# ---------- when to shrink ----------
+[window.knobs.shrink.size]
+re = '\b(?:sizes?|length)(?: of| is| equal| equal to| exactly){0,3} k\b|\blength of the (?:sub-?array|substring) is k\b|\bk consecutive\b|\bk-(?:long|size|radius)\b|\b(?:consecutive|contiguous) \w+ of k\b'
+
+[window.knobs.shrink.repeat]
+re = '\bwithout (?:repeating|repeated|duplicate)\b|\bno (?:repeating|repeated|duplicate)\b|\bno \w+ (?:appears?|occurs?) (?:twice|more than once)\b|\b(?:containing|contains?|all) (?:only )?(?:unique|distinct) (?:elements|characters|values)\b|\bat most \w+ occurrences of each\b|\bfrequency of each \w+[^.\n]{0,30} less than or equal\b|\bnot contain a repeating\b'
+needs = { remember = "counts" }
+
+[window.knobs.shrink.distinct]
+re = '\b(?:at most|exactly|no more than|up to) \w+ (?:distinct|different|unique)\b'
+needs = { remember = "counts" }
+
+[window.knobs.shrink.enough]
+re = '\bsum\b[^.\n]{0,30}\b(?:at least|greater than or equal to|no less than)\b'
+needs = { remember = "sum" }
+
+# ---------- when to write the answer down ----------
+[window.knobs.record.match]
+re = '\b(?:if|whether)\b[^.\n]{0,60}\b(?:permutations?|anagrams?)\b'
+needs = { remember = "counts", shrink = "size" }
+
+[window.knobs.record.count]
+re = '\b(?:number of|count(?: of)?|how many)(?: the| all)? (?:[\w-]+ ){0,3}(?:sub-?arrays|substrings)\b'
+
+[window.knobs.record.shortest]
+re = '\bshortest\b|\b(?:minimal|minimum|smallest) (?:length|size|window)\b'
+
+[window.knobs.record.longest]
+re = '\blongest\b|\bmaximum (?:length|size|number)\b|\bmaximal length\b'
+
+# ---------- how many passes ----------
+[window.knobs.passes.difference]
+re = '\bexactly k (?:distinct|different|unique)\b'
+
+[window.knobs.passes.one]
+usual = true

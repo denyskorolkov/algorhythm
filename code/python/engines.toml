@@ -1,0 +1,102 @@
+# The code of every engine and of every knob value. What the knobs are: kb/engines.toml.
+#
+# <<knob.part>>   the part of the chosen value. A line with nothing but an empty part disappears.
+# <<name>>        a name from the recipe: items, limit, the name of the function and its arguments
+# <<body>>        the shared code of the engine. It starts from `code`.
+# blank           what stands there while nobody has turned the knob
+
+[window]
+code = "<<passes.frame>>"
+body = '''
+<<remember.start>>
+<<record.start>>
+l = 0
+for r, x in enumerate(<<items>>):
+    <<remember.add>>
+    while <<shrink.when>>:
+        <<record.inside>>
+        <<remember.remove>>
+        l += 1
+    <<record.after>>
+<<record.end>>
+'''
+
+[window.remember.counts]
+start = "counts = Counter()"
+add = "counts[x] += 1"
+remove = '''
+counts[<<items>>[l]] -= 1
+if not counts[<<items>>[l]]:
+    del counts[<<items>>[l]]
+'''
+
+[window.remember.sum]
+start = "total = 0"
+add = "total += x"
+remove = "total -= <<items>>[l]"
+
+[window.remember.blank]
+add = "add(x)"
+remove = "remove(<<items>>[l])"
+
+[window.shrink.size]
+when = "r - l + 1 > k"
+
+[window.shrink.repeat]
+when = "counts[x] > <<limit>>"
+
+[window.shrink.distinct]
+when = "len(counts) > <<limit>>"
+
+[window.shrink.enough]
+when = "total >= <<target>>"
+
+[window.shrink.blank]
+when = "must_shrink()"
+
+[window.record.match]
+start = "need, k = Counter(<<sample>>), len(<<sample>>)"
+after = '''
+if counts == need:
+    return True
+'''
+end = "return False"
+
+[window.record.count]
+start = "answer = 0"
+after = "answer += r - l + 1"
+end = "return answer"
+
+[window.record.shortest]
+start = "best = inf"
+inside = "best = min(best, r - l + 1)"
+end = "return best if best < inf else 0"
+
+[window.record.longest]
+start = "best = 0"
+after = "best = max(best, r - l + 1)"
+end = "return best"
+
+[window.record.blank]
+after = "write_down(l, r)"
+
+[window.passes.one]
+frame = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''
+
+[window.passes.difference]
+frame = '''
+def <<name>>(<<args>>):
+    def at_most(<<limit>>):
+        <<body>>
+
+    return at_most(<<limit>>) - at_most(<<limit>> - 1)
+'''
+
+[window.passes.blank]
+frame = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''

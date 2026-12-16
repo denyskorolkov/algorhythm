@@ -1,0 +1,34 @@
+# A problem = an engine + one value for every knob. Section = LeetCode number.
+# names       what the statement calls the things the engine works with. Only what the code needs.
+# exception   true: the problem looks like this engine but does not come down to it. The reason is in lang/*/recipes.toml.
+#
+# A test glues the code of every recipe together and runs it against kb/tests.toml.
+
+[3]
+engine = "window"
+knobs = { remember = "counts", shrink = "repeat", record = "longest", passes = "one" }
+names = { items = "s", limit = "1" }
+
+[209]
+engine = "window"
+knobs = { remember = "sum", shrink = "enough", record = "shortest", passes = "one" }
+names = { items = "nums", target = "target" }
+
+[904]
+engine = "window"
+knobs = { remember = "counts", shrink = "distinct", record = "longest", passes = "one" }
+names = { items = "fruits", limit = "2" }
+
+[992]
+engine = "window"
+knobs = { remember = "counts", shrink = "distinct", record = "count", passes = "difference" }
+names = { items = "nums", limit = "k" }
+
+[567]
+engine = "window"
+knobs = { remember = "counts", shrink = "size", record = "match", passes = "one" }
+names = { items = "s", sample = "p" }
+
+[239]
+engine = "window"
+exception = true

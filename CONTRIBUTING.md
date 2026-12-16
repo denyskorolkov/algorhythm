@@ -57,6 +57,7 @@ Problem statements stay in English, because that is what the detector reads.
 Create a folder in `code/`, for example `code/typescript`:
 
 - `language.toml`: the name, the indent and the empty function a reader starts from.
+- `engines.toml`: the shared code of a family and the code of every knob value, the same keys as in `code/python`.
 - `skeletons.toml`: the same 21 keys as in `code/python`. Write comments as `{{key}}`: their words come from `lang/*/code.toml`, so they are already translated.
 - `solutions/`: one file per problem, named `0001-two-sum.ts`. No comments, so there is nothing to translate.
 
@@ -89,6 +90,16 @@ python3 -m algorhythm.crop ink
 2. Add the note in `lang/*/problems.toml`.
 3. Describe the call and at least two test cases in `kb/tests.toml`, with your own data. A good case breaks the wrong pattern, not only wrong code.
 4. Put a solution in `code/python/solutions/`.
+
+5. If its pattern has an engine in `kb/engines.toml`, add a recipe to `kb/recipes.toml` and the answer to the check question to `lang/*/recipes.toml`.
+
+## Add a recipe or a knob value
+
+A recipe says: this problem is the shared code plus one value for every knob. A test glues the code and runs it against `kb/tests.toml`.
+
+- A new value needs three things: its phrase in `kb/engines.toml`, its code in `code/*/engines.toml` and its words in `lang/*/engines.toml`. `check` lists what is missing.
+- If a problem does not fit, do not bend the engine. Write `exception = true` in `kb/recipes.toml` and the reason in `lang/*/recipes.toml`.
+- Choose phrases on the training problems with `python3 -m algorhythm.knobs`. The right values for both parts are in `kb/labels.toml`.
 
 ## What you cannot recount
 
