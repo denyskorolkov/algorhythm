@@ -60,10 +60,8 @@ textarea{min-height:170px;font-family:var(--read);line-height:1.6;resize:vertica
 .one .lines{font-size:15px;padding:14px 0}
 .one .ln{padding-left:18px;cursor:pointer}.one .ln::before{display:none}
 .one .ln.gone{text-decoration:line-through;color:var(--soft);cursor:auto}
-.one .ln.quiet:not(.on,.bad,.gone){color:var(--soft)}.one .ln.gap{line-height:.7}
+.one .ln.gap{line-height:.7}
 .one .ln.bad{background:var(--cut-bg);color:var(--cut-ink);scroll-margin-bottom:20px}
-.switch{display:inline-flex;border:2px solid var(--ink);border-radius:999px;margin-bottom:12px;overflow:hidden}.switch[hidden]{display:none}
-.switch button{min-height:40px;padding:6px 16px;border:0;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}.switch [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #o-say,#o-rest{display:grid;gap:12px;align-content:start}
 .swaps{display:flex;flex-wrap:wrap;gap:8px}.swaps .btn{font-weight:450;text-align:left;border-radius:22px}
 .proof{background:var(--wash);border-radius:10px;padding:14px 18px}.proof code{font:600 16px/1.6 var(--code);overflow-wrap:anywhere}

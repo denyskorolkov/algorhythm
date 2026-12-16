@@ -36,12 +36,11 @@ def truth(expression, spec):
     return lambda args: eval(code, names | dict(zip((a.partition(":")[0] for a in spec["args"]), args)))
 
 
-def glued(recipe, spec, kit, split=False):
-    """The code of a recipe as one text. split: as one loop and the functions it calls."""
+def glued(recipe, spec, kit):
+    """The code of a recipe as one text."""
     engine = kb.engines()[recipe["engine"]]
     names = knobs.names_for(engine, recipe, spec, kit)
-    write, parts = (knobs.functions, kit["functions"]) if split else (knobs.assemble, kit["engines"])
-    return "\n".join(line for line, *_ in write(parts[recipe["engine"]], recipe["knobs"], names))
+    return "\n".join(line for line, _ in knobs.assemble(kit["engines"][recipe["engine"]], recipe["knobs"], names))
 
 
 def after(recipe, swap):

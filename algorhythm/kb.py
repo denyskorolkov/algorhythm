@@ -135,7 +135,7 @@ def languages(root=ROOT):
 
 
 def code(root=ROOT):
-    """{name: {name, engine, stub, run, skeletons, engines, functions, shapes, solutions}}: every code language."""
+    """{name: {name, engine, stub, run, skeletons, engines, shapes, solutions}}: every code language."""
     out = {}
     for name in _folders(root / "code", "python"):
         home = root / "code" / name
@@ -143,7 +143,6 @@ def code(root=ROOT):
         out[name] = _toml(home / "language.toml") | {
             "skeletons": {k: v.strip("\n") for k, v in _toml(home / "skeletons.toml").items()},
             "engines": _toml(home / "engines.toml") if (home / "engines.toml").exists() else {},
-            "functions": _toml(home / "functions.toml") if (home / "functions.toml").exists() else {},
             "shapes": {k: v.strip("\n") for k, v in _toml(home / "shapes.toml").items()} if (home / "shapes.toml").exists() else {},
             "solutions": {int(f.name[:4]): f.read_text(encoding="utf-8") for f in sorted((home / "solutions").glob("[0-9]*"))},
             "run": run.read_text(encoding="utf-8") if run else ""}
