@@ -1,14 +1,17 @@
 # invariant = what stays true after every step. check = the question to ask before trusting the pattern.
+# alias = other names people look it up by, the search box knows them.
 # knobs = what changes from problem to problem. A pattern with an engine of its own has none here: its knobs live in engines.toml.
 
 [hash]
 name = "Hash map"
+alias = "dictionary, set, hashmap, hashset, hash table, dict"
 gist = "Remember what you saw and ask in O(1)"
 invariant = "The memory holds every element to the left of the current one, and nothing else."
 check = "Is one question to the memory enough to learn the answer for x?"
 
 [prefix]
 name = "Prefix sum"
+alias = "running sum, cumulative sum, prefix product"
 gist = "A piece is the difference of two prefixes"
 invariant = "prefix equals the sum of all elements from the start to the current one."
 check = "Can you get the piece by subtracting one prefix from another?"
@@ -16,18 +19,21 @@ knobs = ["what to accumulate: a sum, a product, xor, a counter", "what to look f
 
 [stack]
 name = "Monotonic stack"
+alias = "stack, monotonic queue, brackets, parentheses, deque"
 gist = "The stack holds those still waiting for an answer"
 invariant = "The values in the stack are monotonic, and none of them has an answer yet."
 check = "Does a new element answer everyone weaker than it at once?"
 
 [intervals]
 name = "Intervals"
+alias = "ranges, meetings, schedule, greedy"
 gist = "Sort, then compare only with the last one"
 invariant = "Every interval before the last kept one has ended and will never overlap anything again."
 check = "After sorting, is it enough to look at one neighbor?"
 
 [linked]
 name = "Linked list"
+alias = "list nodes, fast and slow pointers, cycle"
 gist = "Two pointers at different speeds"
 invariant = "The fast one has gone exactly twice as far as the slow one."
 check = "Are one pass and a pair of pointers enough to replace indexes?"
@@ -35,36 +41,42 @@ knobs = ["the speeds and the starting gap", "whether to rewire next along the wa
 
 [two-pointers]
 name = "Two pointers"
+alias = "2 pointers, both ends"
 gist = "Order replaces memory"
 invariant = "The answer, if there is one, lies between l and r: everything thrown out is surely worse."
 check = "Does the comparison tell you which of the two pointers to move?"
 
 [window]
 name = "Sliding window"
+alias = "substring, subarray, caterpillar"
 gist = "Grow on the right, shrink on the left"
 invariant = "The window [l, r] is valid, and starting to the left of l is already pointless."
 check = "If a piece is bad, does every piece that contains it stay bad?"
 
 [binary-search]
 name = "Binary search"
+alias = "bisect, search on the answer, halving"
 gist = "Find the first “yes” in a row of no…no, yes…yes"
 invariant = "The boundary between “no” and “yes” is always inside [lo, hi]."
 check = "If x works, does every larger x work too?"
 
 [bfs]
 name = "BFS"
+alias = "breadth first search, queue, graph, shortest path, level order"
 gist = "Layer by layer from the source"
 invariant = "The queue holds nodes at distance d or d + 1, the closer ones in front."
 check = "Do all steps cost the same?"
 
 [dfs]
 name = "DFS"
+alias = "depth first search, tree, recursion, graph"
 gist = "The answer of a node is built from the answers of its children"
 invariant = "When the function returns from a node, its whole subtree is done."
 check = "Is one number from each child enough for the parent?"
 
 [topo]
 name = "Topological sort"
+alias = "topological sort, dependencies, prerequisites, kahn, graph"
 gist = "Take the one whose dependencies are ready"
 invariant = "The queue holds only nodes with no unmet dependencies left."
 check = "Does every link have a direction, “first this, then that”?"
@@ -72,12 +84,14 @@ knobs = ["who depends on whom", "what to return: the order, yes or no, the numbe
 
 [backtracking]
 name = "Backtracking"
+alias = "brute force, combinations, permutations, subsets, recursion"
 gist = "Choose, go deeper, undo"
 invariant = "After coming back from a branch, path is exactly what it was before it."
 check = "Do they ask for the variants themselves, and is the input tiny?"
 
 [matrix]
 name = "Matrix"
+alias = "grid, table, spiral, rotate"
 gist = "An order of visiting cells and an action on each cell"
 invariant = "Every cell is visited exactly once, and the value you read has not been overwritten yet."
 check = "Is the order of the cells known in advance, before you read the values?"
@@ -85,18 +99,21 @@ knobs = ["the order: rows, a spiral, the diagonals r − c", "write in place or 
 
 [dp]
 name = "Dynamic programming"
+alias = "dp, memoization, memo, knapsack"
 gist = "Brute force that never solves anything twice"
 invariant = "All smaller subproblems are solved, and their answers will not change."
 check = "Is the answer built from the answers to smaller problems of the same kind?"
 
 [heap]
 name = "Heap"
+alias = "priority queue, top k, dijkstra, median"
 gist = "Keep the k best, with the weakest on top"
 invariant = "The heap holds the k best of everything seen so far, the worst of them on top."
 check = "Do you need only the extreme one each time, not the whole order?"
 
 [design]
 name = "Design"
+alias = "data structure, class, cache, lru"
 gist = "Put two structures together so that every operation costs O(1)"
 invariant = "Both structures always describe the same set of keys."
 check = "Which operation is the most frequent, and which structure does it in O(1)?"

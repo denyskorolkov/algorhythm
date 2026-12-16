@@ -13,7 +13,9 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 - **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are eight axes: pattern, complexity, data, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself and which other problems share it. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words.
 - **A page for every pattern.** Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
-- **Learn.** A lesson on one pattern: the first problem is worked out, in the others you answer. Or a mixed one, where you have to recognize the pattern first.
+- **Learn.** All 55 problems in one path, from simple to complex, with the patterns taking turns. Every day there is a sitting: what is due and up to three new problems. Answer right and a problem returns in 3, 7, 16, 35 and 90 days. Mix up the pattern or slip twice and it returns tomorrow. The progress stays in your browser. There are also lessons on one pattern.
+- **Moves.** Twelve steps that different patterns share, such as "throw out what can no longer win". They are found in the code of the solutions by rules, each lives in three patterns or more, and 50 of the 55 problems use at least one.
+- **Search.** From any page, by pattern, problem, number, complexity or a phrase. Press `/`.
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
 - **From the phrase to the code.** 38 of the 55 problems come down to 11 pieces of shared code that differ only in their knobs. The other 17 do not, and the page says why. It shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
 - **Bring the input to the right form.** Sort it, count it, turn it into sums from the start: for every problem the page shows the form, how to get there and what smaller problems the solution is made of. To tell whether sorting is allowed, we shuffled the input and looked whether the answer changed.
@@ -79,6 +81,7 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `kb/*.toml` | facts without words: phrases, arrows between patterns, problems, test cases |
 | `kb/engines.toml`, `kb/recipes.toml` | the knobs of a family, the phrases that set them, and the value of every knob for every problem |
 | `kb/axes.toml` | the axes of the analyzer: complexity, data, subproblems and cache of every problem, and the phrases that hint at them |
+| `kb/moves.toml` | the moves that patterns share, and the rules that find them in the code |
 | `kb/shapes.toml`, `kb/ladder.toml` | the forms of an input and their phrases; which tiny inputs to try for each problem |
 | `kb/*.json` | counted by the code, never edited by hand |
 | `lang/<language>/` | every word of the page, one folder per language |
@@ -87,6 +90,7 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `algorhythm/detect.py` | the whole detector, 36 lines |
 | `algorhythm/knobs.py` | reads the knobs, glues the code, finds the neighbors |
 | `algorhythm/ladder.py` | climbs from the simplest input, shuffles the input to see whether order matters |
+| `algorhythm/path.py`, `web/memory.js` | the order of the problems, and the days between reviews |
 | `algorhythm/shapes.py` | the input before and after, and how well phrases hint at a form |
 | `algorhythm/traces.py` | the recorded step-by-step runs |
 | `web/` | the page template, styles and scripts |

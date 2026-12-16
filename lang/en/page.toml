@@ -143,7 +143,7 @@ stepsq = "Work the answer out in your head, then open it. Every next input break
 tests = "Tests: {list}"
 frame = "the common moves"
 code = "Open the code"
-next = "Another problem"
+next = "Next one"
 
 [look]
 own = "Your own statement"
@@ -181,15 +181,52 @@ write = "Write and run it"
 
 [learn]
 title = "Learn"
-intro = "Pick a pattern. The first problem is already worked out. In the others the skeleton stays, the conditions change, and you answer. A hint lights the words."
-mix = "Mixed: recognize the pattern"
+intro = "Today's sitting: what is due and a little that is new. The patterns are mixed, so you have to recognize them."
+start = "Start"
+today = "Today"
+due = { one = "problem to review", other = "problems to review" }
+fresh = { one = "new", other = "new" }
+rest = "All done for today. The next review is {when}."
+now = "today"
+tomorrow = "tomorrow"
+days = { one = "in {n} day", other = "in {n} days" }
+path = "The whole path"
+pathnote = "From simple to complex. The patterns take turns, and each comes back when it is already a little forgotten. Answer right and the problem returns in 3, 7, 16, 35 and 90 days. Mix up the pattern or slip twice and it returns tomorrow."
+met = "{n} of {all} done"
+more = { one = "Show the {n} problem", other = "Show all {n} problems" }
+less = "Show less"
+easy = "easy"
+medium = "medium"
+hard = "hard"
 bypattern = "One pattern at a time"
 done = "{n} of {all}"
 at = "Problem {n} of {all}"
-example = "This is a worked example. Press the axes and see which words give each answer."
-mine = "Got it, my turn"
+example = "A new pattern, this is a worked example. Press the axes and see which words give each answer."
+new = "A new problem. Answer first, a hint lights the words."
+again = "A review. Recall before you look."
+score = "{n} of {all} right."
+back = "It returns at the end of this sitting and tomorrow."
+returns = "It returns {when}."
+mine = "Got it, go on"
 next = "Next problem"
-finish = "Finish the lesson"
+finish = "Finish"
+
+[moves]
+title = "Moves that different patterns share"
+intro = "A pattern says which road to take. A move is a step that shows up on many roads. We found them in the code of the solutions: each one lives in three patterns or more. The lines are in Python."
+seen = { one = "{n} problem", other = "{n} problems" }
+also = { one = "in {n} pattern", other = "in {n} patterns" }
+when = "When to think of it:"
+here = "The moves used here"
+herenote = "You will meet the same steps in other patterns."
+
+[seek]
+label = "Search patterns, problems and phrases"
+hint = "Search"
+problems = "Problems"
+far = "Only on LeetCode"
+none = "Nothing found."
+own = "Read it as a statement"
 
 [study]
 all = "All patterns"

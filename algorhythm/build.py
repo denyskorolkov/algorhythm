@@ -11,7 +11,7 @@ import json
 import re
 import shutil
 
-from . import axes, detect, kb, outline, shapes, traces
+from . import axes, detect, kb, moves, outline, path, shapes, traces
 
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
@@ -24,13 +24,13 @@ def data(root=kb.ROOT):
         "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(), "tests": kb.tests(),
         "engines": kb.engines(), "recipes": kb.recipes(), "exceptions": kb.exceptions(),
         "shapes": kb.shapes(), "views": shapes.views(), "ladder": {lc: {k: row[k] for k in ("steps", "tried")} for lc, row in kb.ladder().items()}, "freedom": kb.freedom(),
-        "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()}, "axes": axes.build(),
+        "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()}, "axes": axes.build(), "path": path.build(), "moves": moves.build(),
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
         "lang": kb.languages(root), "code": kb.code(root), "sets": list(sets),
-        "img": {name: "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
-                for name, path in sets[kb.MAIN_SET].items()},
+        "img": {name: "data:image/webp;base64," + base64.b64encode(file.read_bytes()).decode()
+                for name, file in sets[kb.MAIN_SET].items()},
     }
 
 
@@ -49,6 +49,7 @@ def build(root=kb.ROOT, out=OUT):
     parts = {"/*{{style}}*/": (WEB / "style.css").read_text(encoding="utf-8"),
              "/*{{detect}}*/": (WEB / "detect.js").read_text(encoding="utf-8"),
              "/*{{knobs}}*/": (WEB / "knobs.js").read_text(encoding="utf-8"),
+             "/*{{memory}}*/": (WEB / "memory.js").read_text(encoding="utf-8"),
              "/*{{run}}*/": (WEB / "run.js").read_text(encoding="utf-8"),
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
              "/*{{data}}*/null": json.dumps(everything, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
@@ -61,8 +62,8 @@ def build(root=kb.ROOT, out=OUT):
     for name, pictures in kb.sets(root).items():
         if name != kb.MAIN_SET:
             (out / "img" / name).mkdir(parents=True)
-            for path in pictures.values():
-                shutil.copy(path, out / "img" / name)
+            for file in pictures.values():
+                shutil.copy(file, out / "img" / name)
     return out / "index.html"
 
 

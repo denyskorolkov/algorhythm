@@ -87,7 +87,7 @@ python3 -m algorhythm.crop ink
 
 ## Add a problem
 
-1. Retell the statement in your own words in `kb/problems.toml`. Please do not copy the text from LeetCode.
+1. Retell the statement in your own words in `kb/problems.toml`. Please do not copy the text from LeetCode. Set its `level`: easy, medium or hard. The path on the Learn page places it by itself.
 2. Add the note in `lang/*/problems.toml`.
 3. Describe the call, its types and at least two test cases in `kb/tests.toml`, with your own data. The top of the file explains the format. A good case breaks the wrong pattern, not only wrong code.
 4. Put a solution in `code/python/solutions/` and in `code/typescript/solutions/`.

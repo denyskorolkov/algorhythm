@@ -45,9 +45,9 @@ def needed():
     page = (WEB / "index.html").read_text(encoding="utf-8") + (WEB / "app.js").read_text(encoding="utf-8")
     for key in ["name", *re.findall(r'data-t(?:-[a-z-]+)?="([\w.-]+)"', page), *re.findall(r'\btxt\("([\w.-]+)"', page)]:
         out[f"page.{key}"] = None
-    words = {"patterns": (kb.patterns(), ("name", "gist", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
+    words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
-             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives"))}
+             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when"))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
     out |= {f"swaps.{s['id']}": None for s in kb.swaps()}

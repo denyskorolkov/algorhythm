@@ -52,6 +52,10 @@ def problems():
     return _toml(KB / "problems.toml")["problem"]
 
 
+def by_lc():
+    return {p["lc"]: p for p in problems()}
+
+
 def pairs():
     return _toml(KB / "problems.toml")["pairs"]
 
@@ -93,6 +97,10 @@ def engines():
 def recipes():
     """{"3": {engine, knobs, names}}, only the problems that come down to an engine."""
     return {lc: r for lc, r in _toml(KB / "recipes.toml").items() if not r.get("exception")}
+
+
+def moves():
+    return _toml(KB / "moves.toml")
 
 
 def exceptions():

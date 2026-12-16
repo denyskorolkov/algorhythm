@@ -1,0 +1,41 @@
+# Moves: what solutions of different patterns have in common. A pattern says which road to take, a move is a step you make on many roads.
+#
+# re = the line that makes the move in a solution from code/python. Nobody lists the problems by hand: algorhythm/moves.py reads the code.
+# The regexes know the names that our solutions use, so after a new solution run: python3 -m algorhythm.moves
+# A move must live in three patterns or more, otherwise it is a part of a pattern. The words live in lang/*/moves.toml.
+
+[best]
+re = '(\w+(?:\[[^\]]*\])*) = (?:max|min)\(\1, |before, now = now, max\(now|append\(max\(best\[-1\]'
+
+[missing]
+re = 'if target - x in|prefix - k|total - c\b|left - candidates\[i\]|missing = Counter|stack\.pop\(\) != pairs'
+
+[sort]
+re = '\.sort\(|\bsorted\('
+
+[once]
+re = 'while waiting and \w+\[waiting|while total >= target|while len\(inside\) >|queue\.popleft\(\)|ready\.popleft\(\)|while col >= 0|while end in values'
+
+[seen]
+re = 'if (?:x|start|node|nb) (?:not )?in (?:seen|done)\b|grid\[nr\]\[nc\] = 2|^\s*@cache|copies\[node\] = |== nums\[i - 1\]'
+
+[undo]
+re = 'path\.pop\(\)|inside\[\w+\[left\]\] -= 1|total -= nums\[left\]|missing\[s\[right - k\]\] \+= 1|running \+= change'
+
+[drop]
+re = 'while waiting and \w+\[waiting|heappop\(best\)|hi = (?:mid|speed)$|if total < (?:target|0):|if heights\[left\] < heights\[right\]'
+
+[empty]
+re = '\{0: 1\}|initial=0|heights \+ \[0\]|\{None: None\}|\[0\] \+ \[float|float\("-inf"\), 0|before, now = \d, \d|= \[0\], \[0\]|best = len\(nums\) \+ 1|last\.get\(char, -1\)|^\s+if not (?:root|node):'
+
+[prepare]
+re = '= set\(nums\)|Counter\((?:p|nums)\)|opens\[before\]\.append|roads\[a\]\.append|accumulate\(nums|prefix \*= |self\.update\(i, x\)|copies\[node\] = '
+
+[squeeze]
+re = 'while (?:left|lo) < (?:right|hi)|while top <= bottom|best\(left \+ 1, right - 1\)'
+
+[last]
+re = 'before, now = now|before, head = before|kept\[-1\]\[1\]|last_end = end'
+
+[difference]
+re = 'return self\.prefix\[right \+ 1\] - |return self\._prefix\(right \+ 1\) - |return at_most\(k\) - |return len\(intervals\) - kept'

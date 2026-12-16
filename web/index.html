@@ -14,6 +14,7 @@
   <nav data-t-aria-label="nav.label">
     <a href="#one" data-t="nav.one"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#learn" data-t="nav.learn"></a>
   </nav>
+  <div class="seek" role="search"><input id="seek" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-placeholder="seek.hint" data-t-aria-label="seek.label" aria-controls="found"><div id="found" hidden></div></div>
   <div class="prefs">
     <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select>
   </div>
@@ -44,7 +45,9 @@
 </section>
 <section id="v-learn">
   <div class="wrap band">
-    <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><p style="margin-top:16px"><a class="btn main" href="#learn-mix" data-t="learn.mix"></a></p></div></div>
+    <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><div id="today"></div></div></div>
+    <h2 style="margin-top:36px" data-t="learn.path"></h2><p class="lead" data-t="learn.pathnote"></p>
+    <div id="path"></div>
     <h2 style="margin-top:36px" data-t="learn.bypattern"></h2>
     <div class="lessons" id="learn"></div>
   </div>
@@ -78,6 +81,11 @@
     <h1 data-t="patterns.title"></h1>
     <p style="margin-top:8px;max-width:44em" data-t="patterns.intro"></p>
     <div class="board" id="board"></div>
+  </div>
+  <div class="wrap band">
+    <h2 data-t="moves.title"></h2>
+    <p style="margin-top:8px;max-width:44em" data-t="moves.intro"></p>
+    <div id="moves"></div>
   </div>
 </section>
 <section id="v-pattern"><div id="detail"></div></section>
@@ -152,7 +160,8 @@
 <script>const D=/*{{data}}*/null;</script>
 <script>/*{{detect}}*/</script>
 <script>/*{{knobs}}*/</script>
-<script>/*{{run}}*/</script>
+<script>/*{{memory}}*/
+/*{{run}}*/</script>
 <script>/*{{app}}*/</script>
 </body>
 </html>

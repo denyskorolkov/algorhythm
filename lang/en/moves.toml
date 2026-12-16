@@ -1,0 +1,61 @@
+# Moves that different patterns share. idea = what the move is, when = the sign that calls for it.
+
+[best]
+name = "Keep the record"
+idea = "The best answer lives in one variable. After every step compare it with the new one."
+when = "They ask for the longest, shortest, largest or most profitable."
+
+[missing]
+name = "Ask what is missing"
+idea = "Fix what you hold now and subtract it from the goal. The rest is looked up, not tried one by one."
+when = "There is a goal: a sum, a set of letters, or a match for a bracket."
+
+[sort]
+name = "Put things in order first"
+idea = "Sorting costs O(n log n), and after it comparing with a neighbour is enough."
+when = "The order of the input means nothing, and the answer needs no indices."
+
+[once]
+name = "Everyone enters and leaves once"
+idea = "A loop in a loop looks like O(n²). But the inner one does not start over: it makes at most n steps in total."
+when = "The inner while moves something that never comes back: the left edge, a stack, a queue."
+
+[seen]
+name = "Do not do it twice"
+idea = "Mark what is already handled, and check the mark before the work."
+when = "One thing can be reached by several ways, or it repeats in the input."
+
+[undo]
+name = "Take a step, be able to take it back"
+idea = "One shared state instead of copies: add, work, remove the same thing."
+when = "Neighbouring options differ by one element."
+
+[drop]
+name = "Throw out what can no longer win"
+idea = "One comparison proves that a candidate or a whole part will not be the answer. Never go back to it."
+when = "There is an order or a one-way trend: it only gets worse from here."
+
+[empty]
+name = "Agree on what empty means"
+idea = "Set the answer for an empty input ahead: 0, 1 or infinity. Then the first element needs no special case."
+when = "The first step looks at something that is not there yet."
+
+[prepare]
+name = "Prepare once, ask at once"
+idea = "One pass builds a dictionary, sums or a list of neighbours. After it every question costs O(1) or close to it."
+when = "The same thing is looked up in a loop again and again."
+
+[squeeze]
+name = "Squeeze from both sides"
+idea = "Two edges walk toward each other, and every step removes one side. Stop when they meet."
+when = "A comparison at the edges shows which side is of no use."
+
+[last]
+name = "Remember only the last"
+idea = "One or two previous values are enough instead of the whole history."
+when = "The new step depends only on the one before it."
+
+[difference]
+name = "Count what is easier and subtract"
+idea = "The thing they want is a difference of two that are easier to count."
+when = "They ask for exactly k, for a piece in the middle, or how many to remove."

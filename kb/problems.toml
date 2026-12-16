@@ -1,4 +1,5 @@
 # Statements are retold in our own words; links lead to the originals on LeetCode.
+# level = how hard LeetCode calls it, algorhythm/path.py starts from it.
 # main = the pattern we teach for it. also = other answers that are fair.
 # The note shown next to a problem lives in lang/*/problems.toml.
 
@@ -10,6 +11,7 @@ pairs = [[3, 300], [209, 560], [1, 167], [20, 22], [322, 39], [435, 1235], [994,
 lc = 3
 slug = "longest-substring-without-repeating-characters"
 title = "Longest Substring Without Repeats"
+level = "medium"
 main = "window"
 also = ["hash"]
 text = "You are given a string s. Find the length of the longest substring in which no character appears twice.\n\nLimits: 0 <= s.length <= 50000."
@@ -18,6 +20,7 @@ text = "You are given a string s. Find the length of the longest substring in wh
 lc = 560
 slug = "subarray-sum-equals-k"
 title = "Subarray Sum Equals K"
+level = "medium"
 main = "prefix"
 also = ["hash"]
 text = "Given an integer array nums and an integer k, count the contiguous subarrays whose sum equals k.\n\nLimits: 1 <= nums.length <= 20000, -1000 <= nums[i] <= 1000."
@@ -26,6 +29,7 @@ text = "Given an integer array nums and an integer k, count the contiguous subar
 lc = 209
 slug = "minimum-size-subarray-sum"
 title = "Minimum Size Subarray Sum"
+level = "medium"
 main = "window"
 also = ["prefix", "binary-search"]
 text = "You have an array of positive integers nums and a positive target. Return the length of the shortest contiguous subarray with a sum of at least target, or 0 if there is none.\n\nLimits: 1 <= nums.length <= 100000, 1 <= nums[i] <= 10000."
@@ -34,6 +38,7 @@ text = "You have an array of positive integers nums and a positive target. Retur
 lc = 300
 slug = "longest-increasing-subsequence"
 title = "Longest Increasing Subsequence"
+level = "medium"
 main = "dp"
 also = ["binary-search"]
 text = "Given an integer array nums, return the length of the longest strictly increasing subsequence. Elements keep their order but do not have to stand next to each other.\n\nLimits: 1 <= nums.length <= 2500."
@@ -42,6 +47,7 @@ text = "Given an integer array nums, return the length of the longest strictly i
 lc = 1
 slug = "two-sum"
 title = "Two Sum"
+level = "easy"
 main = "hash"
 also = []
 text = "Given an array of integers in no particular order and a target, return indices of the two numbers that add up to the target. Exactly one pair works.\n\nLimits: 2 <= nums.length <= 10000."
@@ -50,6 +56,7 @@ text = "Given an array of integers in no particular order and a target, return i
 lc = 167
 slug = "two-sum-ii-input-array-is-sorted"
 title = "Two Sum II"
+level = "medium"
 main = "two-pointers"
 also = ["binary-search"]
 text = "The array numbers is sorted in non-decreasing order. Find two numbers that add up to target and return their positions. You may use only constant extra space.\n\nLimits: 2 <= numbers.length <= 30000."
@@ -58,6 +65,7 @@ text = "The array numbers is sorted in non-decreasing order. Find two numbers th
 lc = 15
 slug = "3sum"
 title = "3Sum"
+level = "medium"
 main = "two-pointers"
 also = []
 text = "Given an integer array nums, return every triplet of values that adds up to zero. The result must not contain duplicate triplets.\n\nLimits: 3 <= nums.length <= 3000."
@@ -66,6 +74,7 @@ text = "Given an integer array nums, return every triplet of values that adds up
 lc = 11
 slug = "container-with-most-water"
 title = "Container With Most Water"
+level = "medium"
 main = "two-pointers"
 also = []
 text = "There are n vertical walls of different heights. Pick two lines so that, together with the ground, they hold the maximum amount of water.\n\nLimits: 2 <= height.length <= 100000."
@@ -74,6 +83,7 @@ text = "There are n vertical walls of different heights. Pick two lines so that,
 lc = 20
 slug = "valid-parentheses"
 title = "Valid Parentheses"
+level = "easy"
 main = "stack"
 also = []
 text = "A string contains only brackets of three kinds. Decide whether every opening bracket is closed by the same kind of bracket and in the correct order.\n\nLimits: 1 <= s.length <= 10000."
@@ -82,6 +92,7 @@ text = "A string contains only brackets of three kinds. Decide whether every ope
 lc = 22
 slug = "generate-parentheses"
 title = "Generate Parentheses"
+level = "medium"
 main = "backtracking"
 also = ["dp"]
 text = "Given n pairs of parentheses, generate all combinations of well-formed parentheses.\n\nLimits: 1 <= n <= 8."
@@ -90,6 +101,7 @@ text = "Given n pairs of parentheses, generate all combinations of well-formed p
 lc = 739
 slug = "daily-temperatures"
 title = "Daily Temperatures"
+level = "medium"
 main = "stack"
 also = []
 text = "For each day you know the temperature. For each day, tell how many days you have to wait until a warmer day comes. If it never does, answer 0.\n\nLimits: 1 <= temperatures.length <= 100000."
@@ -98,6 +110,7 @@ text = "For each day you know the temperature. For each day, tell how many days 
 lc = 84
 slug = "largest-rectangle-in-histogram"
 title = "Largest Rectangle in Histogram"
+level = "hard"
 main = "stack"
 also = []
 text = "A histogram is given by the heights of its bars, each of width 1. Find the area of the largest rectangle that fits inside the histogram.\n\nLimits: 1 <= heights.length <= 100000."
@@ -106,6 +119,7 @@ text = "A histogram is given by the heights of its bars, each of width 1. Find t
 lc = 704
 slug = "binary-search"
 title = "Binary Search"
+level = "easy"
 main = "binary-search"
 also = []
 text = "An array of distinct integers is sorted in ascending order. Return the index of target or -1. The algorithm must run in O(log n) time.\n\nLimits: 1 <= nums.length <= 10000."
@@ -114,6 +128,7 @@ text = "An array of distinct integers is sorted in ascending order. Return the i
 lc = 128
 slug = "longest-consecutive-sequence"
 title = "Longest Consecutive Sequence"
+level = "medium"
 main = "hash"
 also = []
 text = "Given an unsorted array of integers, return the length of the longest run of consecutive values, in any positions. The algorithm must run in O(n) time.\n\nLimits: 0 <= nums.length <= 100000."
@@ -122,6 +137,7 @@ text = "Given an unsorted array of integers, return the length of the longest ru
 lc = 875
 slug = "koko-eating-bananas"
 title = "Koko Eating Bananas"
+level = "medium"
 main = "binary-search"
 also = []
 text = "There are n piles of bananas and h hours. Each hour Koko picks one pile and eats up to k bananas from it. Return the minimum integer speed k such that all piles are gone within h hours.\n\nLimits: 1 <= piles.length <= 10000, 1 <= piles[i] <= 1000000000."
@@ -130,6 +146,7 @@ text = "There are n piles of bananas and h hours. Each hour Koko picks one pile 
 lc = 1011
 slug = "capacity-to-ship-packages-within-d-days"
 title = "Ship Packages Within D Days"
+level = "medium"
 main = "binary-search"
 also = []
 text = "Packages must leave in the given order, and each day the ship takes as many as fit. Return the least weight capacity needed to ship everything within the given days.\n\nLimits: 1 <= weights.length <= 50000, 1 <= weights[i] <= 500."
@@ -138,6 +155,7 @@ text = "Packages must leave in the given order, and each day the ship takes as m
 lc = 56
 slug = "merge-intervals"
 title = "Merge Intervals"
+level = "medium"
 main = "intervals"
 also = []
 text = "Given a list of intervals [start, end], merge all overlapping intervals and return the list of intervals that cover the same points.\n\nLimits: 1 <= intervals.length <= 10000."
@@ -146,6 +164,7 @@ text = "Given a list of intervals [start, end], merge all overlapping intervals 
 lc = 435
 slug = "non-overlapping-intervals"
 title = "Non-overlapping Intervals"
+level = "medium"
 main = "intervals"
 also = ["dp"]
 text = "Given a list of intervals, remove as few of them as possible so that the rest are non-overlapping. Return how many you removed.\n\nLimits: 1 <= intervals.length <= 100000."
@@ -154,6 +173,7 @@ text = "Given a list of intervals, remove as few of them as possible so that the
 lc = 1235
 slug = "maximum-profit-in-job-scheduling"
 title = "Maximum Profit in Job Scheduling"
+level = "hard"
 main = "dp"
 also = ["binary-search", "intervals"]
 text = "Each job has a start time, an end time and a profit. Choose jobs whose intervals do not overlap and return the maximum total profit.\n\nLimits: 1 <= profit.length <= 50000."
@@ -162,6 +182,7 @@ text = "Each job has a start time, an end time and a profit. Choose jobs whose i
 lc = 253
 slug = "meeting-rooms-ii"
 title = "Meeting Rooms II"
+level = "medium"
 main = "intervals"
 also = ["heap", "prefix"]
 text = "You are given the intervals of several meetings. Return the minimum number of rooms so that no two meetings share a room at the same time.\n\nLimits: 1 <= intervals.length <= 10000."
@@ -170,6 +191,7 @@ text = "You are given the intervals of several meetings. Return the minimum numb
 lc = 994
 slug = "rotting-oranges"
 title = "Rotting Oranges"
+level = "medium"
 main = "bfs"
 also = ["matrix"]
 text = "In an m x n grid some cells hold fresh oranges and some hold rotten ones. Every minute a rotten orange spoils the fresh ones in adjacent cells. Return the minimum number of minutes until no fresh orange is left, or -1.\n\nLimits: 1 <= m, n <= 10."
@@ -178,6 +200,7 @@ text = "In an m x n grid some cells hold fresh oranges and some hold rotten ones
 lc = 743
 slug = "network-delay-time"
 title = "Network Delay Time"
+level = "medium"
 main = "heap"
 also = ["bfs", "dfs"]
 text = "A network of n nodes is a directed graph with weighted edges: each weight is the travel time of a signal. A signal starts at node k. Return the minimum time until every node receives it.\n\nLimits: 1 <= n <= 100, 1 <= times.length <= 6000."
@@ -186,6 +209,7 @@ text = "A network of n nodes is a directed graph with weighted edges: each weigh
 lc = 200
 slug = "number-of-islands"
 title = "Number of Islands"
+level = "medium"
 main = "bfs"
 also = ["dfs", "matrix"]
 text = "An m x n grid is a map of land and water. An island is a group of land cells connected horizontally or vertically. Return the number of islands.\n\nLimits: 1 <= m, n <= 300."
@@ -194,6 +218,7 @@ text = "An m x n grid is a map of land and water. An island is a group of land c
 lc = 102
 slug = "binary-tree-level-order-traversal"
 title = "Level Order Traversal"
+level = "medium"
 main = "bfs"
 also = ["dfs"]
 text = "Given the root of a binary tree, return its values level by level, from left to right.\n\nLimits: 0 <= n <= 2000 nodes."
@@ -202,6 +227,7 @@ text = "Given the root of a binary tree, return its values level by level, from 
 lc = 104
 slug = "maximum-depth-of-binary-tree"
 title = "Maximum Depth of Binary Tree"
+level = "easy"
 main = "dfs"
 also = ["bfs"]
 text = "Given the root of a binary tree, return its maximum depth: the number of nodes on the longest way from the root down to a leaf.\n\nLimits: 0 <= n <= 10000 nodes."
@@ -210,6 +236,7 @@ text = "Given the root of a binary tree, return its maximum depth: the number of
 lc = 543
 slug = "diameter-of-binary-tree"
 title = "Diameter of Binary Tree"
+level = "easy"
 main = "dfs"
 also = []
 text = "Given the root of a binary tree, return its diameter: the length of the longest path between any two nodes. The path may miss the root.\n\nLimits: 1 <= n <= 10000 nodes."
@@ -218,6 +245,7 @@ text = "Given the root of a binary tree, return its diameter: the length of the 
 lc = 207
 slug = "course-schedule"
 title = "Course Schedule"
+level = "medium"
 main = "topo"
 also = ["dfs", "bfs"]
 text = "There are n courses, and prerequisites says which course must be taken before which. Decide whether you can finish all courses.\n\nLimits: 1 <= n <= 2000, 0 <= prerequisites.length <= 5000."
@@ -226,6 +254,7 @@ text = "There are n courses, and prerequisites says which course must be taken b
 lc = 797
 slug = "all-paths-from-source-to-target"
 title = "All Paths From Source to Target"
+level = "medium"
 main = "backtracking"
 also = ["dfs", "bfs"]
 text = "Given a directed acyclic graph with n nodes, find all possible paths from node 0 to node n - 1 and return them in any order.\n\nLimits: 2 <= n <= 15."
@@ -234,6 +263,7 @@ text = "Given a directed acyclic graph with n nodes, find all possible paths fro
 lc = 78
 slug = "subsets"
 title = "Subsets"
+level = "medium"
 main = "backtracking"
 also = []
 text = "Given an array of distinct integers, return all possible subsets.\n\nLimits: 1 <= nums.length <= 10."
@@ -242,6 +272,7 @@ text = "Given an array of distinct integers, return all possible subsets.\n\nLim
 lc = 39
 slug = "combination-sum"
 title = "Combination Sum"
+level = "medium"
 main = "backtracking"
 also = ["dp"]
 text = "Given distinct candidates and a target, return all unique combinations of candidates with a sum equal to the target. A candidate may be used many times.\n\nLimits: 1 <= candidates.length <= 30, 1 <= target <= 40."
@@ -250,6 +281,7 @@ text = "Given distinct candidates and a target, return all unique combinations o
 lc = 322
 slug = "coin-change"
 title = "Coin Change"
+level = "medium"
 main = "dp"
 also = ["bfs"]
 text = "You have unlimited coins of several values. Return the fewest number of coins that make up the amount, or -1 if it is impossible.\n\nLimits: 1 <= amount <= 10000."
@@ -258,6 +290,7 @@ text = "You have unlimited coins of several values. Return the fewest number of 
 lc = 70
 slug = "climbing-stairs"
 title = "Climbing Stairs"
+level = "easy"
 main = "dp"
 also = []
 text = "A staircase has n steps, and each time you climb 1 or 2 of them. Return the number of distinct ways to reach the top.\n\nLimits: 1 <= n <= 45."
@@ -266,6 +299,7 @@ text = "A staircase has n steps, and each time you climb 1 or 2 of them. Return 
 lc = 198
 slug = "house-robber"
 title = "House Robber"
+level = "medium"
 main = "dp"
 also = []
 text = "Houses stand in a row, each with some money. You cannot rob two houses that stand next to each other. Return the maximum amount of money you can take.\n\nLimits: 1 <= nums.length <= 100."
@@ -274,6 +308,7 @@ text = "Houses stand in a row, each with some money. You cannot rob two houses t
 lc = 516
 slug = "longest-palindromic-subsequence"
 title = "Longest Palindromic Subsequence"
+level = "medium"
 main = "dp"
 also = []
 text = "Given a string s, return the length of its longest palindromic subsequence.\n\nLimits: 1 <= s.length <= 1000."
@@ -282,6 +317,7 @@ text = "Given a string s, return the length of its longest palindromic subsequen
 lc = 125
 slug = "valid-palindrome"
 title = "Valid Palindrome"
+level = "easy"
 main = "two-pointers"
 also = []
 text = "Keep only the letters and digits of a phrase, in lowercase. Decide whether it is a palindrome.\n\nLimits: 1 <= s.length <= 200000."
@@ -290,6 +326,7 @@ text = "Keep only the letters and digits of a phrase, in lowercase. Decide wheth
 lc = 215
 slug = "kth-largest-element-in-an-array"
 title = "Kth Largest Element"
+level = "medium"
 main = "heap"
 also = []
 text = "Given an integer array nums and an integer k, return the kth largest element. Can you solve it without sorting?\n\nLimits: 1 <= k <= nums.length <= 100000."
@@ -298,6 +335,7 @@ text = "Given an integer array nums and an integer k, return the kth largest ele
 lc = 378
 slug = "kth-smallest-element-in-a-sorted-matrix"
 title = "Kth Smallest in a Sorted Matrix"
+level = "medium"
 main = "binary-search"
 also = ["heap", "matrix"]
 text = "In an n x n matrix every row and column is sorted in ascending order. Return the kth smallest element. Use less than O(n^2) memory.\n\nLimits: 1 <= n <= 300."
@@ -306,6 +344,7 @@ text = "In an n x n matrix every row and column is sorted in ascending order. Re
 lc = 347
 slug = "top-k-frequent-elements"
 title = "Top K Frequent Elements"
+level = "medium"
 main = "heap"
 also = ["hash"]
 text = "Given an array nums and an integer k, return the k most frequent elements. The order of the answer does not matter.\n\nLimits: 1 <= nums.length <= 100000."
@@ -314,6 +353,7 @@ text = "Given an array nums and an integer k, return the k most frequent element
 lc = 217
 slug = "contains-duplicate"
 title = "Contains Duplicate"
+level = "easy"
 main = "hash"
 also = []
 text = "Given an array of integers, return true if any value appears at least twice.\n\nLimits: 1 <= nums.length <= 100000."
@@ -322,6 +362,7 @@ text = "Given an array of integers, return true if any value appears at least tw
 lc = 49
 slug = "group-anagrams"
 title = "Group Anagrams"
+level = "medium"
 main = "hash"
 also = []
 text = "Given a list of words, put the anagrams together. Two words are anagrams if one uses exactly the letters of the other.\n\nLimits: 1 <= strs.length <= 10000, 0 <= strs[i].length <= 100."
@@ -330,6 +371,7 @@ text = "Given a list of words, put the anagrams together. Two words are anagrams
 lc = 239
 slug = "sliding-window-maximum"
 title = "Sliding Window Maximum"
+level = "hard"
 main = "stack"
 also = ["window", "heap"]
 text = "A sliding window of size k moves over the array from left to right, one step at a time. Return the maximum of each window.\n\nLimits: 1 <= k <= nums.length <= 100000."
@@ -338,6 +380,7 @@ text = "A sliding window of size k moves over the array from left to right, one 
 lc = 992
 slug = "subarrays-with-k-different-integers"
 title = "Subarrays with K Different Integers"
+level = "hard"
 main = "window"
 also = ["hash", "prefix"]
 text = "Given an array nums and an integer k, count the contiguous subarrays that contain exactly k different integers.\n\nLimits: 1 <= nums.length <= 20000."
@@ -346,6 +389,7 @@ text = "Given an array nums and an integer k, count the contiguous subarrays tha
 lc = 904
 slug = "fruit-into-baskets"
 title = "Fruit Into Baskets"
+level = "medium"
 main = "window"
 also = ["hash"]
 text = "Apple trees and other trees grow in one row, and each gives one fruit of its type. You have two baskets, one type per basket. Start anywhere, walk right and pick one fruit from every tree until a fruit does not fit. Return the maximum number of fruits.\n\nLimits: 1 <= fruits.length <= 100000."
@@ -354,6 +398,7 @@ text = "Apple trees and other trees grow in one row, and each gives one fruit of
 lc = 238
 slug = "product-of-array-except-self"
 title = "Product of Array Except Self"
+level = "medium"
 main = "prefix"
 also = []
 text = "For every position i return the product of all numbers except nums[i]. Division is not allowed. The algorithm must run in O(n) time.\n\nLimits: 2 <= nums.length <= 100000."
@@ -362,6 +407,7 @@ text = "For every position i return the product of all numbers except nums[i]. D
 lc = 303
 slug = "range-sum-query-immutable"
 title = "Range Sum Query, Immutable"
+level = "easy"
 main = "prefix"
 also = ["design"]
 text = "An array never changes. Answer many queries: the sum of the elements between positions left and right."
@@ -370,6 +416,7 @@ text = "An array never changes. Answer many queries: the sum of the elements bet
 lc = 307
 slug = "range-sum-query-mutable"
 title = "Range Sum Query, Mutable"
+level = "medium"
 main = "design"
 also = ["prefix"]
 text = "Answer queries of two kinds: update the value at an index, or return the sum of the elements between positions left and right. Design a data structure that handles both fast."
@@ -378,6 +425,7 @@ text = "Answer queries of two kinds: update the value at an index, or return the
 lc = 146
 slug = "lru-cache"
 title = "LRU Cache"
+level = "medium"
 main = "design"
 also = ["hash", "linked"]
 text = "Design a data structure for a cache of fixed capacity that evicts the least recently used key. Both get and put must run in O(1) on average."
@@ -386,6 +434,7 @@ text = "Design a data structure for a cache of fixed capacity that evicts the le
 lc = 295
 slug = "find-median-from-data-stream"
 title = "Median From Data Stream"
+level = "hard"
 main = "heap"
 also = ["design"]
 text = "Design a data structure that accepts numbers from a stream one by one and can return the median of everything seen so far at any moment."
@@ -394,6 +443,7 @@ text = "Design a data structure that accepts numbers from a stream one by one an
 lc = 141
 slug = "linked-list-cycle"
 title = "Linked List Cycle"
+level = "easy"
 main = "linked"
 also = ["two-pointers", "hash"]
 text = "Given the head of a linked list, decide whether it contains a cycle. Try to use constant memory.\n\nLimits: 0 <= n <= 10000 nodes."
@@ -402,6 +452,7 @@ text = "Given the head of a linked list, decide whether it contains a cycle. Try
 lc = 206
 slug = "reverse-linked-list"
 title = "Reverse Linked List"
+level = "easy"
 main = "linked"
 also = []
 text = "Given the head of a singly linked list, reverse the list and return the new head.\n\nLimits: 0 <= n <= 5000 nodes."
@@ -410,6 +461,7 @@ text = "Given the head of a singly linked list, reverse the list and return the 
 lc = 138
 slug = "copy-list-with-random-pointer"
 title = "Copy List with Random Pointer"
+level = "medium"
 main = "hash"
 also = ["linked"]
 text = "Each node of a linked list has next and also a random pointer to any node or to null. Return a deep copy of the list."
@@ -418,6 +470,7 @@ text = "Each node of a linked list has next and also a random pointer to any nod
 lc = 54
 slug = "spiral-matrix"
 title = "Spiral Matrix"
+level = "medium"
 main = "matrix"
 also = []
 text = "Return all elements of an m x n matrix in spiral order, clockwise from the top left corner.\n\nLimits: 1 <= m, n <= 10."
@@ -426,6 +479,7 @@ text = "Return all elements of an m x n matrix in spiral order, clockwise from t
 lc = 48
 slug = "rotate-image"
 title = "Rotate Image"
+level = "medium"
 main = "matrix"
 also = []
 text = "Rotate an n x n matrix by 90 degrees clockwise. Do it in-place, without a second matrix.\n\nLimits: 1 <= n <= 20."
@@ -434,6 +488,7 @@ text = "Rotate an n x n matrix by 90 degrees clockwise. Do it in-place, without 
 lc = 289
 slug = "game-of-life"
 title = "Game of Life"
+level = "medium"
 main = "matrix"
 also = []
 text = "On an m x n board each cell is alive or dead. The next state of every cell depends on its eight neighbors, and all cells change simultaneously. Return the board after one step.\n\nLimits: 1 <= m, n <= 25."
@@ -442,6 +497,7 @@ text = "On an m x n board each cell is alive or dead. The next state of every ce
 lc = 567
 slug = "permutation-in-string"
 title = "Permutation in String"
+level = "medium"
 main = "window"
 also = ["hash"]
 text = "There are two strings, s and p. Decide whether some substring of s is a permutation of p: the same letters, each the same number of times, in any order.\n\nLimits: 1 <= p.length, s.length <= 10000."
