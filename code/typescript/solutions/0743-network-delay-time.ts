@@ -8,9 +8,7 @@ function networkDelayTime(times: number[][], n: number, k: number): number {
     const [time, node] = heap.dequeue()!;
     if (done.has(node)) continue;
     done.set(node, time);
-    for (const [next, more] of roads[node]) {
-      if (!done.has(next)) heap.enqueue([time + more, next]);
-    }
+    for (const [next, more] of roads[node]) heap.enqueue([time + more, next]);
   }
   return done.size === n ? Math.max(...done.values()) : -1;
 }

@@ -23,6 +23,7 @@ for r, x in enumerate(<<items>>):
     while <<shrink.when>>:
         <<record.inside>>
         <<remember.remove>>
+        <<shrink.clean>>
         l += 1
     <<record.after>>
 <<record.end>>
@@ -31,11 +32,7 @@ for r, x in enumerate(<<items>>):
 [window.remember.counts]
 start = "counts = Counter()"
 add = "counts[x] += 1"
-remove = '''
-counts[<<items>>[l]] -= 1
-if not counts[<<items>>[l]]:
-    del counts[<<items>>[l]]
-'''
+remove = "counts[<<items>>[l]] -= 1"
 
 [window.remember.sum]
 start = "total = 0"
@@ -54,6 +51,10 @@ when = "counts[x] > <<limit>>"
 
 [window.shrink.distinct]
 when = "len(counts) > <<limit>>"
+clean = '''
+if not counts[<<items>>[l]]:
+    del counts[<<items>>[l]]
+'''
 
 [window.shrink.enough]
 when = "total >= <<target>>"
@@ -465,11 +466,13 @@ def <<name>>(<<args>>):
 body = '''
 while queue:
     <<record.layer>>
-    for _ in range(len(queue)):
-        node = queue.popleft()
-        <<next.unpack>>
-        for nb in <<next.of>>:
-            <<enter.mark>>
+    <<record.turn>>
+'''
+visit = '''
+node = queue.popleft()
+<<next.unpack>>
+for nb in <<next.of>>:
+    <<enter.mark>>
 '''
 
 [bfs.next.children]
@@ -539,11 +542,12 @@ queue = deque(node for node in range(<<limit>>) if unmet[node] == 0)
 [bfs.begin.each]
 frame = '''
 for start in cells:
-    if cells[start] == 1:
-        <<record.group>>
-        cells[start] = 2
-        queue = deque([start])
-        <<body>>
+    if cells[start] != 1:
+        continue
+    <<record.group>>
+    cells[start] = 2
+    queue = deque([start])
+    <<body>>
 '''
 
 [bfs.begin.blank]
@@ -555,25 +559,36 @@ queue = deque(sources)
 [bfs.record.layers]
 start = "layers = []"
 layer = "layers.append([node.val for node in queue])"
+turn = '''
+for _ in range(len(queue)):
+    <<visit>>
+'''
 end = "return layers"
 
 [bfs.record.steps]
 start = "steps = -1"
 layer = "steps += 1"
+turn = '''
+for _ in range(len(queue)):
+    <<visit>>
+'''
 end = "return -1 if 1 in cells.values() else max(steps, 0)"
 
 [bfs.record.groups]
 start = "groups = 0"
 group = "groups += 1"
+turn = "<<visit>>"
 end = "return groups"
 
 [bfs.record.taken]
 start = "taken = 0"
-layer = "taken += len(queue)"
+layer = "taken += 1"
+turn = "<<visit>>"
 end = "return taken == <<limit>>"
 
 [bfs.record.blank]
 layer = "write_down(queue)"
+turn = "<<visit>>"
 
 # ---------- depth first on a tree ----------
 [dfs]

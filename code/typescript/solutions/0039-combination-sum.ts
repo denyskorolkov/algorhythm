@@ -4,11 +4,10 @@ function combinationSum(candidates: number[], target: number): number[][] {
   function explore(start: number, left: number): void {
     if (left === 0) result.push([...path]);
     for (let i = start; i < candidates.length; i++) {
-      if (candidates[i] <= left) {
-        path.push(candidates[i]);
-        explore(i, left - candidates[i]);
-        path.pop();
-      }
+      if (candidates[i] > left) continue;
+      path.push(candidates[i]);
+      explore(i, left - candidates[i]);
+      path.pop();
     }
   }
 

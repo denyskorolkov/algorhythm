@@ -17,7 +17,7 @@ re = '\.sort\(|\bsorted\('
 re = 'while waiting and \w+\[waiting|while total >= target|while len\(inside\) >|queue\.popleft\(\)|ready\.popleft\(\)|while col >= 0|while end in values'
 
 [seen]
-re = 'if (?:x|start|node|nb) (?:not )?in (?:seen|done)\b|grid\[nr\]\[nc\] = 2|^\s*@cache|copies\[node\] = |== nums\[i - 1\]'
+re = 'if (?:x|start|node|nb) (?:not )?in (?:seen|done)\b|grid\[nr\]\[nc\] = 2|^\s*@cache|copies\[node\] = '
 
 [undo]
 re = 'path\.pop\(\)|inside\[\w+\[left\]\] -= 1|total -= nums\[left\]|missing\[s\[right - k\]\] \+= 1|running \+= change'

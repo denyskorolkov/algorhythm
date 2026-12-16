@@ -26,7 +26,7 @@ def data(root=kb.ROOT):
         "shapes": kb.shapes(), "views": shapes.views(), "ladder": {lc: {k: row[k] for k in ("steps", "tried")} for lc, row in kb.ladder().items()}, "freedom": kb.freedom(),
         "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()}, "axes": axes.build(), "path": path.build(), "moves": moves.build(),
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
-        "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"),
+        "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"), "sites": kb.sites(),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
         "lang": kb.languages(root), "code": kb.code(root), "sets": list(sets),
         "img": {name: "data:image/webp;base64," + base64.b64encode(file.read_bytes()).decode()

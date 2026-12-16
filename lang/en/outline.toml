@@ -8,7 +8,7 @@ shrink-repeat-1 = "while the window holds more than {limit} of x, move the left 
 shrink-enough-1 = "while the sum is at least {target}, move the left edge"
 shrink-distinct-1 = "while the window holds more than {limit} different items, move the left edge"
 shrink-size-1 = "while the window is longer than {limit}, move the left edge"
-remember-counts-1 = "the last copy has left the window, drop it from the counter"
+shrink-distinct-2 = "the last copy has left the window, drop it from the counter"
 record-match-1 = "the counter of the window equals the sample, answer found"
 passes-difference-1 = "for “at most {limit}” and for “at most {limit} − 1”, then subtract"
 
@@ -56,8 +56,9 @@ ok-rank-2 = "at least {limit} of them: the answer is mid or less, otherwise more
 
 [bfs]
 cost = "The nesting is deep, but every place enters the queue once. Together it is a single walk."
-frame-1 = "while the queue is not empty: one round is one layer"
-frame-2 = "over every place of this layer"
+frame-1 = "while the queue is not empty"
+record-layers-1 = "over every place of this layer: one round is one layer"
+record-steps-1 = "over every place of this layer: one round is one step"
 next-children-1 = "over the two children of the node"
 next-cells-1 = "over the four cells around"
 next-arrows-1 = "over all pairs: write down who points at whom"
@@ -66,7 +67,7 @@ enter-exists-1 = "the child exists, put it in the queue"
 enter-unseen-1 = "the cell is not visited yet: mark it and put it in the queue"
 enter-ready-1 = "its last incoming arrow is gone, put it in the queue"
 begin-each-1 = "over every cell of the grid"
-begin-each-2 = "it is land we have not seen: start a new walk from here"
+begin-each-2 = "it is water or land we have already walked, skip it"
 
 [dfs]
 cost = "No loops: recursion goes over the nodes and enters each one once."

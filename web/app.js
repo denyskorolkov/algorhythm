@@ -34,7 +34,8 @@ const ANTI = Object.fromEntries(D.anti.map((a) => [a.id, a]));
 const ink = (p) => INK[P[p].family];
 const strongest = (key) => Object.entries(V.votes[key] || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || M[key].for[0];
 const detect = makeDetector(D);
-const lc = (n) => `https://leetcode.com/problems/${D.links[n]}/`;
+const siteUrl = (id, n) => D.sites[id].url.replace("{lc}", n).replace("{slug}", byLc[n]?.slug ?? D.links[n]);
+const lc = (n) => siteUrl("leetcode", n);
 const pic = (p) => `<div class="pic"><img src="${src(p)}" alt=""></div>`;
 
 /* ---------- painting a statement ---------- */
@@ -932,7 +933,6 @@ function bones(n, known = () => true, now) {
 
 /* what every axis says */
 const listOf = (rows) => `<ul class="axis">${rows.map(({ on, name, sub, lcs, now }) => `<li${on ? ' class="on"' : ""}><b>${esc(name)}</b>${sub ? `<p class="small">${esc(sub)}</p>` : ""}${lcs?.length ? links(lcs, now) : ""}</li>`).join("")}</ul>`;
-const where = (test) => ALL.filter((n) => test(A.facts[n], n));
 function cluesOf(c) {
   const found = Object.keys(c.res.found).sort((x, y) => speaks(c, y) - speaks(c, x));
   const row = (k) => `<li class="${speaks(c, k) ? "" : "off"}"><q>${esc(c.text.slice(...placesOf(c.text, c.res.found[k])[0]))}</q> <b>${esc(mname(k))}</b> <span class="small soft">${esc(txt("card.argues", { names: M[k].for.map(pname) }))}</span><p class="small">${esc(X.markers[k].why)}</p></li>`;
@@ -1000,15 +1000,15 @@ const bodies = {
   },
   cache: (c) => (c.f ? `<p class="big">${num(AX().keeps[c.n])}</p>` : ""),
 };
-// The same question on all other problems: what else the answer could be, and where it is so.
+// What else the answer could be. A known problem shows only its own answer; the full choice helps where nobody knows it yet: your own statement.
 function tableOf(c, axis) {
   if (axis === "pattern") {
     const rest = [...new Set(Object.keys(c.res.found).flatMap((k) => M[k].for))].filter((p) => p !== c.p && serves[p] !== c.e).slice(0, 4);
     return rest.length ? `<h3>${esc(txt("look.rivals"))}</h3>${listOf(rest.map((p) => ({ name: pname(p), sub: X.patterns[p].check })))}` : "";
   }
-  if (axis === "time") { const row = c.f ? c.f.fast : speedOf(c.text)?.row; return listOf(Object.keys(A.time).map((k) => ({ on: k === row, name: AX().speeds[k].name, sub: AX().speeds[k].when, lcs: where((f) => f.fast === k), now: c.n }))); }
-  if (axis === "loops") return listOf(Object.keys(P).map((p) => { const own = where((f, n) => f.loops && byLc[n].main === p); return { on: p === c.p, name: pname(p), sub: [...new Set(own.map((n) => loopsName(A.facts[n].loops.join())))].join("; "), lcs: own, now: c.n }; }).filter((x) => x.lcs.length));
-  if (axis === "sub" || axis === "cache") return listOf(Object.keys(A[axis]).map((k) => ({ on: k === kindOf(c, axis), name: AX()[axis + "s"][k].name, sub: AX()[axis + "s"][k].when, lcs: where((f) => f[axis] === k), now: c.n })));
+  if (!c.own) return "";
+  if (axis === "time") return listOf(Object.keys(A.time).map((k) => ({ on: k === speedOf(c.text)?.row, name: AX().speeds[k].name, sub: AX().speeds[k].when })));
+  if (axis === "sub" || axis === "cache") return listOf(Object.keys(A[axis]).map((k) => ({ on: k === kindOf(c, axis), name: AX()[axis + "s"][k].name, sub: AX()[axis + "s"][k].when })));
   return "";
 }
 const bigOf = (c, axis) => (axis === "sub" || axis === "cache" ? AX()[axis + "s"][kindOf(c, axis)]?.name ?? txt("look.unsaid") : valueOf(c, axis));
@@ -1033,6 +1033,8 @@ function drawPick(c, asking) {
   $("o-problem").innerHTML = ALL.map((n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`).join("");
   $("o-lesson").innerHTML = L ? lessonHead() : "";
   $("v-one").firstElementChild.className = `wrap one ${asking ? cardInk(c) : axis === "pattern" && c.p ? ink(c.p) : "X"}`;
+  // Other sites show the answer, so a lesson has no links to them.
+  $("o-sites").innerHTML = c.own || O.learn ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a> ${esc(X.sites[id].what)}</span>`).join("");
   $("o-sheet").innerHTML = asking ? cardSheet(c) : marked(c.text, marksOf(c, axis, O.knob));
   $("o-tiles").innerHTML = asking ? "" : A.list.map((k) => `<button class="axis-tile" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k)}" alt=""><span><span class="small soft">${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`).join("");
   $("o-axis").innerHTML = asking ? "" : lookAt(c, axis);

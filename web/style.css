@@ -74,6 +74,7 @@ footer select{width:auto;margin-top:12px;font-size:15px;min-height:40px;padding:
 .X{--c:#ffab40}                                         /* an axis has its own marker, the four others belong to the patterns */
 .one .tools{margin-bottom:2px}#o-own{margin-top:12px;min-height:120px}
 .one mark.w.dim{background:light-dark(#dcdce4,#45454f);color:var(--ink)}
+#o-sites{display:flex;flex-wrap:wrap;gap:0 18px}#o-sites:empty{display:none}#o-sites a{display:inline-block;padding:8px 0}
 #o-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .axis-tile{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:60px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
 .axis-tile img{width:44px;height:44px;object-fit:contain;background:var(--paper);border-radius:6px;padding:2px}

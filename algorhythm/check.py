@@ -47,7 +47,7 @@ def needed():
         out[f"page.{key}"] = None
     words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
-             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when"))}
+             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "sites": (kb.sites(), ("what",))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
     out |= {f"swaps.{s['id']}": None for s in kb.swaps()}
@@ -122,7 +122,7 @@ def code_problems(code=None):
     skeletons = {*kb.patterns(), *kb.families(), "fold"}
     numbers = {p["lc"] for p in kb.problems()}
     parts = {f"{name}.{part}" for name, engine in kb.engines().items()
-             for part in ("code", "body", *(f"{knob}.{value}" for knob, values in engine["knobs"].items() for value in (*values, "blank")))}
+             for part in ("code", "body", *(["visit"] if name == "bfs" else []), *(f"{knob}.{value}" for knob, values in engine["knobs"].items() for value in (*values, "blank")))}
     typed = signatures()
     out = []
     for name, kit in (code or kb.code()).items():

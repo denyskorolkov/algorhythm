@@ -39,8 +39,8 @@ def assemble(parts, chosen, names):
     """[(line, knob it came from, or None for the shared code, every knob that wrote a part of it)].
     parts: the engine in code/*/engines.toml"""
     def part(path, owner):
-        if path == "body":
-            return parts["body"], None
+        if isinstance(parts.get(path), str):                                 # body, visit: the shared code in pieces
+            return parts[path], None
         if "." not in path:
             return names[path], owner
         knob, name = path.split(".")

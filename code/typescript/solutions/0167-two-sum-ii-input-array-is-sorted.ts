@@ -3,7 +3,7 @@ function twoSumSorted(numbers: number[], target: number): number[] {
   while (left < right) {
     const total = numbers[left] + numbers[right];
     if (total === target) return [left + 1, right + 1];
-    if (total < target) left++;
+    else if (total < target) left++;
     else right--;
   }
   return [];

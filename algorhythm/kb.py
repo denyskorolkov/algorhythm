@@ -103,6 +103,11 @@ def moves():
     return _toml(KB / "moves.toml")
 
 
+def sites():
+    """{id: {name, url, without}}: where else a problem lives"""
+    return _toml(KB / "sites.toml")
+
+
 def exceptions():
     """{"239": {engine}}: problems that look like an engine and do not come down to it."""
     return {lc: r for lc, r in _toml(KB / "recipes.toml").items() if r.get("exception")}

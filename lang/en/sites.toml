@@ -1,0 +1,9 @@
+# What you find on each site from kb/sites.toml.
+[leetcode]
+what = "the original"
+
+[neetcode]
+what = "an explanation"
+
+[doocs]
+what = "solutions in many languages"

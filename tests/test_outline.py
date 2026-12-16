@@ -17,8 +17,8 @@ class Outline(unittest.TestCase):
     def test_loops_and_nesting(self):
         self.assertEqual(self.shape(1), (1, 1, False))
         self.assertEqual(self.shape(209), (2, 2, False))
-        self.assertEqual(self.shape(200), (4, 4, False))
-        self.assertEqual(self.shape(207), (4, 3, False))             # the first loop stands apart
+        self.assertEqual(self.shape(200), (3, 3, False))             # no loop over layers: nobody asks for them
+        self.assertEqual(self.shape(207), (3, 2, False))             # the first loop stands apart
 
     def test_a_loop_inside_a_function_or_a_sum_counts(self):
         self.assertEqual(self.shape(1011), (2, 2, False))

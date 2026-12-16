@@ -126,7 +126,7 @@ class Moves(unittest.TestCase):
     def test_only_these_have_none(self):
         """When this fails, a new problem has no move: look whether a rule should know its names."""
         some = {lc for found in moves.build().values() for lc, _ in found}
-        self.assertEqual(set(kb.by_lc()) - some, {48, 141, 146, 289, 295})
+        self.assertEqual(set(kb.by_lc()) - some, {48, 141, 146, 289, 295, 300})
 
 
 if __name__ == "__main__":

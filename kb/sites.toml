@@ -1,0 +1,16 @@
+# Where else a problem lives. The order is the order on the page. {lc} = the number, {slug} = the name in the LeetCode address.
+# without = problems that have no page there. What each site is good for: lang/*/sites.toml.
+# Before adding a site, open its address for all problems: some answer 200 with an empty page.
+
+[leetcode]
+name = "LeetCode"
+url = "https://leetcode.com/problems/{slug}/"
+
+[neetcode]
+name = "NeetCode"
+url = "https://neetcode.io/solutions/{slug}"
+without = [289, 307, 378, 797]
+
+[doocs]
+name = "LeetCode Wiki"
+url = "https://leetcode.doocs.org/en/lc/{lc}/"

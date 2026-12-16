@@ -19,7 +19,7 @@ function tune(text, engine) {
 // [[line, knob it came from, or null for the shared code], …]
 function assemble(parts, chosen, names) {
   const part = (path, owner) => {
-    if (path === "body") return [parts.body, null];
+    if (typeof parts[path] === "string") return [parts[path], null];        // body, visit: the shared code in pieces
     if (!path.includes(".")) return [names[path], owner];
     const [knob, name] = path.split(".");
     return [parts[knob][chosen[knob] || "blank"][name] || "", knob];

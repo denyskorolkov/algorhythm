@@ -13,6 +13,5 @@ def network_delay_time(times, n, k):
             continue
         done[node] = time
         for nb, more in roads[node]:
-            if nb not in done:
-                heappush(heap, (time + more, nb))
+            heappush(heap, (time + more, nb))
     return max(done.values()) if len(done) == n else -1

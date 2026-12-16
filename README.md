@@ -11,11 +11,11 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 ## What is on the page
 
-- **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are eight axes: pattern, complexity, data, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself and which other problems share it. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words.
+- **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are eight axes: pattern, complexity, data, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words. Under the statement there are links to the same problem on LeetCode, NeetCode and LeetCode Wiki.
 - **A page for every pattern.** Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
 - **Learn.** All 55 problems in one path, from simple to complex, with the patterns taking turns. Every day there is a sitting: what is due and up to three new problems. Answer right and a problem returns in 3, 7, 16, 35 and 90 days. Mix up the pattern or slip twice and it returns tomorrow. There are also lessons on one pattern.
 - **Your progress.** There are no accounts: it stays in your browser. Save a copy as a file or as text, give it to an AI assistant, or load it on another device. Loading joins the two: for every problem the later answer stays.
-- **Moves.** Twelve steps that different patterns share, such as "throw out what can no longer win". They are found in the code of the solutions by rules, each lives in three patterns or more, and 50 of the 55 problems use at least one.
+- **Moves.** Twelve steps that different patterns share, such as "throw out what can no longer win". They are found in the code of the solutions by rules, each lives in three patterns or more, and 49 of the 55 problems use at least one.
 - **Search.** From any page, by pattern, problem, number, complexity or a phrase. Press `/`.
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
 - **From the phrase to the code.** 38 of the 55 problems come down to 11 pieces of shared code that differ only in their knobs. The other 17 do not, and the page says why. It shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
@@ -82,6 +82,7 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `kb/*.toml` | facts without words: phrases, arrows between patterns, problems, test cases |
 | `kb/engines.toml`, `kb/recipes.toml` | the knobs of a family, the phrases that set them, and the value of every knob for every problem |
 | `kb/axes.toml` | the axes of the analyzer: complexity, data, subproblems and cache of every problem, and the phrases that hint at them |
+| `kb/sites.toml` | other sites that have the same problem, and their addresses |
 | `kb/moves.toml` | the moves that patterns share, and the rules that find them in the code |
 | `kb/shapes.toml`, `kb/ladder.toml` | the forms of an input and their phrases; which tiny inputs to try for each problem |
 | `kb/*.json` | counted by the code, never edited by hand |

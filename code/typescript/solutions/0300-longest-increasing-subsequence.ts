@@ -1,9 +1,7 @@
 function lengthOfLis(nums: number[]): number {
-  const best: number[] = Array(nums.length).fill(1);
-  for (let i = 0; i < nums.length; i++) {
-    for (let j = 0; j < i; j++) {
-      if (nums[j] < nums[i]) best[i] = Math.max(best[i], best[j] + 1);
-    }
+  const best: number[] = [];
+  for (const x of nums) {
+    best.push(1 + Math.max(0, ...best.filter((_, j) => nums[j] < x)));
   }
   return Math.max(0, ...best);
 }
