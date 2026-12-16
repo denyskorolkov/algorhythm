@@ -83,18 +83,18 @@ def uses(lc, kept, runs):
 
 @cache
 def build():
-    """{lc: {code, marks, runs: [{args, frames, got}], keeps, uses}}"""
-    out, tests = {}, kb.tests()
+    """{lc: {code, marks, climb, runs: [{args, frames, got}], keeps, uses}}. climb = the tiny inputs of the ladder, the simplest first."""
+    out, tests, ladder = {}, kb.tests(), kb.ladder()
     for lc in map(str, kb.by_lc()):
-        runs, marks = [], None
-        for args in cases(lc):
+        runs, marks, small = [], None, [step["args"] for step in ladder[lc]["steps"]]
+        for args in small + cases(lc):
             t = tracer()["trace"](code(lc), tests[lc], json.loads(json.dumps(args)))
             assert "error" not in t, (lc, args, t)
             marks = t["marks"]
             runs.append({"args": args, "frames": t["frames"], "got": t["got"]})
-        known = keeps(lc, marks, runs)
-        short = [r for r in runs if 1 < len(r["frames"]) <= LONG][:RUNS]
-        out[lc] = {"code": code(lc), "marks": marks, "runs": short, "keeps": [kind for kind in ORDER if kind in known.values()], "uses": uses(lc, known, runs)}
+        known, climb = keeps(lc, marks, runs), runs[:len(small)]
+        short = [r for r in runs[len(small):] if 1 < len(r["frames"]) <= LONG][:RUNS]
+        out[lc] = {"code": code(lc), "marks": marks, "climb": climb, "runs": short, "keeps": [kind for kind in ORDER if kind in known.values()], "uses": uses(lc, known, runs)}
     return out
 
 

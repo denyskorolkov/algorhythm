@@ -131,6 +131,7 @@ footer select{width:auto;margin-top:12px;font-size:15px;min-height:40px;padding:
 .phead{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px clamp(20px,4vw,56px);align-items:center}.phead img{max-height:210px}p+.phead{margin-top:14px}
 #o-card{display:grid;gap:10px}
 #o-next{margin-top:20px}#o-next:empty{display:none}
+.steps.whole{gap:2px;margin:6px 0 14px}.steps.whole i{height:14px;border-radius:2px}.steps.whole .now{background:var(--memory)}
 .step.now{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
 .step.now h3{margin-top:-8px}
 .options{display:grid;gap:8px}
@@ -389,7 +390,7 @@ footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 .walk .tabs{display:flex;flex-direction:row;gap:6px;flex-wrap:wrap;padding:12px 14px 0;border:0}
 .walk .tabs button{flex:none;width:auto;font:600 13px/1.3 var(--code);padding:6px 10px;min-height:36px;border:2px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}
 .walk .tabs button[aria-pressed=true]{border-color:var(--ink);background:var(--c);color:#111114}
-.walk .stage{padding:14px;min-height:0;display:grid;gap:14px}
+.walk .stage{padding:0;min-height:0;display:block}.walk .stage section{padding:12px 14px 14px;display:grid;gap:12px}.walk .stage section+section{border-top:2px dashed var(--line)}.walk .stage h4{margin:0;font:700 15px/1.3 var(--ui)}.walk .stage section p{margin:0}
 .walk .hold{display:grid;gap:5px}.walk .hold code{font:700 14px/1.4 var(--code);color:var(--ink)}
 .walk .cells{flex-wrap:wrap;padding-bottom:0;row-gap:6px}.walk .cells .cell{flex:0 1 auto;min-width:34px;height:40px;padding:0 6px;font-size:15px}
 .walk .cells:not(.bare){padding-bottom:40px}.walk .cells:not(.bare) .cell em{top:42px;font-size:13px}
@@ -408,10 +409,11 @@ footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 .walk .step{border-top:2px solid var(--line);padding:10px 14px 0;display:grid;gap:4px;min-height:74px}
 .walk .step pre{font:600 14px/1.5 var(--code);background:none;padding:0;border:0;white-space:pre-wrap;overflow-wrap:anywhere}.walk .step p{min-height:24px;font:15px/1.5 var(--code)}.walk .step b{background:var(--c);color:#111114;padding:0 6px;border-radius:4px;font-family:var(--ui)}
 .walk .ctl{padding:8px 14px 12px}
-.walk .mine{border-top:2px solid var(--line);padding:10px 14px}.walk .mine summary{cursor:pointer;font-weight:600;min-height:32px}.walk .mine form{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.walk .mine{border-top:2px solid var(--line);padding:10px 14px}.walk .mine summary{cursor:pointer;font-weight:600;min-height:32px}.walk .mine form{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.walk .mine label{flex:1 1 100%;display:grid;gap:4px}.walk .mine .codebox{font-size:16px;line-height:1.5;min-height:120px;width:100%;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;color:var(--ink)}.walk .mine [role=status]{font-weight:600}.walk .mine [role=status]:empty{display:none}.walk>.small{padding:10px 14px 0}.walk>.small+.tabs{padding-top:6px}.walk .step b.bad{background:var(--bad,#b3261e);color:#fff}.walk .need code{font:600 13px/1.5 var(--code);background:var(--wash);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}.walk>pre.plain{border-radius:0;font-size:13px;margin:12px 0 0;padding-block:10px}
 .walk .mine input{flex:1 1 180px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:8px 10px;font:16px/1.3 var(--code)}
 .bones li.now{outline:3px solid var(--ink);outline-offset:-1px;border-radius:3px}
-.ln.now{background:var(--c)!important;color:#111114!important}
+/* the line at work is dark, the line that is picked has the colour of the axis: never the same */
+.ln.now{background:var(--ink)!important;color:var(--bg)!important}
 
 /* marks in the code: only here, learn by heart */
 .lines .ln.only,.plain .ln.only{box-shadow:inset 5px 0 0 var(--c);font-weight:600}
@@ -430,4 +432,4 @@ footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 /* syntax */
 #y-pick{margin:18px 0 10px}#y-pick select{width:auto;max-width:100%}#y-list h2{margin:34px 0 14px;font-size:24px}
 .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
-.pieces article{border:2px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}.pieces pre{padding:10px 12px;font-size:13px}.pieces .seen{font:13px/1.5 var(--code);overflow-wrap:anywhere;border-left:5px solid var(--memory);padding-left:10px}
+.pieces article{border:2px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}.pieces pre{padding:10px 12px;font-size:13px}.pieces .gives{background:none;border-left:5px solid var(--line);border-radius:0;padding:2px 12px}.pieces p.small{margin:0}.pieces summary{cursor:pointer;font-weight:600;min-height:32px}.pieces dl{margin:4px 0 0;display:grid;gap:8px}.pieces dl div{display:grid;gap:1px}.pieces dt code{font:600 14px/1.5 var(--code);overflow-wrap:anywhere}.pieces dd{margin:0;font-size:15px;line-height:1.45}.pieces .seen{font:13px/1.5 var(--code);overflow-wrap:anywhere;border-left:5px solid var(--memory);padding-left:10px}

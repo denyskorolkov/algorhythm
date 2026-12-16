@@ -33,7 +33,7 @@ function placeIn(list, plan, place) {
 
 /* A copy of the progress: one text that a person and an assistant can read, with one line of data that the page reads back. */
 const COPY = /\{\s*"algorhythm"\s*:/;
-const CODE = /^(?:draft\.[\w-]+|tests)\.(\d+)$/;                // where the code and the tests of the reader are kept
+const CODE = /^(?:draft\.[\w-]+|tests|edit)\.(\d+)$/;                // where the code and the tests of the reader are kept
 const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
 
 // The data out of any text around it, or null. A copy comes from outside, so only what we know how to read gets in.

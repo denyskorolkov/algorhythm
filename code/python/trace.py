@@ -1,6 +1,7 @@
 """Run a solution line by line and write down what every line did. Works after run.py: in the tests and on the page.
 
-trace(source, spec, args) -> {"frames": [[line, changed, gone, asked, calls, gave], …], "marks": {…}, "got": answer}, or {"error": text}
+trace(source, spec, args) -> {"frames": [[line, changed, gone, asked, calls, gave], …], "marks": {…}, "got": answer}
+A run that breaks has "error" in place of "got": the last frame is where it broke. Code that does not load gives only {"error": text}.
 line     the line that has just run; everything else is how things stand after it
 changed  {name: value} for the names that are new or different, gone = the names that are no more
 asked    for if and while: [the condition with the values in place of the names, did it hold]; for a loop: ["", is there a next item]
@@ -189,7 +190,10 @@ def ask(test, names, known):
 
 def trace(source, spec, args):
     memories, frames, writer = {}, [], Writer()
-    tree = ast.parse(source)
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as error:
+        return {"error": explain(error)}
     tests, bodies, quiet = {}, {}, set()
     for n in ast.walk(tree):
         if isinstance(n, (ast.If, ast.While, ast.For)):
@@ -199,7 +203,7 @@ def trace(source, spec, args):
             quiet |= {n.lineno, *(d.lineno for d in getattr(n, "decorator_list", []))}
     starts = {line: n.lineno for n in ast.walk(tree) if isinstance(n, ast.stmt) and not hasattr(n, "body") for line in range(n.lineno, n.end_lineno + 1)}
     real, functools.cache = functools.cache, open_cache(memories)
-    stack, last, shown = [], None, {}
+    stack, last, shown, broken = [], None, {}, False
 
     def now():
         seen = {}
@@ -241,6 +245,7 @@ def trace(source, spec, args):
         frames.append(last)
 
     def watch(frame, event, arg):
+        nonlocal broken
         code = frame.f_code
         if code.co_filename != "solution.py" or code.co_name.startswith("<"):
             return None
@@ -250,6 +255,7 @@ def trace(source, spec, args):
             close(inside=True)
             stack.append((frame, f"{code.co_name}({', '.join(map(label, given))})"))
             return watch
+        broken = event == "exception" or broken and event == "return"
         line = starts.get(frame.f_lineno, frame.f_lineno)
         if event == "line" and line not in quiet:
             close(line)
@@ -257,7 +263,7 @@ def trace(source, spec, args):
         if event == "return":
             close()
             stack.pop()
-            if stack and code.co_name != "__init__":              # back on the line that has called
+            if stack and code.co_name != "__init__" and not broken:              # back on the line that has called
                 begin(starts.get(stack[-1][0].f_lineno, stack[-1][0].f_lineno), stack[-1][0], {code.co_name: arg})
                 last[5] = [code.co_name, writer.show(arg)]
         return watch
@@ -267,14 +273,14 @@ def trace(source, spec, args):
         functools.cache = real
         sys.settrace(watch)
         try:
-            got = call(names, spec, args)
+            end = {"got": call(names, spec, args)}
         finally:
             sys.settrace(None)
     except Exception as error:
-        return {"error": explain(error)}
+        end = {"error": explain(error)}
     finally:
         functools.cache = real
-    return {"frames": frames, "marks": marks(tree), "got": got}
+    return {"frames": frames, "marks": marks(tree), **end}
 
 
 def trace_json(source, spec, args):

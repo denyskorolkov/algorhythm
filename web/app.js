@@ -627,7 +627,7 @@ function typing(e, el, size) {
   const free = el.dataset.free;
   delete el.dataset.free;
   if (e.key === "Escape") el.dataset.free = 1;                  // Esc, then Tab leaves the field
-  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("s-run")?.click(); return; }
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); el.form ? el.form.requestSubmit() : $("s-run")?.click(); return; }
   if (el.readOnly || e.isComposing) return;
   const { value, selectionStart: a, selectionEnd: b } = el, from = value.lastIndexOf("\n", a - 1) + 1, pad = " ".repeat(size);
   const put = (text, start, end) => { el.setSelectionRange(start, end); text ? document.execCommand("insertText", false, text) : start < end && document.execCommand("delete"); };
@@ -747,7 +747,7 @@ function drawOne() {
   $("o-box").hidden = !O.open || !c.r;
   const live = () => { if (!asking && walks(c, O.axis)) drawWalk(c, O.axis); };
   if (!O.open || !c.r) { $("o-say").innerHTML = $("o-rest").innerHTML = ""; return live(); }
-  const s = screen(), { r, swap, text } = s, names = { ...D.engines[r.engine].names, ...r.names };
+  const s = screen(), { r, swap, text } = s;
   const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
   let html = "", at = 0;
   // A changed word that gives no line still has to be seen.
@@ -769,9 +769,20 @@ function drawOne() {
   }).join("");
   live();                                                        // after the code: the player lights its line there
   $("o-key").innerHTML = `<p class="small"><a href="#syntax-${O.lc}">${esc(txt("syntax.link"))}</a></p>` + legend(any.only, any.heart, txt("marks.frame", { name: pname(r.engine), n: Object.values(D.recipes).filter((x) => x.engine === r.engine).length }));
+  drawSaid(s);
+  drawOneRun();
+}
+// What is said about the word or the line that is picked.
+function drawSaid(s) {
+  const { r, swap } = s, names = { ...D.engines[r.engine].names, ...r.names }, breaks = swap && s.r === s.base;
   $("o-say").innerHTML = swap ? sayOf(s, breaks) : O.on ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`;
   $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap ? offer(s) : "") + (swap ? proofOf(s, breaks) + `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
-  drawOneRun();
+}
+function unpick() {                                             // the player went on: only its own line stays lit
+  if (!O.on || O.swap) return;
+  O.on = O.word = null;
+  for (const id of ["o-sheet", "o-code"]) for (const el of $(id).querySelectorAll(".on")) el.classList.remove("on");
+  drawSaid(screen());
 }
 // Where a line came from. The screen never hides that no phrase gave it.
 function reason(s, knob, names) {
@@ -833,8 +844,9 @@ for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]
   if (!el || (event === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
   e.preventDefault();
   const i = [...$(id).querySelectorAll("[data-knobs]")].indexOf(el);
-  O.on = el.dataset.knobs.split(" ");
-  O.word = el.dataset.a ? +el.dataset.a : null;
+  const word = el.dataset.a ? +el.dataset.a : null, again = O.on?.join(" ") === el.dataset.knobs && (id === "o-code" || O.word === word);
+  O.on = again ? null : el.dataset.knobs.split(" ");             // the second tap lets it go
+  O.word = again ? null : word;
   drawOne();
   if (event === "keydown") $(id).querySelectorAll("[data-knobs]")[i].focus();
 });
@@ -1064,7 +1076,7 @@ const TRACER = Object.keys(D.code).find((name) => D.code[name].trace);
 const walks = (c, axis) => c.f && !c.own && !O.swap && ["pattern", "struct", "loops", "cond", "cache", "code"].includes(axis) && D.walks[c.n].runs.length > 0;
 const runnerOf = (name) => (O.runner[name] ??= makeRunner(D.code[name].engine, D.code[name].run + "\n" + D.code[name].trace));
 function drawWalk(c, axis) {
-  const { code, marks, runs } = D.walks[c.n], kinds = Object.fromEntries(c.f.data.map(([name, kind]) => [name, kind])), keep = O.walk?.n === c.n ? O.walk : (clearInterval(O.walk?.timer), O.walk = { n: c.n, run: 0, f: 0 });
+  const { code, marks, runs } = D.walks[c.n], kinds = Object.fromEntries(c.f.data.map(([name, kind]) => [name, kind])), keep = O.walk?.n === c.n ? O.walk : (clearInterval(O.walk?.timer), O.walk = { n: c.n, f: 0 });
   const spec = D.tests[c.n], lines = code.split("\n");
   // The line that has just run lights up where it stands: in the code and in the skeleton.
   const line = (at) => {
@@ -1075,12 +1087,30 @@ function drawWalk(c, axis) {
     const bones = [...$("o-axis").querySelectorAll(".bones li")], own = c.r ? D.outline[c.n].lines : c.f.bones?.reduce((got, [, , text]) => [...got, lines.findIndex((l, i) => l.trim() === text && !got.includes(i + 1)) + 1], []);
     bones.forEach((el, i) => el.classList.toggle("now", own?.[i] === at));
   };
-  const ask = async (args, say) => {
+  // First the answers of all the inputs, then every run line by line. got of a ready run is the right answer.
+  const ask = async (source, list, say) => {
     if (O.stage) return null;
-    const done = await runnerOf(TRACER).trace(code, spec, args, (stage) => say(stage === "loading" ? txt("solve.loading", { name: D.code[TRACER].name }) : txt("solve.running")));
-    return done.frames || done.error ? done : { error: done.slow ? txt("solve.slow", { n: done.slow }) : txt("solve.failed", { name: D.code[TRACER].name }) };
+    const runner = runnerOf(TRACER), tell = (stage) => say(stage === "loading" ? txt("solve.loading", { name: D.code[TRACER].name }) : txt("solve.running"));
+    const failed = (done) => ({ error: done.error ?? (done.slow ? txt("solve.slow", { n: done.slow }) : txt("solve.failed", { name: D.code[TRACER].name })) });
+    const checked = await runner.run(source, spec, list.map((r) => ("got" in r ? { args: r.args, want: r.got } : { args: r.args })), code, tell);
+    if (!checked.rows) return failed(checked);
+    const out = { runs: [], marks: {} };
+    for (const [i, { args }] of list.entries()) {
+      const done = await runner.trace(source, spec, args, tell), { ok, want, error } = checked.rows[i];
+      if (!done.frames) return failed(done);
+      out.marks = done.marks;
+      out.runs.push({ args, frames: done.frames.length ? done.frames : [[1, {}, [], null, [], null]], got: done.got, ok, want, ...(done.error || error ? { error: done.error || error } : {}) });
+    }
+    return out;
   };
-  walker($("o-walk"), { code, marks, kinds, runs, calls: !!spec.class }, { keep, first: axis === "struct" || axis === "cache", line, ask });
+  const climb = D.ladder[c.n].steps, text = (list) => list.slice(0, 3).map((l) => `<code>${esc(lines[l - 1].trim())}</code>`).join(" ");
+  const need = (i) => {
+    if (!i) return esc(txt("walk.least"));
+    const before = climb.slice(0, i).flatMap((s) => s.lines), fresh = climb[i].lines.filter((l) => !before.includes(l));
+    return `${esc(fresh.length ? txt("walk.fresh") : txt("walk.exact"))} ${text(fresh.length ? fresh : climb[i].lines)}`;
+  };
+  const draft = (text) => (text === undefined ? store.get("edit." + c.n, "") : store.set("edit." + c.n, text));
+  walker($("o-walk"), { code, marks, kinds, climb: D.walks[c.n].climb, runs, calls: !!spec.class }, { keep, first: axis === "struct" || axis === "cache", line, ask, need, draft, moved: unpick });
 }
 // Concepts: what to understand before the problem, each with the smallest run. One is open at a time.
 const conceptsOf = (list) => Object.keys(D.concepts).filter((id) => D.concepts[id].lcs.some((n) => list.includes(n)));
@@ -1242,7 +1272,7 @@ function drawLearn() {
     : `<p class="soft">${esc(met.length ? txt("check.rest", { when: inDays(Math.min(...met.map((n) => plan[n].due)) - now) }) : txt("check.none"))}</p>`;
   drawCopy();
   const from = Math.min(Math.max(0, at - 2), D.path.length - 8), rows = wholePath ? D.path : D.path.slice(from, from + 8);
-  $("path").innerHTML = `<p class="small soft">${esc(txt("learn.met", { n: met.length, all: D.path.length }))}</p><ol class="path">${rows.map((n) => `<li value="${D.path.indexOf(n) + 1}" class="${ink(MAIN[n])}${n === place?.lc ? " here" : plan[n] ? " past" : ""}"${n === place?.lc ? ' aria-current="step"' : ""}><span class="nth">${plan[n] ? `<span role="img" aria-label="${esc(txt("learn.passed"))}">✓</span>` : D.path.indexOf(n) + 1}</span><img src="${src(MAIN[n])}" alt=""><span><a href="#learn-${n}">${esc(byLc[n].title)}</a><span class="small soft">LeetCode ${n}, ${esc(pname(MAIN[n]))}, ${esc(plan[n] ? txt("learn.review", { when: inDays(plan[n].due - now) }) : level[byLc[n].level])}</span></span></li>`).join("")}</ol>
+  $("path").innerHTML = `<p class="small soft">${esc(txt("learn.met", { n: met.length, all: D.path.length }))}</p><div class="steps whole" aria-hidden="true">${D.path.map((n) => `<i class="${n === place?.lc ? "now " : ""}${plan[n] ? "past" : ""}"></i>`).join("")}</div><ol class="path">${rows.map((n) => `<li value="${D.path.indexOf(n) + 1}" class="${ink(MAIN[n])}${n === place?.lc ? " here" : plan[n] ? " past" : ""}"${n === place?.lc ? ' aria-current="step"' : ""}><span class="nth">${plan[n] ? `<span role="img" aria-label="${esc(txt("learn.passed"))}">✓</span>` : D.path.indexOf(n) + 1}</span><img src="${src(MAIN[n])}" alt=""><span><a href="#learn-${n}">${esc(byLc[n].title)}</a><span class="small soft">LeetCode ${n}, ${esc(pname(MAIN[n]))}, ${esc(plan[n] ? txt("learn.review", { when: inDays(plan[n].due - now) }) : level[byLc[n].level])}</span></span></li>`).join("")}</ol>
     <p><button class="btn flat" data-path>${esc(wholePath ? txt("learn.less") : txt("learn.more", { n: D.path.length }))}</button></p>`;
   $("bypattern").innerHTML = Object.keys(P).map((p) => { const own = ownOf(p), n = own.filter((x) => plan[x]).length; return `<a class="tile ${ink(p)}" href="#learn-${p}">${pic(p)}<span>${esc(pname(p))}</span><span class="small soft">${esc(txt("learn.done", { n, all: own.length }))}</span></a>`; }).join("");
 }
@@ -1355,7 +1385,9 @@ function drawSyntax() {
     pick("n", txt("syntax.one"), [option(0, txt("syntax.one"), Y.n), ...ALL.map((n) => option(n, `${n}. ${byLc[n].title}`, Y.n))])}</div>`;
   const codes = list.map((n) => [n, shownCode(n)]);
   const found = Object.keys(pieces).map((id) => { const re = new RegExp(pieces[id].re); return [id, codes.map(([n, lines]) => [n, lines.find((line) => re.test(line))]).filter(([, line]) => line)]; }).filter(([, at]) => at.length);
-  const card = ([id, at]) => `<article><h3>${esc(X.syntax.pieces[id].name)}</h3><p>${esc(X.syntax.pieces[id].what)}</p><pre>${esc(pieces[id].code.trim())}</pre>${list.length === 1 ? `<code class="seen">${esc(at[0][1].trim())}</code>` : `<p class="small soft">${esc(txt("syntax.where"))} ${at.slice(0, 8).map(([n]) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}${at.length > 8 ? " …" : ""}</p>`}</article>`;
+  // One problem has few pieces, so they stand taken apart at once.
+  const partsOf = (id) => { const parts = Object.entries(X.syntax.pieces[id][U.prog] ?? {}); return parts.length ? `<details${list.length === 1 ? " open" : ""}><summary>${esc(txt("syntax.parts"))}</summary><dl>${parts.map(([part, what]) => `<div><dt><code>${esc(part)}</code></dt><dd>${esc(what)}</dd></div>`).join("")}</dl></details>` : ""; };
+  const card = ([id, at]) => `<article><h3>${esc(X.syntax.pieces[id].name)}</h3><p>${esc(X.syntax.pieces[id].what)}</p><pre>${esc(pieces[id].code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(pieces[id].gives.trim())}</pre>${partsOf(id)}${list.length === 1 ? `<code class="seen">${esc(at[0][1].trim())}</code>` : `<p class="small soft">${esc(txt("syntax.where"))} ${at.slice(0, 8).map(([n]) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}${at.length > 8 ? " …" : ""}</p>`}</article>`;
   $("y-list").innerHTML = !found.length ? `<p class="note">${esc(Y.scope && !passed.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>`
     : `<p class="small soft">${esc(txt("syntax.found", { n: found.length, all: Object.keys(pieces).length, m: list.length }))}</p>` + Object.keys(X.syntax.groups).map((g) => [g, found.filter(([id]) => pieces[id].group === g)]).filter(([, rows]) => rows.length).map(([g, rows]) => `<h2>${esc(X.syntax.groups[g])}</h2><div class="pieces">${rows.map(card).join("")}</div>`).join("");
 }

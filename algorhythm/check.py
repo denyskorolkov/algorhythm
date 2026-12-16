@@ -84,7 +84,7 @@ def needed():
 
 def free(key):
     """Translators decide how many of these there are, but all languages must agree."""
-    return ".knobs." in key or key.startswith("inputs.")
+    return ".knobs." in key or key.startswith("inputs.") or re.match(r"syntax\.pieces\.\w+\.(?!name$|what$)", key) is not None
 
 
 def language_problems(languages=None):
@@ -95,6 +95,10 @@ def language_problems(languages=None):
     for name, texts in languages.items():
         out += [f"{name}: no {key}" for key in sorted(everywhere - texts.keys())]
         out += [f"{name}: nobody uses {key}" for key in sorted(texts.keys() - everywhere)]
+        taken = {".".join(key.split(".")[:4]) for key in texts if key.startswith("syntax.pieces.")}
+        have = {f"syntax.pieces.{id}.{kit}" for kit, code in kb.code().items() for id in code["syntax"]}
+        out += [f"{name}: {key} is not taken apart" for key in sorted(have - taken)]
+        out += [f"{name}: no such syntax {key}" for key in sorted(taken - have) if key.split(".")[3] not in ("name", "what")]
         out += [f"{name}: {key} is empty" for key, text in texts.items() if not text or isinstance(text, dict) and not all(text.values())]
         for key, text in texts.items():
             allowed = need.get(key)

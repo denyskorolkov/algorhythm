@@ -1,4 +1,6 @@
 """The runs of solutions line by line, what they keep, concepts and syntax."""
+import contextlib
+import io
 import json
 import re
 import subprocess
@@ -8,6 +10,7 @@ from pathlib import Path
 
 from algorhythm import build, concepts, kb, walks
 from tests.test_all import NODE
+from tests.test_solutions import STRIPS
 
 
 def wanted(lc):
@@ -84,10 +87,55 @@ class Syntax(unittest.TestCase):
             for name, piece in kit["syntax"].items():
                 self.assertTrue(any(re.search(piece["re"], line) for line in piece["code"].splitlines()), (language, name))
 
-    def test_python_examples_are_real_code(self):
+    def test_python_examples_print_what_the_card_says(self):
+        prelude = walks.tracer()["PRELUDE"]
         for name, piece in kb.code()["python"]["syntax"].items():
-            code = piece["code"].strip()
-            compile(code + ("\n    pass" if code.endswith(":") or re.search(r":\s+#[^\n]*$", code) else ""), name, "exec") if "nonlocal" not in code else None
+            names, printed = {}, io.StringIO()
+            exec(prelude, names)
+            with contextlib.redirect_stdout(printed):
+                exec(piece["code"], names)
+            self.assertEqual(printed.getvalue().rstrip(), piece["gives"].rstrip(), name)
+
+    @unittest.skipUnless(STRIPS, "this Node cannot strip types")
+    def test_typescript_examples_print_what_the_card_says(self):
+        pieces = kb.code()["typescript"]["syntax"]
+        script = """
+            const { stripTypeScriptTypes: strip } = require("module"), { format } = require("util");
+            const run = require("fs").readFileSync("code/typescript/run.js", "utf8"), out = {};
+            for (const [name, code] of Object.entries(JSON.parse(process.argv[1]))) {
+              const said = [];
+              new Function("console", `${run}\n;{${strip(code)}\n}`)({ log: (...a) => said.push(format(...a)) });
+              out[name] = said.join("\\n");
+            }
+            console.log(JSON.stringify(out));"""
+        done = subprocess.run([NODE, "--no-warnings", "-e", script, json.dumps({name: piece["code"] for name, piece in pieces.items()})], capture_output=True, text=True, cwd=kb.ROOT)
+        self.assertEqual(done.returncode, 0, done.stderr[-400:])
+        self.assertEqual(json.loads(done.stdout), {name: piece["gives"].rstrip() for name, piece in pieces.items()})
+
+
+class Edited(unittest.TestCase):
+    """The reader changes the code and runs it."""
+    def trace(self, code, args=([1, 2], 3)):
+        return walks.tracer()["trace"](code, {"fn": "two_sum", **{k: v for k, v in kb.tests()["1"].items() if k != "cases"}}, list(args))
+
+    def test_a_broken_run_is_shown_up_to_the_line_that_broke(self):
+        done = self.trace(walks.code("1").replace("memory[x] = i", "memory[x] = missing"))
+        self.assertIn("NameError", done["error"])
+        self.assertEqual(walks.code("1").splitlines()[done["frames"][-1][0] - 1].strip(), "memory[x] = i")
+
+    def test_code_that_does_not_load_gives_only_the_error(self):
+        done = self.trace("def two_sum(nums, target)\n    return 1")
+        self.assertIn("SyntaxError", done["error"])
+        self.assertNotIn("frames", done)
+
+    def test_an_endless_loop_is_stopped(self):
+        done = self.trace("def two_sum(nums, target):\n    while True:\n        target += 1")
+        self.assertIn("error", done)
+
+    def test_every_problem_climbs_from_its_smallest_input(self):
+        for lc, walk in walks.build().items():
+            self.assertEqual([r["args"] for r in walk["climb"]], [s["args"] for s in kb.ladder()[lc]["steps"]], lc)
+            self.assertTrue(all("got" in r and r["frames"] for r in walk["climb"]), lc)
 
 
 @unittest.skipUnless(NODE, "node is not installed")
