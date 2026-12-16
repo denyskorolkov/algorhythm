@@ -12,11 +12,11 @@
 <header><div class="wrap">
   <a class="logo" href="#one">Algorhythm</a>
   <nav data-t-aria-label="nav.label">
-    <a href="#one" data-t="nav.one"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#learn" data-t="nav.learn"></a>
+    <a href="#one" data-t="nav.one"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#learn" data-t="nav.learn"></a><a href="#syntax" data-t="nav.syntax"></a>
   </nav>
   <div class="seek" role="search"><input id="seek" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-placeholder="seek.hint" data-t-aria-label="seek.label" aria-controls="found"><div id="found" hidden></div></div>
   <div class="prefs">
-    <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select>
+    <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select><button id="theme" data-t-aria-label="nav.theme" data-t-title="nav.theme"></button>
   </div>
 </div></header>
 <main>
@@ -36,6 +36,7 @@
       <div id="o-card"></div>
       <div id="o-box">
         <pre class="lines" id="o-code"></pre>
+        <div id="o-key"></div>
         <div class="tools" style="margin-top:14px"><button class="btn main" id="o-run"></button><span id="o-state" role="status"></span></div>
         <div id="o-rows"></div>
       </div>
@@ -99,6 +100,13 @@
     <h2 data-t="moves.title"></h2>
     <p style="margin-top:8px;max-width:44em" data-t="moves.intro"></p>
     <div id="moves"></div>
+  </div>
+</section>
+<section id="v-syntax">
+  <div class="wrap band">
+    <h1 data-t="syntax.title"></h1><p style="margin-top:10px;max-width:40em" data-t="syntax.intro"></p>
+    <div id="y-pick"></div>
+    <div id="y-list"></div>
   </div>
 </section>
 <section id="v-pattern"><div id="detail"></div></section>

@@ -1,0 +1,192 @@
+# The syntax that the solutions use. Nobody lists the problems by hand: the page finds each piece in the code by its regex.
+# group = a heading from lang/*/syntax.toml. re works the same in Python and JavaScript, line by line. code = an example of our own.
+# A piece with the same meaning has the same name in every code language. The words live in lang/*/syntax.toml.
+
+[range]
+group = "flow"
+re = '\bfor \w+ in range\('
+code = "for i in range(1, 4):  # 1, 2, 3"
+
+[enumerate]
+group = "flow"
+re = '\benumerate\('
+code = "for i, x in enumerate(nums):"
+
+[unpack]
+group = "flow"
+re = '^\s*\w+, \w+(?:, \w+)* = |for \w+, \w+'
+code = "l, r = 0, len(nums) - 1"
+
+[truthy]
+group = "flow"
+re = '^\s*(?:while|if|elif)(?: not)? \w+(?:\.\w+)?(?: and .*)?:(?:$|\s+#)'
+code = "while queue:  # until it is empty"
+
+[ternary]
+group = "flow"
+re = ' if [^\]\)]+ else '
+code = 'kind = "even" if x % 2 == 0 else "odd"'
+
+[ends]
+group = "list"
+re = '\[-1\]'
+code = "last = nums[-1]"
+
+[append]
+group = "list"
+re = '\.append\(|\.pop\(\)'
+code = """
+stack.append(x)
+x = stack.pop()"""
+
+[copy]
+group = "list"
+re = '\[[^\[\]{}]*:[^\[\]{}]*\]'
+code = """
+path[:]  # the whole copy
+nums[1:3]  # places 1 and 2"""
+
+[repeat]
+group = "list"
+re = '\[\d\] \* '
+code = "answer = [0] * n"
+
+[collect]
+group = "list"
+re = '\[.+ for .+ in '
+code = "squares = [x * x for x in nums if x > 0]"
+
+[dict]
+group = "map"
+re = '= \{'
+code = """
+place = {}
+place[x] = i"""
+
+[get]
+group = "map"
+re = '\.get\('
+code = "n = counts.get(x, 0)  # 0 if there is no x"
+
+[in]
+group = "map"
+re = '^\s*(?:if|elif|while) .*\bin \w'
+code = "if x in seen:"
+
+[counter]
+group = "map"
+re = '\bCounter\('
+code = """
+counts = Counter("abca")  # a: 2, b: 1, c: 1
+counts[x] += 1  # no check for the first time"""
+
+[group]
+group = "map"
+re = '\bdefaultdict\(|\.setdefault\('
+code = """
+roads = defaultdict(list)
+roads[a].append(b)"""
+
+[set]
+group = "map"
+re = '\bset\('
+code = """
+seen = set()
+seen.add(x)"""
+
+[items]
+group = "map"
+re = '\.items\(\)|\.values\(\)'
+code = "for key, value in counts.items():"
+
+[sort]
+group = "math"
+re = '\.sort\(\)|\bsorted\('
+code = """
+nums.sort()  # changes nums
+new = sorted(nums)  # makes a new list"""
+
+[best]
+group = "math"
+re = '\b(?:max|min)\('
+code = "best = max(best, r - l + 1)"
+
+[inf]
+group = "math"
+re = '\binf\b'
+code = """
+from math import inf
+best = inf  # any number is smaller"""
+
+[sum]
+group = "math"
+re = '\bsum\('
+code = "total = sum(x for x in nums if x > 0)"
+
+[floor]
+group = "math"
+re = ' // '
+code = "mid = (lo + hi) // 2  # 7 // 2 is 3"
+
+[join]
+group = "text"
+re = '\.join\('
+code = 'word = "".join(["a", "b"])  # "ab"'
+
+[clean]
+group = "text"
+re = '\.isalnum\(|\.lower\('
+code = "s = [c.lower() for c in s if c.isalnum()]"
+
+[inner]
+group = "func"
+re = '^\s+def (?!__)\w+\((?!self)'
+code = """
+def solve(nums):
+    def explore(i):  # sees nums
+        ...
+    explore(0)"""
+
+[nonlocal]
+group = "func"
+re = '\bnonlocal\b'
+code = "nonlocal best  # change the outer one"
+
+[cache]
+group = "func"
+re = '@cache'
+code = """
+@cache
+def ways(n): ..."""
+
+[class]
+group = "func"
+re = '^class '
+code = """
+class Counter:
+    def __init__(self, n):
+        self.n = n"""
+
+[queue]
+group = "tools"
+re = '\bdeque\('
+code = """
+queue = deque([start])
+node = queue.popleft()"""
+
+[heap]
+group = "tools"
+re = '\bheap(?:push|pop)'
+code = """
+heappush(heap, x)
+smallest = heappop(heap)"""
+
+[sums]
+group = "tools"
+re = '\baccumulate\('
+code = "list(accumulate([1, 2, 3]))  # [1, 3, 6]"
+
+[bisect]
+group = "tools"
+re = '\bbisect_right\('
+code = "bisect_right([1, 3, 3], 3)  # 3, where to put one more"

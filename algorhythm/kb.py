@@ -103,6 +103,10 @@ def moves():
     return _toml(KB / "moves.toml")
 
 
+def concepts():
+    return {name: {"needs": [], **row} for name, row in _toml(KB / "concepts.toml").items()}
+
+
 def sites():
     """{id: {name, url, without}}: where else a problem lives"""
     return _toml(KB / "sites.toml")
@@ -153,17 +157,21 @@ def languages(root=ROOT):
 
 
 def code(root=ROOT):
-    """{name: {name, engine, stub, run, skeletons, engines, shapes, solutions}}: every code language."""
+    """{name: {name, engine, stub, run, trace, skeletons, engines, shapes, solutions, keys}}: every code language."""
     out = {}
     for name in _folders(root / "code", "python"):
         home = root / "code" / name
-        run = next(home.glob("run.*"), None)
+        run, trace = next(home.glob("run.*"), None), next(home.glob("trace.*"), None)
         out[name] = _toml(home / "language.toml") | {
             "skeletons": {k: v.strip("\n") for k, v in _toml(home / "skeletons.toml").items()},
             "engines": _toml(home / "engines.toml") if (home / "engines.toml").exists() else {},
             "shapes": {k: v.strip("\n") for k, v in _toml(home / "shapes.toml").items()} if (home / "shapes.toml").exists() else {},
             "solutions": {int(f.name[:4]): f.read_text(encoding="utf-8") for f in sorted((home / "solutions").glob("[0-9]*"))},
-            "run": run.read_text(encoding="utf-8") if run else ""}
+            "keys": _toml(home / "keys.toml") if (home / "keys.toml").exists() else {},
+            "syntax": _toml(home / "syntax.toml") if (home / "syntax.toml").exists() else {},
+            "concepts": _toml(home / "concepts.toml") if (home / "concepts.toml").exists() else {},
+            "run": run.read_text(encoding="utf-8") if run else "",
+            "trace": trace.read_text(encoding="utf-8") if trace else ""}
     return out
 
 

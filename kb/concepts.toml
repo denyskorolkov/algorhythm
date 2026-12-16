@@ -1,0 +1,70 @@
+# Concepts: what to understand before a problem makes sense. A pattern says which road to take, a concept is how to walk at all.
+# The order is the order of learning: a concept needs only those above it.
+#
+# re     how to see it in the Python the page shows. Nobody lists the problems by hand: algorhythm/concepts.py reads the code.
+# needs  concepts it stands on
+# The small runs live in code/python/concepts.toml, the words in lang/*/concepts.toml.
+
+[running]
+re = '\b(?:total|answer|load|prefix|running|steps|groups|removed|taken) [+*]= |(\b\w+) = (?:max|min)\(\1, |count_ending|for x in weights'
+
+[pointers]
+re = '\bl, r = |^\s*l = 0$|\blo, hi = |\bslow = fast\b|^\s*top, bottom, left, right = '
+
+[sort]
+re = '\.sort\(|\bsorted\('
+
+[halving]
+re = '\bmid = |bisect_right\('
+needs = ["pointers", "sort"]
+
+[dict]
+re = '= \{|defaultdict|OrderedDict|Counter\('
+
+[counter]
+re = 'Counter\(|memory\.get\(x, 0\) \+ 1'
+needs = ["dict"]
+
+[set]
+re = '\bset\('
+
+[prefix]
+re = 'accumulate\(|\bprefix\b|self\.tree'
+needs = ["running"]
+
+[stack]
+re = '(?:stack|waiting)\.pop\(\)'
+
+[queue]
+re = '\bdeque\('
+
+[heap]
+re = '\bheappush'
+
+[grid]
+re = 'enumerate\(grid\)|\bmatrix\b|\bboard\b'
+
+[graph]
+re = '\broads\[|\bopens\[|\bgraph\['
+needs = ["dict"]
+
+[linked]
+re = '\.next\b'
+
+[recursion]
+re = '\bsolve\(node\.|\bexplore\(|return .*\bbest\(left'
+
+[tree]
+re = '\bnode\.left\b'
+needs = ["recursion"]
+
+[memo]
+re = '@cache'
+needs = ["dict", "recursion"]
+
+[table]
+re = '\bbest\.append\('
+
+[undo]
+re = '\bpath\.pop\(\)'
+needs = ["stack", "recursion"]

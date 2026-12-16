@@ -60,16 +60,26 @@ def rows(code, owners):
 
 
 @cache
+def read(lc):
+    """Rows of a recipe as they stand in the code: (depth, kind, line, knobs)."""
+    r, kit = kb.recipes()[lc], kb.code()["python"]
+    engine = kb.engines()[r["engine"]]
+    code = knobs.assemble(kit["engines"][r["engine"]], r["knobs"], knobs.names_for(engine, r, kb.tests()[lc], kit))
+    # The same order of knobs as in the engine, so that the key does not depend on how the line was glued.
+    return rows("\n".join(line for line, *_ in code), [[k for k in engine["knobs"] if k in every] for _, _, every in code])
+
+
+def lines(lc):
+    return [line for _, _, line, _ in read(lc)]
+
+
+@cache
 def build():
     """{lc: [[depth, kind, key, knobs], …]}"""
-    out, kit, engines, tests = {}, kb.code()["python"], kb.engines(), kb.tests()
+    out = {}
     for lc, r in kb.recipes().items():
-        engine = engines[r["engine"]]
-        code = knobs.assemble(kit["engines"][r["engine"]], r["knobs"], knobs.names_for(engine, r, tests[lc], kit))
-        # The same order of knobs as in the engine, so that the key does not depend on how the line was glued.
-        owners = [[k for k in engine["knobs"] if k in every] for _, _, every in code]
         seen, out[lc] = Counter(), []
-        for depth, kind, _, who in rows("\n".join(line for line, *_ in code), owners):
+        for depth, kind, _, who in read(lc):
             name = "_".join(f"{k}-{r['knobs'][k]}" for k in who) or "frame"
             seen[name] += 1
             out[lc].append([depth, kind, f"{name}-{seen[name]}", list(who)])

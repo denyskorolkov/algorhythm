@@ -1,0 +1,34 @@
+# The lines to know by heart: the idea stands in them, and the statement does not say it. Keep to one or two in a solution.
+# A row quotes a part of a line. The key is a problem without an engine, then the line must stand in its solution once,
+# or an engine, then the line must stand in a solution that the engine gives.
+
+20 = ["stack.pop() != pairs[char]"]
+48 = ["matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]", "row.reverse()"]
+54 = ["while top <= bottom and left <= right:", "if top <= bottom:", "if left <= right:"]
+128 = ["if x - 1 in values:"]
+138 = ["copies[node] = Node(node.val)", "copies[node].random = copies[node.random]"]
+141 = ["slow, fast = slow.next, fast.next.next"]
+146 = ["self.order.popitem(last=False)"]
+206 = ["head.next, before, head = before, head, head.next"]
+238 = ["result[i] *= prefix", "result[~i] *= suffix"]
+239 = ["while waiting and nums[waiting[-1]] <= x:", "if waiting[0] == i - k:"]
+253 = ["events = sorted("]
+289 = ["return [[int(neighbors(r, c) == 3"]
+295 = ["heappush(self.low, -heappushpop(self.high, num))", "heappush(self.high, -heappushpop(self.low, -num))"]
+303 = ["return self.prefix[right + 1] - self.prefix[left]"]
+307 = ["i += i & -i", "i -= i & -i"]
+516 = ["return 2 + best(left + 1, right - 1)", "return max(best(left + 1, right), best(left, right - 1))"]
+743 = ["if node in done:", "heappush(heap, (time + more, nb))"]
+
+# Solutions put together from an engine: the lines worth knowing by heart are the same in the whole family.
+window = ["r - l + 1", "del counts["]
+hash = ["if target - x in memory:", "memory = {0: 1}", "memory.setdefault("]
+stack = ["while waiting and ", " + [0]):", "waiting[-1] + 1 if waiting else 0"]
+intervals = [".sort()", "max(last, end)", "min(last, end)"]
+two-pointers = ["while l < r:", "if heights[l] < heights[r]:", "l, r = i + 1"]
+binary-search = ["while lo < hi:", "hi = mid", "lo = mid + 1"]
+bfs = ["for _ in range(len(queue)):", "cells[nb] = 2", "if unmet[nb] == 0:"]
+dfs = ["if not node:", "best = max(best, left + right)"]
+backtracking = ["path.pop()", "path[:]", "explore(i"]
+dp = ["best = [", "best.append("]
+heap = ["if len(best) > k:"]

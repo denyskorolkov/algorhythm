@@ -10,6 +10,7 @@ description = "A LeetCode pattern trainer. The page reads a problem statement, h
 [nav]
 one = "Analyzer"
 learn = "Learn"
+syntax = "Syntax"
 more = "More:"
 label = "Sections"
 read = "Read"
@@ -18,6 +19,7 @@ train = "Train"
 how = "Detector"
 lang = "Page language"
 art = "Pictures"
+theme = "Light or dark"
 prog = "Code language"
 
 [read]
@@ -276,6 +278,7 @@ variesnote = "Pick a problem. The grey code is the same in the whole family, the
 nowords = "no words"
 bones = "The shared skeleton"
 works = "How it works"
+why = "Why it works."
 
 [form]
 title = "Bring the input to the right form"
@@ -455,3 +458,61 @@ patterns = { one = "{n} pattern", other = "{n} patterns" }
 markers = { one = "{n} marker", other = "{n} markers" }
 anti = { one = "{n} antimarker", other = "{n} antimarkers" }
 problems = { one = "{n} problem", other = "{n} problems" }
+
+[walk]
+# The solution line by line.
+list = "a list"
+string = "a string"
+grid = "a grid"
+dict = "a hash map: key and value"
+set = "a set: only who is in"
+queue = "a queue: in on the right, out on the left"
+stack = "a stack: in and out on the right"
+heap = "a heap: the smallest is first"
+answers = "ready answers: question and answer"
+calls = "Open calls, the last one is at work"
+random = "random → {to}"
+empty = "empty"
+yes = "yes"
+no = "no"
+next = "take the next one"
+over = "nothing left, the loop is over"
+gave = "{name} returned {value}."
+mine = "Your own input"
+go = "Show the run"
+bad = "I cannot read this. Write it like here: {example}"
+
+[marks]
+# Marks in the code: what only this problem has and what to learn by heart.
+only = "only here"
+onlynote = "Only this problem of its family has it."
+heart = "by heart"
+heartnote = "Learn by heart: the statement does not say it."
+put = "Puts in"
+ask = "Asks"
+drop = "Takes out"
+
+[marks.frame]
+one = "The frame of {name}. Learn it once."
+other = "The frame of {name}: the same in {n} problems. Learn it once."
+
+[basics]
+# Concepts on the page of a problem and of a pattern.
+title = "Understand this first"
+needs = "Stands on: {list}."
+also = "Also used here:"
+
+[syntax]
+title = "Syntax"
+intro = "Only what the solutions really use. Narrow it down to what you have passed, a pattern, a difficulty or one problem."
+which = "Problems"
+all = "All problems"
+passed = "Passed ({n})"
+pattern = "Any pattern"
+level = "Any difficulty"
+one = "Or one problem"
+none = "Nothing here: no problem fits the filter."
+nopassed = "You have not passed a problem yet. Start in Learn and this list will grow with you."
+found = "{n} of {all} pieces, {m} problems"
+where = "Where it is:"
+link = "Syntax of this code"

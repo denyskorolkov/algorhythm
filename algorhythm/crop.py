@@ -5,6 +5,7 @@
 patterns.*  a 4 x 4 sheet on white paper, in the order of SHEET below
 families.*  four pictures in a row, in the order of FAMILIES
 axes.*      a 4 x 2 sheet, in the order of AXES
+struct.*    three containers in a row, the first one is the picture of the axis: a tile is too small for all three
 pens.*      one wide picture for the Detector page
 """
 import sys
@@ -68,6 +69,9 @@ def main(name):
     strip = load("families")
     for stem, (left, right) in zip(FAMILIES, runs(ink(strip), "x", 4)):
         save(strip, (left, 0, right + 1, strip.height), out / f"{stem}.webp", (460, 460))
+    struct = load("struct")
+    left, right = runs(ink(struct), "x", 3)[0]
+    save(struct, (left, 0, right + 1, struct.height), out / "struct.webp", (380, 380))
     pens = load("pens")
     save(pens, (0, 0, *pens.size), out / "pens.webp", (1100, 700))
 

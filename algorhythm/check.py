@@ -8,7 +8,7 @@ in it. tests/test_data.py runs the same check, so a missing string fails the bui
 import re
 import sys
 
-from . import axes, kb, outline, traces
+from . import axes, kb, knobs, outline, traces
 
 WEB = kb.ROOT / "web"
 HOLE, COMMENT = re.compile(r"\{(\w+)\}"), re.compile(r"\{\{([\w-]+)\}\}")
@@ -42,17 +42,19 @@ def messages(value):
 def needed():
     """{key: names the code fills in, or None when nobody but the translators decides}."""
     out = {}
-    page = (WEB / "index.html").read_text(encoding="utf-8") + (WEB / "app.js").read_text(encoding="utf-8")
+    page = (WEB / "index.html").read_text(encoding="utf-8") + (WEB / "app.js").read_text(encoding="utf-8") + (WEB / "walk.js").read_text(encoding="utf-8")
     for key in ["name", *re.findall(r'data-t(?:-[a-z-]+)?="([\w.-]+)"', page), *re.findall(r'\btxt\("([\w.-]+)"', page)]:
         out[f"page.{key}"] = None
-    words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
+    words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "how.0", "how.1", "how.2", "why", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
-             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "sites": (kb.sites(), ("what",))}
+             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "concepts": (kb.concepts(), ("name", "idea")), "sites": (kb.sites(), ("what",))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
     out |= {f"swaps.{s['id']}": None for s in kb.swaps()}
     out |= {f"problems.{p['lc']}": None for p in kb.problems()}
     out |= {f"recipes.{lc}": None for lc in kb.recipes() | kb.exceptions()}
+    out |= {f"syntax.pieces.{id}.{word}": None for kit in kb.code().values() for id in kit["syntax"] for word in ("name", "what")}
+    out |= {f"syntax.groups.{piece['group']}": None for kit in kb.code().values() for piece in kit["syntax"].values()}
     out |= {f"questions.{a['breaks']}": None for a in kb.antimarkers() if "breaks" in a}
     out |= {f"engines.{name}.{knob}.{word}": None for name, engine in kb.engines().items()
             for knob, values in engine["knobs"].items() for word in ("name", *values)}
@@ -61,6 +63,7 @@ def needed():
     out |= {f"axes.speeds.{row}.{word}": None for row in table["time"] for word in ("name", "when")}
     out |= {f"axes.{home}.{row}.{word}": None for home, part in (("subs", "sub"), ("caches", "cache")) for row in table[part] for word in ("name", "short", "when")}
     out |= {f"axes.kinds.{kind}": {"n"} for kind in table["data"]} | {f"axes.means.{kind}": None for kind in table["data"]}
+    out |= {f"axes.structs.{kind}.{word}": None for kind in axes.STRUCTS for word in ("name", "short", "when")}
     out |= {f"axes.letters.{letter}": None for f in table["facts"].values() for letter in axes.letters(f["time"])}
     out |= {f"axes.keeps.{lc}": None for lc in table["facts"]}
     out |= {f"axes.smaller.{lc}": None for lc, f in table["facts"].items() if f["sub"] != "whole"}
@@ -135,6 +138,13 @@ def code_problems(code=None):
         out += [f"{name}: no shape for {lc}" for lc in sorted(kb.samples().keys() - kit["shapes"].keys(), key=int)]
         out += [f"{name}: nobody uses shape {lc}" for lc in sorted(kit["shapes"].keys() - kb.samples().keys(), key=int)]
         out += [f"{name}: no solution for {lc}" for lc in sorted(numbers - kit["solutions"].keys())]
+        out += [f"{name}: the key line of {lc} must stand in its solution once: {part}" for lc, parts in kit["keys"].items() if lc.isdigit() for part in parts if kit["solutions"][int(lc)].count(part) != 1]
+        glued = {e: "\n".join(line for lc, r in kb.recipes().items() if r["engine"] == e for line, *_ in knobs.assemble(kit["engines"][e], r["knobs"], knobs.names_for(engine, r, kb.tests()[lc], kit))) for e, engine in kb.engines().items()}
+        out += [f"{name}: no solution of {e} has the key line {part}" for e in glued for part in kit["keys"].get(e, [""]) if part not in glued[e] or not part]
+        shown = [line for code in [*glued.values(), *(text for lc, text in kit["solutions"].items() if str(lc) not in kb.recipes())] for line in code.splitlines()]
+        out += [f"{name}: no solution has the syntax {id}" for id, piece in kit["syntax"].items() if not any(re.search(piece["re"], line) for line in shown)]
+        own = {str(lc) for lc in numbers} - kb.recipes().keys() | glued.keys()
+        out += [f"{name}: no key line for {lc}" for lc in sorted(own - kit["keys"].keys())] + [f"{name}: a key line for {lc}, which is not an engine and not a problem without one" for lc in sorted(kit["keys"].keys() - own)]
         out += [f"{name}: nobody uses solution {lc}" for lc in sorted(kit["solutions"].keys() - numbers)]
         out += [f"{name}: language.toml has no {field}" for field in ("name", "indent", "stub") if not kit.get(field)]
         if "types" in kit:

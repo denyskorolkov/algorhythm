@@ -1,0 +1,154 @@
+# The syntax that the solutions use. The rules stand in code/python/syntax.toml.
+
+[range]
+group = "flow"
+re = '\bfor \(let \w+ = '
+code = "for (let i = 1; i < 4; i++) {  // 1, 2, 3"
+
+[each]
+group = "flow"
+re = '\bfor \(const [^;]+ of '
+code = "for (const x of nums) {"
+
+[enumerate]
+group = "flow"
+re = '\.entries\(\)'
+code = "for (const [i, x] of nums.entries()) {"
+
+[unpack]
+group = "flow"
+re = '(?:const|let) \[|\(\[\w+, \w+\]\)'
+code = "const [time, node] = [3, 1];"
+
+[ternary]
+group = "flow"
+re = ' \? .+ : |^\s*\? '
+code = 'const kind = x % 2 === 0 ? "even" : "odd";'
+
+[ends]
+group = "list"
+re = '\.at\(-1\)'
+code = "const last = nums.at(-1);"
+
+[append]
+group = "list"
+re = '\.push\(|\.pop\(\)'
+code = """
+stack.push(x);
+const x = stack.pop();"""
+
+[copy]
+group = "list"
+re = '\[\.\.\.'
+code = """
+[...path]  // a copy
+[...heights, 0]  // and one more at the end"""
+
+[repeat]
+group = "list"
+re = '\.fill\('
+code = "const answer = Array(n).fill(0);"
+
+[collect]
+group = "list"
+re = '\.(?:map|filter)\('
+code = "const squares = nums.filter((x) => x > 0).map((x) => x * x);"
+
+[dict]
+group = "map"
+re = '\bnew Map\b'
+code = """
+const place = new Map<string, number>();
+place.set(x, i);"""
+
+[get]
+group = "map"
+re = '\?\?'
+code = "const n = counts.get(x) ?? 0;  // 0 if there is no x"
+
+[in]
+group = "map"
+re = '\.has\('
+code = "if (seen.has(x)) {"
+
+[set]
+group = "map"
+re = '\bnew Set\b'
+code = """
+const seen = new Set<number>();
+seen.add(x);"""
+
+[items]
+group = "map"
+re = '\.(?:keys|values)\(\)'
+code = "for (const key of counts.keys()) {"
+
+[sort]
+group = "math"
+re = '\.sort\(\(a, b\)'
+code = "nums.sort((a, b) => a - b);  // without it 10 stands before 9"
+
+[best]
+group = "math"
+re = '\bMath\.(?:max|min)\('
+code = "best = Math.max(best, r - l + 1);"
+
+[inf]
+group = "math"
+re = '\bInfinity\b'
+code = "let best = Infinity;  // any number is smaller"
+
+[sum]
+group = "math"
+re = '\.reduce\('
+code = "const total = nums.reduce((sum, x) => sum + x, 0);"
+
+[floor]
+group = "math"
+re = '\bMath\.floor\('
+code = "const mid = Math.floor((lo + hi) / 2);"
+
+[join]
+group = "text"
+re = '\.join\('
+code = 'const word = ["a", "b"].join("");  // "ab"'
+
+[clean]
+group = "text"
+re = '\.replace\(/'
+code = 's = s.toLowerCase().replace(/[^a-z0-9]/g, "");'
+
+[inner]
+group = "func"
+re = '^\s+function |^\s+const \w+ = \([^)]*\) =>'
+code = """
+function solve(nums: number[]) {
+  function explore(i: number) { ... }  // sees nums
+  explore(0);
+}"""
+
+[class]
+group = "func"
+re = '^class '
+code = """
+class Counter {
+  constructor(private n: number) {}
+}"""
+
+[sure]
+group = "func"
+re = '[\w\)\]]!(?=[.;,\[\)\s+])'
+code = "const x = stack.pop()!;  // I know it is not empty"
+
+[queue]
+group = "tools"
+re = '\.shift\(\)'
+code = "const node = queue.shift();"
+
+[heap]
+group = "tools"
+re = '\bnew PriorityQueue\b'
+code = """
+const heap = new PriorityQueue<number>((a, b) => a - b);
+heap.enqueue(x);
+const smallest = heap.dequeue();"""

@@ -1,0 +1,77 @@
+# Concepts: what to understand before a problem. The list lives in kb/concepts.toml.
+
+[running]
+name = "Running value"
+idea = "One variable walks along with the loop and holds the sum, the count or the record so far."
+
+[pointers]
+name = "Two indexes"
+idea = "Two variables hold two places at once. A condition decides which of them moves."
+
+[sort]
+name = "Sorting"
+idea = "After sorting, equal and close values stand next to each other. Comparing neighbors is enough."
+
+[halving]
+name = "Halving"
+idea = "The order lets you look at the middle and throw half away. A thousand items take ten steps."
+
+[dict]
+name = "Hash map"
+idea = "Keeps “key → value” and finds the value in one step, without a walk through the list."
+
+[counter]
+name = "Counter"
+idea = "A hash map where the value is how many times the key has come."
+
+[set]
+name = "Set"
+idea = "Remembers only who has been here. Answers “was it” in one step."
+
+[prefix]
+name = "Sums from the start"
+idea = "Add up from the start once. Any piece is then one sum minus another."
+
+[stack]
+name = "Stack"
+idea = "The last one in is the first one out. Like a pile of plates."
+
+[queue]
+name = "Queue"
+idea = "The first one in is the first one out. Like a line at a shop."
+
+[heap]
+name = "Heap"
+idea = "Put in anything in any order, it always gives back the smallest."
+
+[grid]
+name = "Grid"
+idea = "A list of rows. A cell has two numbers, the row and the column, and four neighbors at ±1."
+
+[graph]
+name = "Graph as a hash map"
+idea = "For every point write down where you can go from it. Then neighbors take one step."
+
+[linked]
+name = "Linked list"
+idea = "There are no indexes. Each node knows only the next one, so you walk with node = node.next."
+
+[recursion]
+name = "Recursion"
+idea = "A function calls itself on a smaller input. Two things are needed: where to stop and how to make it smaller."
+
+[tree]
+name = "Tree"
+idea = "A node with a left and a right child. Each child is a tree too, so the same function fits it."
+
+[memo]
+name = "Remembered answers"
+idea = "Recursion asks the same thing many times. Write the answer down and the second time is free."
+
+[table]
+name = "Table of answers"
+idea = "Answer the small questions first, in order. The next answer is made of those already written."
+
+[undo]
+name = "Do and undo"
+idea = "Add a choice, go deeper, take it back. One list serves all the variants."

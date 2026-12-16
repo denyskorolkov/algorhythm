@@ -10,10 +10,10 @@ const ENGINES = {
         const { loadPyodide } = await import("${PYODIDE}pyodide.mjs");
         const py = await loadPyodide({ indexURL: "${PYODIDE}" });
         py.runPython(${JSON.stringify(checker)});
-        return py.globals.get("check_json");
+        return [py.globals.get("check_json"), py.globals.get("trace_json")];
       })();
       ready.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
-      onmessage = async ({ data }) => postMessage(JSON.parse((await ready)(...data)));`,
+      onmessage = async ({ data: [what, ...rest] }) => { const [check, trace] = await ready; postMessage(JSON.parse((what === "trace" ? trace : check)(...rest))); };`,
   },
   sucrase: {       // only removes the types, the browser runs the rest itself
     size: 0.1,
@@ -21,7 +21,7 @@ const ENGINES = {
       const ready = import("${SUCRASE}").then(({ transform }) =>
         (source) => transform(source, { transforms: ["typescript"], disableESTransforms: true }).code);
       ready.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
-      onmessage = async ({ data: [source, spec, cases, reference] }) =>
+      onmessage = async ({ data: [, source, spec, cases, reference] }) =>
         postMessage(check(await ready, source, JSON.parse(spec), JSON.parse(cases), reference));`,
   },
 };
@@ -39,23 +39,25 @@ function makeRunner(engine, checker, seconds = 10) {
     finish = null;
   };
   const watch = () => { timer = setTimeout(() => end({ slow: seconds }, true), seconds * 1000); };
+  // tell("loading" | "running") reports progress; resolves to what the checker says, { slow }, { failed } or { stopped }
+  const send = (message, tell) => {
+    if (!worker) {
+      worker = new Worker(address(ENGINES[engine].worker(checker)), { type: "module" });
+      worker.onerror = () => end({ failed: true }, true);
+      worker.onmessage = ({ data }) => {
+        if (data.ready) { loaded = true; if (finish) { finish.tell("running"); watch(); } }
+        else end(data, data.failed);
+      };
+    }
+    return new Promise((resolve) => {
+      finish = Object.assign(resolve, { tell });
+      worker.postMessage(message);
+      if (loaded) { tell("running"); watch(); } else tell("loading");
+    });
+  };
   return {
     stop: () => end({ stopped: true }, true),
-    // tell("loading" | "running") reports progress; resolves to { rows }, { error }, { slow }, { failed } or { stopped }
-    run(source, spec, cases, reference, tell) {
-      if (!worker) {
-        worker = new Worker(address(ENGINES[engine].worker(checker)), { type: "module" });
-        worker.onerror = () => end({ failed: true }, true);
-        worker.onmessage = ({ data }) => {
-          if (data.ready) { loaded = true; if (finish) { tell("running"); watch(); } }
-          else end(data, data.failed);
-        };
-      }
-      return new Promise((resolve) => {
-        finish = resolve;
-        worker.postMessage([source, JSON.stringify(spec), JSON.stringify(cases), reference]);
-        if (loaded) { tell("running"); watch(); } else tell("loading");
-      });
-    },
+    run: (source, spec, cases, reference, tell) => send(["check", source, JSON.stringify(spec), JSON.stringify(cases), reference], tell),     // { rows } or { error }
+    trace: (source, spec, args, tell) => send(["trace", source, JSON.stringify(spec), JSON.stringify(args)], tell),                           // { frames, marks, got } or { error }
   };
 }

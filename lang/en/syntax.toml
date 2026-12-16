@@ -1,0 +1,147 @@
+# Pieces of syntax. Which of them a code language has stands in code/*/syntax.toml.
+
+[groups]
+flow = "Loops and conditions"
+list = "Lists"
+map = "Maps and sets"
+math = "Order and numbers"
+text = "Strings"
+func = "Functions and classes"
+tools = "Ready-made tools"
+
+
+[pieces.range]
+name = "Counting loop"
+what = "Goes over numbers. The right end is not included."
+
+[pieces.each]
+name = "Loop over values"
+what = "Gives the items one by one when their places do not matter."
+
+[pieces.enumerate]
+name = "Place and value together"
+what = "Gives the index and the item at once, no need for nums[i]."
+
+[pieces.unpack]
+name = "Several names at once"
+what = "Takes a pair apart into two names. The right side is computed first, so it also swaps values."
+
+[pieces.truthy]
+name = "Empty means no"
+what = "An empty list, 0 and None count as “no” in a condition."
+
+[pieces.ternary]
+name = "Choice in one line"
+what = "Picks one of two values. For actions a plain if is clearer."
+
+[pieces.ends]
+name = "The last item"
+what = "Counts from the end. This is how you look at the top of a stack."
+
+[pieces.append]
+name = "Put on top, take off"
+what = "Both work at the end of the list and cost one step."
+
+[pieces.copy]
+name = "Copy and piece"
+what = "Makes a new list. Without a copy the answer would change together with path."
+
+[pieces.repeat]
+name = "A list of the needed length"
+what = "All places are filled with the same value from the start."
+
+[pieces.collect]
+name = "New list from an old one"
+what = "Takes every item, checks it and changes it, all in one line."
+
+[pieces.dict]
+name = "Hash map"
+what = "Keeps “key → value”. Writing and reading cost one step."
+
+[pieces.get]
+name = "Value or a spare one"
+what = "If the key is missing, gives the spare value and no error."
+
+[pieces.in]
+name = "Is it here"
+what = "One step in a map and a set. In a list it is a walk through everything."
+
+[pieces.counter]
+name = "Ready-made counter"
+what = "A map where a missing key is 0."
+
+[pieces.group]
+name = "A list for every key"
+what = "Makes an empty list when the key comes for the first time."
+
+[pieces.set]
+name = "Set"
+what = "Keeps no repeats and answers “is it here” in one step."
+
+[pieces.items]
+name = "Walk through a map"
+what = "Gives the keys, the values or both."
+
+[pieces.sort]
+name = "Sorting"
+what = "Costs O(n log n). See whether it changes the list itself."
+
+[pieces.best]
+name = "Keep the record"
+what = "Leaves the larger or the smaller of the two."
+
+[pieces.inf]
+name = "Infinity"
+what = "A starting value for a record that the first real one will beat."
+
+[pieces.sum]
+name = "Sum in one line"
+what = "Adds up everything the loop inside gives."
+
+[pieces.floor]
+name = "Division without a remainder"
+what = "Throws away the part after the point. A place in a list must be whole."
+
+[pieces.join]
+name = "Letters into a string"
+what = "Glues a list of strings. What stands before it goes between them."
+
+[pieces.clean]
+name = "Clean a string"
+what = "One case for all letters, and nothing but letters and digits."
+
+[pieces.inner]
+name = "Function inside a function"
+what = "Sees the names of the outer one, so there is less to pass."
+
+[pieces.nonlocal]
+name = "Change an outer name"
+what = "Without it an assignment makes a new name inside."
+
+[pieces.cache]
+name = "Remember answers"
+what = "The second call with the same arguments takes the answer ready."
+
+[pieces.class]
+name = "Class"
+what = "Keeps data between calls. The fields are set once, at the start."
+
+[pieces.sure]
+name = "“It is there for sure”"
+what = "Tells TypeScript that the value is not empty. It checks nothing at run time."
+
+[pieces.queue]
+name = "Queue"
+what = "Takes from the front."
+
+[pieces.heap]
+name = "Heap"
+what = "Always gives the smallest. Putting in and taking out cost O(log n)."
+
+[pieces.sums]
+name = "Running sums"
+what = "Gives the sum after every number."
+
+[pieces.bisect]
+name = "Ready-made binary search"
+what = "In a sorted list finds the place after all the equal ones."

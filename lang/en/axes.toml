@@ -15,6 +15,11 @@ name = "Data"
 ask = "What is the input?"
 how = "Look for words that stand for many things of one kind: days, houses, piles. That is an array, even when the word “array” is not there. A number next to it is almost always a threshold: a target, a size or a limit."
 
+[struct]
+name = "Structure"
+ask = "What does the solution keep things in?"
+how = "Ask what you do with what you keep. Look up by key: a hash map. Only ask whether it was there: a set. Need the last one put in: a stack. The first one: a queue. The smallest one: a heap."
+
 [loops]
 name = "Loops"
 ask = "How many loops, and how are they nested?"
@@ -117,7 +122,7 @@ short = "Not needed"
 when = "The next step only looks at the last state."
 [caches.seen]
 name = "Yes, a hash map of what you have seen"
-short = "Hash map"
+short = "What was seen"
 when = "For every item we ask whether the one it needs was there, and how many times."
 [caches.ready]
 name = "Yes, sums prepared in advance"
@@ -129,7 +134,7 @@ short = "Answers"
 when = "Different ways lead to one and the same smaller problem."
 [caches.wait]
 name = "Not a cache but a line of those who wait"
-short = "Waiting line"
+short = "Who waits"
 when = "An item cannot be answered yet, so it waits in a stack, a queue or a heap."
 [caches.path]
 name = "Not a cache but the current path"
@@ -232,3 +237,37 @@ when = "We only remember where we stand now. Once we step back, we forget."
 295 = "Split the numbers into a smaller and a larger half. The median is on the border."
 138 = "First copy the nodes. Then link the copies."
 48 = "First mirror along the diagonal. Then reverse every row."
+
+# ---------- structures: what the solution keeps things in ----------
+[structs.few]
+name = "Nothing but a couple of variables"
+short = "Variables"
+when = "The next step needs one or two numbers: the edges, the sum, the record."
+[structs.dict]
+name = "Hash map"
+short = "Hash map"
+when = "Finds the value by its key in one step. Take it when you ask “where was it” or “how many times”."
+[structs.set]
+name = "Set"
+short = "Set"
+when = "Answers “is it here” in one step and keeps no repeats."
+[structs.list]
+name = "List of answers"
+short = "List"
+when = "Answers stand in order, and the place of an answer is its question: best[3] is the answer for 3."
+[structs.stack]
+name = "Stack"
+short = "Stack"
+when = "The last one in is the first one out. Take it when the newest item is the first to be answered or undone."
+[structs.queue]
+name = "Queue"
+short = "Queue"
+when = "The first one in is the first one out. Take it when you walk in layers, the nearest first."
+[structs.heap]
+name = "Heap"
+short = "Heap"
+when = "Always hands out the smallest, and adding costs O(log n). Take it when you need only the extreme one, again and again."
+[structs.calls]
+name = "Call stack"
+short = "Call stack"
+when = "Recursion keeps it for you: every open call remembers its own place."
