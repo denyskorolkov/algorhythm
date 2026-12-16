@@ -12,7 +12,7 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 ## What is on the page
 
 - **Read.** 54 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
-- **Write and run.** Every problem has a Python editor and ready tests, and you can add your own. The code runs in your browser with [Pyodide](https://pyodide.org).
+- **Write and run.** Every problem has an editor, in Python or TypeScript, and ready tests, and you can add your own. The code runs in your browser: Python with [Pyodide](https://pyodide.org), TypeScript with [Sucrase](https://github.com/alangpierce/sucrase), which removes the types.
 - **Patterns.** 16 patterns with the invariant each one keeps, and step-by-step runs on inputs that work and inputs that break it.
 - **Train.** Read a statement, name the pattern, see what you mix up.
 - **Detector.** How the votes were counted, and where not to trust them.
@@ -27,7 +27,7 @@ You need Python 3.11 or newer. There is nothing to install.
 python3 -m algorhythm.build
 ```
 
-Then open `dist/index.html`. It is one file that works offline. The internet is needed for two things: the fonts, and Python for the Run button (about 6 MB on the first run).
+Then open `dist/index.html`. It is one file that works offline. The internet is needed for two things: the fonts, and the first press of the Run button (about 6 MB for Python, 0.1 MB for TypeScript).
 
 ## How good is the detector
 

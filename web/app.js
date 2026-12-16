@@ -403,14 +403,25 @@ const zero = sol.filter((r) => !r.n).length;
 
 /* ---------- write a solution and run it ---------- */
 const W = { lc: 0, showing: false, stage: "", done: null, runner: {} };
-const signature = (a) => a.split(":")[0];
+// kb/tests.toml says two_sum and int[], the code language says how it writes them: twoSum and number[].
+const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
+const spell = (name) => (D.code[U.prog].names === "camel" ? camel(name) : name);
 function stub(lc) {
-  const s = D.tests[lc], kit = D.code[U.prog].stub;
-  if (!s.class) return fill(kit.function, { name: s.name, args: s.args.map(signature) });
-  const after = (args) => args.map((a) => ", " + a).join("");
-  return fill(kit.class, { name: s.class, args: after(s.args) })
-    + s.methods.map((m) => { const [, name, args] = m.match(/(\w+)\((.*)\)/); return fill(kit.method, { name, args: after(args ? args.split(", ") : []) }); }).join("");
+  const s = D.tests[lc], { stub: kit, types = {} } = D.code[U.prog];
+  const type = (kind = "nothing") => kind.replace(/^\w+/, (w) => types[w] ?? w);
+  const write = (form, name, list, gives) => {
+    const args = list.map((a) => { const [arg, kind] = a.split(": "); return fill(kit.arg, { name: spell(arg), type: type(kind) }); });
+    return fill(form, { name: spell(name), args, more: args.map((a) => ", " + a).join(""), gives: type(gives) });
+  };
+  if (!s.class) return write(kit.function, s.name, s.args, s.gives === "first" ? undefined : s.gives);
+  return write(kit.class, s.class, s.args) + s.methods.map((m) => {
+    const [, name, args, gives] = m.match(/(\w+)\((.*)\)(?: -> (.+))?/);
+    return write(kit.method, name, args ? args.split(", ") : [], gives);
+  }).join("") + (kit.end ?? "");
 }
+// The tests of a class call its methods by name. A reader's own tests may have been saved in another code language.
+const spellCalls = (text, { methods = [] }) => methods.map((m) => m.split("(")[0]).reduce((t, name) =>
+  t.replaceAll(`"${camel(name)}"`, `"${name}"`).replaceAll(`"${name}"`, `"${spell(name)}"`), text);
 const draftKey = () => `draft.${U.prog}.${W.lc}`;
 const readCases = (text) => text.split("\n").map((line, i) => ({ line: i + 1, text: line.trim() })).filter((l) => l.text).map((l) => {
   const cut = l.text.lastIndexOf("->");
@@ -441,10 +452,11 @@ function drawSolve(prob) {
       <p class="small soft" id="s-help" style="margin-top:6px">${esc(txt("solve.testhelp"))}</p>
     </div></div>
     ${engine ? `<div class="tools" style="margin-top:14px"><button class="btn main" id="s-run"></button><span id="s-state" role="status"></span></div>
-    <p class="small soft" style="margin-top:8px">${esc(txt("solve.private", { name: kit.name, size: engine.size }))}</p>` : ""}
+    <p class="small soft" style="margin-top:8px">${esc(txt("solve.private", { name: kit.name, size: engine.size.toLocaleString(U.lang) }))}</p>` : ""}
     <div id="s-rows"></div>`;
   const editor = $("s-code"), own = $("s-tests");
-  own.value = store.get("tests." + prob.lc, "") || tests.cases.trim();
+  const ready = spellCalls(tests.cases.trim(), tests);
+  own.value = spellCalls(store.get("tests." + prob.lc, ""), tests) || ready;
   const fit = (el) => { el.style.height = "auto"; el.style.height = el.scrollHeight + 4 + "px"; };
   const load = () => {
     editor.value = W.showing ? answer.trim() + "\n" : store.get(draftKey(), "") || stub(prob.lc);
@@ -458,7 +470,7 @@ function drawSolve(prob) {
   editor.addEventListener("keydown", (e) => typing(e, editor, kit.indent));
   own.addEventListener("input", () => { store.set("tests." + prob.lc, own.value); fit(own); });
   $("s-show").addEventListener("click", () => { W.showing = !W.showing; W.done = null; load(); drawResult(); });
-  $("s-reset").addEventListener("click", () => { store.set(draftKey(), ""); store.set("tests." + prob.lc, ""); own.value = tests.cases.trim(); W.done = null; load(); drawResult(); });
+  $("s-reset").addEventListener("click", () => { store.set(draftKey(), ""); store.set("tests." + prob.lc, ""); own.value = ready; W.done = null; load(); drawResult(); });
   $("s-run")?.addEventListener("click", () => runSolution(tests, answer));
   drawResult();
 }
@@ -562,7 +574,7 @@ function refresh() {                                           // redraw everyth
 }
 $("lang").addEventListener("change", (e) => choose("lang", e.target.value));
 $("art").addEventListener("change", (e) => choose("art", e.target.value));
-document.addEventListener("change", (e) => { if (e.target.matches(".prog")) { W.done = null; choose("prog", e.target.value); } });
+document.addEventListener("change", (e) => { if (e.target.matches(".prog")) { if (W.stage) W.runner[U.prog].stop(); W.done = null; choose("prog", e.target.value); } });
 // Only the main set is inside the page. If the page was saved without its img/ folder, go back to that set.
 document.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && U.art !== D.sets[0]) choose("art", D.sets[0]); }, true);
 refresh();

@@ -1,6 +1,7 @@
 // Runs a reader's solution in a worker: the page stays alive and an endless loop can be stopped.
 // code/<name>/language.toml says which engine a language needs, code/<name>/run.* does the checking.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const SUCRASE = "https://cdn.jsdelivr.net/npm/sucrase@3.35.0/+esm";   // jsDelivr serves 3.35.1 with a broken dependency
 const ENGINES = {
   pyodide: {
     size: 6,      // MB to download on the first run, shown to the reader
@@ -13,6 +14,15 @@ const ENGINES = {
       })();
       ready.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
       onmessage = async ({ data }) => postMessage(JSON.parse((await ready)(...data)));`,
+  },
+  sucrase: {       // only removes the types, the browser runs the rest itself
+    size: 0.1,
+    worker: (checker) => `${checker}
+      const ready = import("${SUCRASE}").then(({ transform }) =>
+        (source) => transform(source, { transforms: ["typescript"], disableESTransforms: true }).code);
+      ready.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
+      onmessage = async ({ data: [source, spec, cases, reference] }) =>
+        postMessage(check(await ready, source, JSON.parse(spec), JSON.parse(cases), reference));`,
   },
 };
 

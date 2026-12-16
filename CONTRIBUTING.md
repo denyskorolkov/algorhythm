@@ -18,7 +18,7 @@ python3 -m algorhythm.build
 
 `check` prints what is missing, one line per string, skeleton or picture. The tests fail on the same list.
 
-You need Python 3.11 or newer. Node is used only by two tests, they are skipped without it. Pillow is needed only to cut pictures.
+You need Python 3.11 or newer. Some tests need Node and are skipped without it. The TypeScript ones need Node 22.13 or newer. Pillow is needed only to cut pictures.
 
 ## Add a marker
 
@@ -54,18 +54,18 @@ Problem statements stay in English, because that is what the detector reads.
 
 ## Add a code language
 
-Create a folder in `code/`, for example `code/typescript`:
+Create a folder in `code/`, for example `code/java`. Python and TypeScript are there to copy from:
 
-- `language.toml`: the name, the indent and the empty function a reader starts from.
+- `language.toml`: the name, the indent and the empty function a reader starts from. If the language writes types, list them in `[types]`, and if it writes `twoSum` and not `two_sum`, add `names = "camel"`. See `code/typescript`.
 - `skeletons.toml`: the same 21 keys as in `code/python`. Write comments as `{{key}}`: their words come from `lang/*/code.toml`, so they are already translated.
-- `solutions/`: one file per problem, named `0001-two-sum.ts`. No comments, so there is nothing to translate.
+- `solutions/`: one file per problem, named `0001-two-sum.java`. No comments, so there is nothing to translate.
 
-The page shows a switch as soon as there are two code languages. With this much it displays the skeletons and solutions.
+The switch on the page gets the new language by itself. With this much the page shows the skeletons and solutions.
 
 The Run button needs two more pieces, and these are code:
 
-- `run.*` in the folder, which builds the inputs and compares the answers. `code/python/run.py` is the one to copy.
-- an engine in `web/run.js`, and its name as `engine` in `language.toml`.
+- `run.*` in the folder, which builds the inputs and compares the answers. `code/python/run.py` and `code/typescript/run.js` do the same job, copy the closer one.
+- an engine in `web/run.js`, and its name as `engine` in `language.toml`. Python uses `pyodide`, TypeScript uses `sucrase`.
 
 ## Add a picture set
 
@@ -87,8 +87,8 @@ python3 -m algorhythm.crop ink
 
 1. Retell the statement in your own words in `kb/problems.toml`. Please do not copy the text from LeetCode.
 2. Add the note in `lang/*/problems.toml`.
-3. Describe the call and at least two test cases in `kb/tests.toml`, with your own data. A good case breaks the wrong pattern, not only wrong code.
-4. Put a solution in `code/python/solutions/`.
+3. Describe the call, its types and at least two test cases in `kb/tests.toml`, with your own data. The top of the file explains the format. A good case breaks the wrong pattern, not only wrong code.
+4. Put a solution in `code/python/solutions/` and in `code/typescript/solutions/`.
 
 ## What you cannot recount
 

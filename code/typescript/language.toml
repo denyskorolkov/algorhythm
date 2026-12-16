@@ -1,0 +1,27 @@
+# What the page needs to know about this language.
+# engine: how web/run.js runs it. names: two_sum in kb/tests.toml is twoSum here.
+
+name = "TypeScript"
+engine = "sucrase"
+indent = 2
+names = "camel"
+
+# The empty solution a reader starts from.
+[stub]
+arg = "{name}: {type}"
+function = "function {name}({args}): {gives} {\n  \n}\n"
+class = "class {name} {\n  constructor({args}) {\n    \n  }\n"
+method = "\n  {name}({args}): {gives} {\n    \n  }\n"
+end = "}\n"
+
+# The types of kb/tests.toml. The [] after them stay as they are.
+[types]
+nothing = "void"
+int = "number"
+float = "number"
+bool = "boolean"
+string = "string"
+tree = "TreeNode | null"
+list = "ListNode | null"
+cycle = "ListNode | null"
+random = "Node | null"
