@@ -4,7 +4,7 @@
 
 Algorhythm читает условие, подсвечивает и те и другие, а решение можно проверить на той же странице.
 
-**[Открыть страницу](https://denyskorolkov.github.io/algorhythm/)** · [English version](README.md)
+**[Открыть страницу](https://algo.routinerun.com/)** · [English version](README.md)
 
 - **Маркер** это фраза, которая голосует за паттерн: «contiguous subarray» голосует за скользящее окно.
 - **Антимаркер** снимает голос: `-1000 <= nums[i]` ломает окно и отправляет к префиксным суммам.

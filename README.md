@@ -4,7 +4,7 @@ Some words in a LeetCode statement give away the algorithm. Others look the same
 
 Algorhythm reads the statement, highlights both kinds, and lets you check your solution on the same page.
 
-**[Open the page](https://denyskorolkov.github.io/algorhythm/)** · [Русская версия](README.ru.md)
+**[Open the page](https://algo.routinerun.com/)** · [Русская версия](README.ru.md)
 
 - A **marker** is a phrase that votes for a pattern: "contiguous subarray" votes for a sliding window.
 - An **antimarker** takes the vote back: `-1000 <= nums[i]` breaks the window and sends you to prefix sums.
