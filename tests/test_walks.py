@@ -1,9 +1,13 @@
 """The runs of solutions line by line, what they keep, concepts and syntax."""
 import json
 import re
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
-from algorhythm import concepts, kb, knobs, walks
+from algorhythm import build, concepts, kb, walks
+from tests.test_all import NODE
 
 
 def wanted(lc):
@@ -37,6 +41,9 @@ class Walks(unittest.TestCase):
         walk = walks.build()["209"]
         asked = [frame[3] for frame in walk["runs"][0]["frames"] if walk["code"].splitlines()[frame[0] - 1].strip().startswith("while")]
         self.assertIn(["13 ≥ 9", True], asked)
+
+    def test_no_python_address_on_the_page(self):
+        self.assertNotIn(" object at 0x", json.dumps([walks.build(), concepts.build()]))
 
     def test_an_endless_loop_stops(self):
         got = walks.tracer()["trace"]("def f(n):\n    while True:\n        n += 1", {"name": "f", "args": ["n: int"]}, [1])
@@ -81,3 +88,17 @@ class Syntax(unittest.TestCase):
         for name, piece in kb.code()["python"]["syntax"].items():
             code = piece["code"].strip()
             compile(code + ("\n    pass" if code.endswith(":") or re.search(r":\s+#[^\n]*$", code) else ""), name, "exec") if "nonlocal" not in code else None
+
+
+@unittest.skipUnless(NODE, "node is not installed")
+class Script(unittest.TestCase):
+    def test_the_built_page_can_be_read_by_a_browser(self):
+        """All the files in web/ become one script, so a name declared twice stops the whole page."""
+        with tempfile.TemporaryDirectory() as out:
+            page = build.build(out=Path(out)).read_text(encoding="utf-8")
+            scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
+            self.assertTrue(scripts)
+            for n, script in enumerate(scripts):
+                (Path(out) / f"{n}.js").write_text(script, encoding="utf-8")
+                got = subprocess.run([NODE, "--check", f"{out}/{n}.js"], capture_output=True, text=True)
+                self.assertEqual(got.returncode, 0, got.stderr[-400:])

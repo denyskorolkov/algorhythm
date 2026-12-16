@@ -1,6 +1,6 @@
 /* Spaced repetition. A problem is kept as {box, due}: box = which gap it is on, due = the day it comes back. Days are whole numbers. */
 const REST = [1, 3, 7, 16, 35, 90];                            // days to wait, every good answer moves one to the right
-const SIZE = 7, FRESH = 3;                                     // problems in one sitting, and how many of them may be new
+const SIZE = 7;                                                // problems in one check
 
 const dayOf = (date) => Math.floor((date - date.getTimezoneOffset() * 6e4) / 864e5);
 
@@ -12,19 +12,23 @@ function remember(row, good, today) {
   return { box, due: today + REST[box] };
 }
 
-// What to do today: what is due first, new problems in the order of the path, the two kinds in turn, no pattern twice in a row if that can be helped.
+// What to check today: the problems that are due, no pattern twice in a row if that can be helped. New ones are learned first, they are not asked.
 function sitting(path, plan, main, today) {
   const due = path.filter((lc) => plan[lc] && plan[lc].due <= today).sort((a, b) => plan[a].due - plan[b].due || path.indexOf(a) - path.indexOf(b));
-  const fresh = path.filter((lc) => !plan[lc]).slice(0, Math.min(FRESH, Math.max(0, SIZE - due.length))), old = due.slice(0, SIZE), out = [];
-  let queue = [old, fresh];
-  while (old.length || fresh.length) {
-    const last = out.length ? main[out[out.length - 1]] : "", rest = [...old, ...fresh].map((lc) => main[lc]);
-    const most = rest.find((p) => p !== last && 2 * rest.filter((x) => x === p).length > rest.length);     // half of the rest is one pattern: start on it now, or it will stand in a row
-    const fits = (lc) => (most ? main[lc] === most : main[lc] !== last), from = queue.find((q) => q.some(fits)) || queue.find((q) => q.length);
-    out.push(...from.splice(Math.max(0, from.findIndex(fits)), 1));
-    queue = from === old ? [fresh, old] : [old, fresh];
+  const rest = due.slice(0, SIZE), out = [];
+  while (rest.length) {
+    const last = main[out[out.length - 1]], most = rest.find((lc) => main[lc] !== last && 2 * rest.filter((x) => main[x] === main[lc]).length > rest.length);   // half of the rest is one pattern: start on it now, or it will stand in a row
+    const from = most ? rest.indexOf(most) : rest.findIndex((lc) => main[lc] !== last);
+    out.push(...rest.splice(Math.max(0, from), 1));
   }
-  return { list: out, due: due.length, fresh: out.filter((lc) => !plan[lc]).length };
+  return { list: out, due: due.length };
+}
+
+// Where to go on in a list of problems: the place where the reader stopped, or else the first problem after it that is not learned yet.
+function placeIn(list, plan, place) {
+  if (place && list.includes(place.lc) && !plan[place.lc]) return place;
+  const at = place ? Math.max(0, list.indexOf(place.lc)) : 0, lc = [...list.slice(at), ...list.slice(0, at)].find((n) => !plan[n]);
+  return lc ? { lc, axis: "" } : null;
 }
 
 /* A copy of the progress: one text that a person and an assistant can read, with one line of data that the page reads back. */
@@ -59,4 +63,4 @@ function joinCopy(mine, theirs) {
   const train = theirs.train && theirs.train.total > mine.train.total ? theirs.train : mine.train;
   return { plan, code, train, took: took + (train !== mine.train), kept };
 }
-if (typeof module !== "undefined") module.exports = { remember, sitting, dayOf, REST, readCopy, joinCopy };
+if (typeof module !== "undefined") module.exports = { remember, sitting, placeIn, dayOf, REST, readCopy, joinCopy };

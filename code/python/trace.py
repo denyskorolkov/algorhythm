@@ -155,7 +155,11 @@ def ask(test, names, known):
         return eval(compile(ast.Expression(n), "c", "eval"), names)
 
     def text(v):
-        return repr(v) if isinstance(v, str) else "∞" if v == inf else "−∞" if v == -inf else str(v.val) if hasattr(v, "val") else str(list(v)) if isinstance(v, (collections.deque, set)) else str(dict(v)) if isinstance(v, dict) else str(v)
+        if isinstance(v, dict):
+            return "{" + ", ".join(f"{text(k)}: {text(x)}" for k, x in v.items()) + "}"
+        if isinstance(v, (list, collections.deque, set, tuple)):
+            return ("(%s)" if isinstance(v, tuple) else "[%s]") % ", ".join(map(text, v))
+        return repr(v) if isinstance(v, str) else "∞" if v == inf else "−∞" if v == -inf else text(v.val) if hasattr(v, "val") else str(v)
 
     signs = {ast.Lt: "<", ast.LtE: "≤", ast.Gt: ">", ast.GtE: "≥", ast.Eq: "=", ast.NotEq: "≠", ast.In: "in", ast.NotIn: "not in", ast.Is: "is", ast.IsNot: "is not"}
 

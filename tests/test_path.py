@@ -11,7 +11,7 @@ NODE = shutil.which("node")
 
 def ask(js, given):
     """Run web/memory.js: `js` is an expression that sees its functions and `x`."""
-    script = ("const { remember, sitting, readCopy, joinCopy } = require(process.argv[1]), x = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+    script = ("const { remember, sitting, placeIn, readCopy, joinCopy } = require(process.argv[1]), x = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               f"console.log(JSON.stringify({js}))")
     out = subprocess.run([NODE, "-e", script, str(kb.ROOT / "web" / "memory.js")], input=json.dumps(given),
                          capture_output=True, text=True, check=True)
@@ -57,14 +57,16 @@ class Memory(unittest.TestCase):
         self.assertEqual(ask("[remember(x, true, 15), remember(x, null, 25), remember(x, false, 15)]", row),
                          [row, row, {"box": 0, "due": 16}])
 
-    def test_a_year_of_sittings(self):
-        """Every answer is right: all the problems get in, no day is too long, one pattern does not follow itself when there is a choice."""
+    def test_a_year_of_checks(self):
+        """Three problems are learned a day and every answer is right: all of them get checked, no check is too long, one pattern does not follow itself when there is a choice."""
         given = {"path": path.build(), "main": {lc: p["main"] for lc, p in kb.by_lc().items()}}
         js = """(() => { const plan = {}; return Array.from({ length: 365 }, (_, day) => {
             const { list } = sitting(x.path, plan, x.main, day);
             for (const lc of list) plan[lc] = remember(plan[lc], true, day);
+            for (const lc of x.path.filter((n) => !plan[n]).slice(0, 3)) plan[lc] = remember(undefined, null, day);
             return list; }); })()"""
         days = ask(js, given)
+        self.assertEqual(days[0], [])                              # nothing is asked before it was shown
         self.assertEqual({lc for day in days for lc in day}, set(given["path"]))
         self.assertLessEqual(max(map(len, days)), 7)
         for day in days:
@@ -72,8 +74,12 @@ class Memory(unittest.TestCase):
             names = [given["main"][lc] for lc in day]
             runs = sum(a == b for a, b in zip(names, names[1:]))
             self.assertLessEqual(runs, max([0, *(2 * names.count(p) - len(names) for p in names)]), names)
-        first = list(dict.fromkeys(lc for day in days for lc in day))
-        self.assertEqual(set(first[:3]), set(given["path"][:3]))
+
+    def test_the_place_is_kept(self):
+        js = "x.map(([plan, place]) => placeIn([1, 2, 3, 4], Object.fromEntries(plan.map((n) => [n, {}])), place))"
+        stopped = {"lc": 3, "axis": "loops"}
+        self.assertEqual(ask(js, [[[], None], [[1], stopped], [[1, 3], stopped], [[1, 3, 4], stopped], [[1, 2, 3, 4], stopped], [[1], {"lc": 9, "axis": "code"}]]),
+                         [{"lc": 1, "axis": ""}, stopped, {"lc": 4, "axis": ""}, {"lc": 2, "axis": ""}, None, {"lc": 2, "axis": ""}])
 
 
 @unittest.skipUnless(NODE, "needs node")

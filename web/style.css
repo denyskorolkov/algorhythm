@@ -121,9 +121,11 @@ footer select{width:auto;margin-top:12px;font-size:15px;min-height:40px;padding:
 .plan{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 16px}.plan b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .path{list-style:none;margin:10px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 36px}
 .path li{display:grid;grid-template-columns:28px 52px minmax(0,1fr);gap:12px;align-items:center;min-height:60px;border-top:1px solid var(--line);padding:6px 0}.path .nth{color:var(--soft)}
-.path img,.veil{width:52px;height:42px;object-fit:contain;background:var(--paper);border-radius:6px}.veil{display:grid;place-items:center;background:var(--wash);font-weight:700;color:var(--soft)}.path .small{display:block}
+.path img{width:52px;height:42px;object-fit:contain;background:var(--paper);border-radius:6px}.path .small{display:block}
 #o-next .note{margin:0 0 14px}
 #o-lesson h2{font-size:24px;margin-top:14px}#o-lesson h2+p{margin-top:6px}
+.path .here{background:linear-gradient(90deg,var(--c) 6px,var(--wash) 6px);padding-left:14px;margin-left:-14px;border-radius:8px}.path .here a{font-weight:700}.path .past img{opacity:.55}.stop{margin:18px 0 14px}.stop b{display:block;font-size:24px;line-height:1.25}
+.walksteps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.walksteps button{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 12px 4px 8px;border:2px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.walksteps span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#111;font-size:13px}.walksteps [aria-pressed=true]{background:var(--c);color:#111;border-color:var(--ink)}.walksteps [aria-pressed=true] span{background:#fff}#o-tiles.walking{display:block}
 .steps{display:flex;gap:4px;margin-top:10px}.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}.steps .past{background:var(--ink)}.steps .now{background:var(--c);box-shadow:0 0 0 1.5px var(--ink)}
 .lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}.lessons .tile{text-decoration:none;align-content:start}
 .phead{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px clamp(20px,4vw,56px);align-items:center}.phead img{max-height:210px}p+.phead{margin-top:14px}
