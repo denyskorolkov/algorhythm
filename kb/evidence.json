@@ -528,5 +528,397 @@
     "false": 6
    }
   }
+ },
+ "engines": {
+  "window": {
+   "whole": [
+    11,
+    144
+   ],
+   "unseen": {
+    "remember": {
+     "right": 9,
+     "wrong": 0,
+     "silent": 8,
+     "hush": 13,
+     "false": 5
+    },
+    "shrink": {
+     "right": 8,
+     "wrong": 1,
+     "silent": 8,
+     "hush": 18,
+     "false": 0
+    },
+    "record": {
+     "right": 13,
+     "wrong": 0,
+     "silent": 3,
+     "hush": 13,
+     "false": 6
+    },
+    "passes": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 29,
+     "hush": 6,
+     "false": 0
+    }
+   }
+  },
+  "hash": {
+   "whole": [
+    0,
+    8
+   ],
+   "unseen": {
+    "shape": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 5,
+     "hush": 3,
+     "false": 0
+    },
+    "ask": {
+     "right": 0,
+     "wrong": 1,
+     "silent": 4,
+     "hush": 2,
+     "false": 1
+    },
+    "record": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 8,
+     "false": 0
+    }
+   }
+  },
+  "stack": {
+   "whole": [
+    0,
+    8
+   ],
+   "unseen": {
+    "wait": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 1,
+     "hush": 7,
+     "false": 0
+    },
+    "record": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 8,
+     "false": 0
+    }
+   }
+  },
+  "intervals": {
+   "whole": [
+    0,
+    2
+   ],
+   "unseen": {
+    "touch": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 1,
+     "hush": 1,
+     "false": 0
+    },
+    "overlap": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 1,
+     "false": 1
+    }
+   }
+  },
+  "two-pointers": {
+   "whole": [
+    0,
+    8
+   ],
+   "unseen": {
+    "shape": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 4,
+     "hush": 4,
+     "false": 0
+    },
+    "walk": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 2,
+     "hush": 6,
+     "false": 0
+    },
+    "move": {
+     "right": 3,
+     "wrong": 0,
+     "silent": 1,
+     "hush": 4,
+     "false": 0
+    },
+    "record": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 1,
+     "hush": 4,
+     "false": 3
+    }
+   }
+  },
+  "binary-search": {
+   "whole": [
+    1,
+    8
+   ],
+   "unseen": {
+    "range": {
+     "right": 5,
+     "wrong": 0,
+     "silent": 2,
+     "hush": 1,
+     "false": 0
+    },
+    "ok": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 3,
+     "hush": 4,
+     "false": 1
+    },
+    "record": {
+     "right": 3,
+     "wrong": 0,
+     "silent": 1,
+     "hush": 1,
+     "false": 3
+    }
+   }
+  },
+  "bfs": {
+   "whole": [
+    0,
+    8
+   ],
+   "unseen": {
+    "next": {
+     "right": 5,
+     "wrong": 0,
+     "silent": 3,
+     "hush": 0,
+     "false": 0
+    },
+    "enter": {
+     "right": 6,
+     "wrong": 0,
+     "silent": 2,
+     "hush": 0,
+     "false": 0
+    },
+    "begin": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 7,
+     "hush": 1,
+     "false": 0
+    },
+    "record": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 8,
+     "false": 0
+    }
+   }
+  },
+  "dfs": {
+   "whole": [
+    5,
+    8
+   ],
+   "unseen": {
+    "record": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 5,
+     "hush": 3,
+     "false": 0
+    }
+   }
+  },
+  "backtracking": {
+   "whole": [
+    1,
+    8
+   ],
+   "unseen": {
+    "choices": {
+     "right": 2,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 5,
+     "false": 1
+    },
+    "prune": {
+     "right": 1,
+     "wrong": 0,
+     "silent": 5,
+     "hush": 2,
+     "false": 0
+    },
+    "record": {
+     "right": 1,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 6,
+     "false": 1
+    }
+   }
+  },
+  "dp": {
+   "whole": [
+    0,
+    8
+   ],
+   "unseen": {
+    "shape": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 5,
+     "hush": 3,
+     "false": 0
+    },
+    "choices": {
+     "right": 0,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 8,
+     "false": 0
+    },
+    "combine": {
+     "right": 5,
+     "wrong": 0,
+     "silent": 1,
+     "hush": 1,
+     "false": 1
+    },
+    "record": {
+     "right": 0,
+     "wrong": 1,
+     "silent": 4,
+     "hush": 3,
+     "false": 0
+    }
+   }
+  },
+  "heap": {
+   "whole": [
+    1,
+    2
+   ],
+   "unseen": {
+    "shape": {
+     "right": 1,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 1,
+     "false": 0
+    },
+    "record": {
+     "right": 1,
+     "wrong": 0,
+     "silent": 0,
+     "hush": 1,
+     "false": 0
+    }
+   }
+  }
+ },
+ "shapes": {
+  "dev": {
+   "sorted": [
+    51,
+    29,
+    243,
+    1595
+   ],
+   "prefix": [
+    51,
+    22,
+    137,
+    1595
+   ],
+   "counts": [
+    40,
+    18,
+    104,
+    1595
+   ],
+   "arrows": [
+    88,
+    61,
+    105,
+    1595
+   ],
+   "cells": [
+    39,
+    32,
+    186,
+    1595
+   ],
+   "answers": [
+    21,
+    12,
+    203,
+    1595
+   ]
+  },
+  "unseen": {
+   "sorted": [
+    6,
+    4,
+    72,
+    519
+   ],
+   "prefix": [
+    6,
+    4,
+    52,
+    519
+   ],
+   "counts": [
+    18,
+    6,
+    29,
+    519
+   ],
+   "arrows": [
+    29,
+    18,
+    29,
+    519
+   ],
+   "cells": [
+    8,
+    6,
+    54,
+    519
+   ],
+   "answers": [
+    4,
+    4,
+    68,
+    519
+   ]
+  }
  }
 }

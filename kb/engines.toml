@@ -2,12 +2,16 @@
 # A recipe (kb/recipes.toml) is one value for every knob. The code of every value lives in code/*/engines.toml,
 # the words in lang/*/engines.toml. The section name is the pattern the engine belongs to.
 #
+# serves                     other patterns that use the same engine
 # [engine.names]             what the code calls its inputs when the problem is unknown
 # [engine.knobs.KNOB.VALUE]  the order of knobs is the order on the page
 #   re      a phrase in the statement that turns the knob to this value. The first value that matches wins.
 #           No re = no phrase can do it. Regexes must work both in Python and in JavaScript (flag i).
 #   needs   values of EARLIER knobs this value cannot live without
 #   usual   the value to assume when no phrase says otherwise
+#
+# The knob `shape` asks what form the input must take before the engine can work. Its values and their phrases
+# live in kb/shapes.toml, so here a value may stay empty.
 #
 # Check phrases on the training problems only: python3 -m algorhythm.knobs
 
@@ -63,3 +67,345 @@ re = '\bexactly k (?:distinct|different|unique)\b'
 
 [window.knobs.passes.one]
 usual = true
+
+# ==================== hash map ====================
+[hash]
+serves = ["prefix"]
+
+[hash.names]
+name = "solve"
+args = "items, ..."
+gives = "..."
+items = "items"
+limit = "k"
+target = "target"
+
+[hash.knobs.shape.prefix]
+
+[hash.knobs.shape.as-is]
+usual = true
+
+[hash.knobs.ask.rest]
+re = '\b(?:add(?:s|ing)? up to|sums? (?:up )?to|sum (?:of|is|equals?)(?: to| exactly)?)(?: the| a)? target\b'
+
+[hash.knobs.ask.earlier]
+re = '\b(?:sum|xor)\b[^.\n]{0,30}\b(?:equals?|equal to|is)(?: to)? (?:k|goal|target)\b'
+needs = { shape = "prefix" }
+
+[hash.knobs.ask.sign]
+re = '\banagrams?\b|\bsame (?:letters|characters|digits)\b|\brearrang\w+ the (?:letters|characters|digits)\b'
+
+[hash.knobs.ask.same]
+re = '\b(?:duplicates?|appears? (?:at least )?(?:twice|once|more than once)|already|same value|unique)\b'
+
+[hash.knobs.record.pair]
+re = '\bindices of (?:the )?two\b|\btwo (?:distinct )?(?:numbers|indices|elements)\b'
+
+[hash.knobs.record.groups]
+re = '\bgroups?\b|\btogether\b'
+
+[hash.knobs.record.any]
+re = '\breturn true if\b|\bdetermine (?:if|whether)\b'
+
+[hash.knobs.record.count]
+re = '\b(?:number of|count(?: the)?|how many)(?: \w+){0,3} (?:pairs|sub-?arrays|tuples|triplets)\b'
+
+# ==================== monotonic stack ====================
+[stack.names]
+name = "solve"
+args = "items"
+gives = "..."
+items = "items"
+
+[stack.knobs.wait.greater]
+re = '\b(?:next|first|closest) (?:\w+ ){0,2}(?:greater|larger|warmer|bigger|taller)\b|\b(?:greater|larger|warmer|taller) \w+ (?:to|on) (?:the|its) right\b|\buntil a (?:warmer|greater|larger)\b'
+
+[stack.knobs.wait.smaller]
+re = '\b(?:next|first|closest) (?:\w+ ){0,2}(?:smaller|less|lower)\b|\bhistogram\b|\blargest rectangle\b|\bminimum (?:of|value (?:of|in)) (?:each|every|the) sub-?array\b'
+
+[stack.knobs.record.distance]
+re = '\bhow many days\b|\bnumber of days\b|\bdays you have to wait\b|\bdistance\b'
+
+[stack.knobs.record.area]
+re = '\b(?:largest|maximal|maximum) (?:rectangle|area)\b|\barea of the\b'
+
+# ==================== intervals ====================
+[intervals.names]
+name = "solve"
+args = "intervals"
+gives = "..."
+items = "intervals"
+
+[intervals.knobs.touch.together]
+re = '\bcovers? (?:all|the same)\b'
+
+[intervals.knobs.touch.apart]
+re = '\bnon-?overlapping\b|\bdo not (?:overlap|intersect)\b|\bstart at the (?:moment|time)\b'
+
+[intervals.knobs.overlap.merge]
+re = '\bmerge (?:all )?(?:the )?(?:overlapping )?intervals\b|\bmerge all\b'
+needs = { touch = "together" }
+
+[intervals.knobs.overlap.remove]
+re = '\b(?:remove|removed|removal|erase|drop)\b'
+
+# ==================== two pointers ====================
+[two-pointers.names]
+name = "solve"
+args = "items, ..."
+gives = "..."
+items = "items"
+target = "target"
+
+[two-pointers.knobs.shape.canon]
+
+[two-pointers.knobs.shape.sorted]
+
+[two-pointers.knobs.shape.as-is]
+usual = true
+
+[two-pointers.knobs.walk.inside]
+re = '\btriplets?\b|\bthree (?:integers|numbers|elements)\b'
+needs = { shape = "sorted" }
+
+[two-pointers.knobs.walk.once]
+usual = true
+
+[two-pointers.knobs.move.sum]
+re = '\b(?:adds? up to|sums? (?:up )?to|sum (?:is|of|equals?))\b'
+
+[two-pointers.knobs.move.lower]
+re = '\bmost water\b|\bamount of water\b|\bcontainer\b'
+
+[two-pointers.knobs.move.both]
+re = '\bpalindromes?\b|\bpalindromic\b|\breads? the same\b'
+
+[two-pointers.knobs.record.all]
+re = '\b(?:all|every) (?:the )?(?:unique )?(?:triplets?|pairs?|quadruplets?)\b'
+
+[two-pointers.knobs.record.pair]
+re = '\bfind two numbers\b|\breturn (?:the indices|their (?:positions|indices))\b'
+needs = { move = "sum" }
+
+[two-pointers.knobs.record.best]
+re = '\bmaximum (?:amount|area|total)\b|\bmost water\b'
+
+[two-pointers.knobs.record.verdict]
+re = '\breturn true if\b|\b(?:decide|determine) (?:if|whether)\b'
+
+# ==================== binary search ====================
+[binary-search.names]
+name = "solve"
+args = "items, ..."
+gives = "..."
+items = "items"
+limit = "k"
+target = "target"
+
+[binary-search.knobs.range.corners]
+re = '\bmatrix\b[^.\n]{0,80}\bsorted\b|\brows? and columns?\b[^.\n]{0,40}\bsorted\b|\brow and column is sorted\b'
+
+[binary-search.knobs.range.places]
+re = '\b(?:array|list) of (?:distinct )?integers[^.\n]{0,40}\bsorted\b|\bsorted (?:array|list|in (?:ascending|non-decreasing) order)\b|\breturn (?:the|its) index\b'
+
+[binary-search.knobs.range.loads]
+re = '\b(?:capacity|split|largest sum|maximum sum)\b'
+
+[binary-search.knobs.range.rates]
+re = '\b(?:speed|rate|divisor|per hour)\b'
+
+[binary-search.knobs.ok.rank]
+re = '\bkth smallest\b|\bk\^?th smallest\b'
+
+[binary-search.knobs.ok.parts]
+re = '\bgiven order\b|\bwithin (?:the given )?(?:\w+ )?days\b|\bsplit\b[^.\n]{0,40}\b(?:into|k)\b|\bcontiguous\b'
+needs = { range = "loads" }
+
+[binary-search.knobs.ok.pieces]
+re = '\bwithin h hours\b|\bspeed k\b|\bdivisor\b|\bdivide all\b'
+needs = { range = "rates" }
+
+[binary-search.knobs.ok.reached]
+re = '\bindex of (?:the )?target\b|\bsearch (?:for )?(?:a |the )?target\b|\btarget (?:is|exists)\b'
+needs = { range = "places" }
+
+[binary-search.knobs.record.found]
+re = '\bor -1\b|\botherwise,? return -1\b|\breturn -1\b|\bnot found\b'
+
+[binary-search.knobs.record.edge]
+re = '\b(?:minimum|least|smallest|maximum|largest|kth)\b'
+
+# ==================== traversal with a queue ====================
+[bfs]
+serves = ["topo"]
+
+[bfs.names]
+name = "solve"
+args = "graph, ..."
+gives = "..."
+items = "graph"
+limit = "n"
+
+[bfs.knobs.next.children]
+re = '\bbinary tree\b'
+
+[bfs.knobs.next.cells]
+re = '\bm x n\b|\bn x n\b|\bgrid\b'
+
+[bfs.knobs.next.arrows]
+re = '\bprerequisites?\b|\bdirected\b|\bmust (?:be taken|come|be completed|finish) before\b'
+
+[bfs.knobs.enter.ready]
+re = '\bprerequisites?\b|\bmust (?:be taken|come|be completed|finish) before\b'
+needs = { next = "arrows" }
+
+[bfs.knobs.enter.unseen]
+re = '\b(?:adjacent|connected|4-directionally|neighbou?ring)\b'
+
+[bfs.knobs.enter.exists]
+re = '\bbinary tree\b'
+needs = { next = "children" }
+
+[bfs.knobs.begin.each]
+re = '\b(?:islands?|regions?|components?|provinces?)\b'
+
+[bfs.knobs.begin.marked]
+re = '\bevery (?:minute|day|second|step)\b|\bsimultaneously\b|\b(?:nearest|closest) (?:0|zero|land|exit)\b'
+
+[bfs.knobs.begin.free]
+re = '\bprerequisites?\b'
+needs = { next = "arrows", enter = "ready" }
+
+[bfs.knobs.begin.root]
+re = '\broot of a\b'
+
+[bfs.knobs.record.layers]
+re = '\blevel by level\b|\blevel[- ]order\b|\beach level\b'
+
+[bfs.knobs.record.steps]
+re = '\bminimum (?:number of )?(?:minutes|steps|moves|days)\b|\bshortest (?:path|distance)\b'
+
+[bfs.knobs.record.groups]
+re = '\bnumber of (?:\w+ )?(?:islands|regions|components|provinces)\b'
+
+[bfs.knobs.record.taken]
+re = '\bfinish all\b'
+
+# ==================== depth first on a tree ====================
+[dfs.names]
+name = "solve"
+args = "root"
+gives = "..."
+items = "root"
+
+[dfs.knobs.record.through]
+re = '\b(?:path|length)\b[^.\n]{0,40}\bbetween any two nodes\b|\bmay (?:or may not )?(?:pass through|miss) the root\b|\bdiameter\b'
+
+[dfs.knobs.record.root]
+re = '\b(?:maximum|minimum) depth\b|\bheight of\b|\bfrom the root (?:node )?down to\b'
+
+# ==================== backtracking ====================
+[backtracking.names]
+name = "solve"
+args = "items, ..."
+gives = "..."
+items = "items"
+limit = "n"
+target = "target"
+
+[backtracking.knobs.choices.again]
+re = '\b(?:unlimited|many times|any number of times|multiple times|repeatedly)\b'
+
+[backtracking.knobs.choices.arrows]
+re = '\bgraph\b|\bfrom node\b'
+
+[backtracking.knobs.choices.brackets]
+re = '\bparenthes[ei]s\b|\bbrackets\b'
+
+[backtracking.knobs.choices.later]
+re = '\bsubsets?\b|\bcombinations?\b|\bsubsequences?\b'
+
+[backtracking.knobs.prune.over]
+re = '\bsum (?:equal(?:s)? )?(?:is |of )?(?:to )?(?:the )?target\b|\bsum to (?:the )?target\b'
+
+[backtracking.knobs.prune.balance]
+re = '\bwell-formed\b|\bvalid parenthes[ei]s\b|\bbalanced\b'
+
+[backtracking.knobs.prune.none]
+usual = true
+
+[backtracking.knobs.record.every]
+re = '\ball (?:possible )?subsets\b|\bpower set\b'
+
+[backtracking.knobs.record.sum]
+re = '\bsum (?:equal(?:s)? )?(?:is |of )?(?:to )?(?:the )?target\b|\bsum to (?:the )?target\b'
+
+[backtracking.knobs.record.last]
+re = '\bto node n - 1\b|\ball (?:possible )?paths\b'
+
+[backtracking.knobs.record.full]
+re = '\bn pairs\b|\bof length n\b'
+
+# ==================== dynamic programming over one number ====================
+[dp.names]
+name = "solve"
+args = "items, ..."
+gives = "..."
+items = "items"
+size = "n"
+steps = "steps"
+
+[dp.knobs.shape.sorted]
+
+[dp.knobs.shape.as-is]
+usual = true
+
+[dp.knobs.choices.compatible]
+re = '\bjobs?\b[^.]{0,80}\b(?:overlap|profit)\b|\bintervals\b[^.\n]{0,40}\boverlap\b'
+needs = { shape = "sorted" }
+
+[dp.knobs.choices.earlier]
+re = '\b(?:increasing|divisible|arithmetic) subsequence\b|\bsubsequence\b[^.\n]{0,40}\bincreasing\b'
+
+[dp.knobs.choices.apart]
+re = '\b(?:cannot|can ?not|not allowed to|no two)\b[^.\n]{0,50}\b(?:adjacent|consecutive|next to each other)\b|\badjacent houses\b'
+
+[dp.knobs.choices.steps]
+re = '\bcoins?\b|\bclimb\b|\bstaircase\b|\bstairs\b|\b1 or 2\b'
+
+[dp.knobs.combine.ways]
+re = '\b(?:number of|how many)(?: \w+){0,2} (?:ways|combinations)\b'
+
+[dp.knobs.combine.fewest]
+re = '\b(?:fewest|minimum|least)\b'
+
+[dp.knobs.combine.most]
+re = '\b(?:maximum|longest|largest|most)\b'
+
+[dp.knobs.record.reached]
+re = '\bor -1\b|\breturn -1\b'
+
+[dp.knobs.record.any]
+re = '\blongest\b'
+
+[dp.knobs.record.last]
+usual = true
+
+# ==================== heap of the k best ====================
+[heap.names]
+name = "solve"
+args = "items, k"
+gives = "..."
+items = "items"
+limit = "k"
+
+[heap.knobs.shape.counts]
+
+[heap.knobs.shape.as-is]
+usual = true
+
+[heap.knobs.record.kth]
+re = '\b(?:the )?k(?:\^?th|-th) (?:largest|smallest|\w+est)\b'
+
+[heap.knobs.record.all]
+re = '\bthe k (?:most|closest|largest|smallest|\w+est)\b'

@@ -16,7 +16,8 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, OrderedDict, defaultdict, deque
 from functools import cache
 from heapq import heapify, heappop, heappush
-from math import inf
+from itertools import accumulate
+from math import ceil, inf
 """
 
 

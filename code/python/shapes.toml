@@ -1,0 +1,53 @@
+# How to bring the input of a problem to the form it needs. Which form: shape in kb/recipes.toml.
+# The last line is the value, the build shows it for the sample in kb/shapes.toml. Arguments are called as in kb/tests.toml.
+
+15 = "sorted(nums)"
+49 = '{word: "".join(sorted(word)) for word in words}'
+56 = "sorted(intervals)"
+125 = "[c.lower() for c in s if c.isalnum()]"
+128 = "set(nums)"
+200 = "{(r, c): v for r, row in enumerate(grid) for c, v in enumerate(row)}"
+238 = "[(math.prod(nums[:i]), math.prod(nums[i + 1:])) for i in range(len(nums))]"
+303 = "list(accumulate(nums, initial=0))"
+347 = "dict(Counter(nums))"
+378 = '''
+fits = lambda value: sum(bisect_right(row, value) for row in matrix) >= k
+[fits(value) for value in range(matrix[0][0], matrix[-1][-1] + 1)]
+'''
+435 = "sorted(intervals)"
+560 = "list(accumulate(nums, initial=0))"
+994 = "{(r, c): v for r, row in enumerate(grid) for c, v in enumerate(row)}"
+1235 = "sorted(zip(end, start, profit))"
+
+207 = '''
+opens = defaultdict(list)
+for after, before in prerequisites:
+    opens[before].append(after)
+dict(opens)
+'''
+253 = '''
+starts = [(start, 1) for start, end in intervals]
+ends = [(end, -1) for start, end in intervals]
+sorted(starts + ends)
+'''
+743 = '''
+roads = defaultdict(list)
+for a, b, time in times:
+    roads[a].append((b, time))
+dict(roads)
+'''
+875 = '''
+fits = lambda speed: sum(ceil(pile / speed) for pile in piles) <= h
+[fits(speed) for speed in range(1, max(piles) + 1)]
+'''
+1011 = '''
+def fits(most):
+    used, load = 1, 0
+    for weight in weights:
+        if load + weight > most:
+            used, load = used + 1, 0
+        load += weight
+    return used <= days
+
+[fits(most) for most in range(max(weights), sum(weights) + 1)]
+'''

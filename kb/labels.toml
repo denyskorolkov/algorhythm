@@ -1,4 +1,4 @@
-# What the knobs SHOULD be, set by hand, to measure how well phrases turn them. Only numbers and values, no statements.
+# What the knobs SHOULD be, set by AI models from memory, not double-checked, to measure how well phrases turn them. Only numbers and values, no statements.
 # One string per LeetCode problem with the tag Sliding Window: a value for every knob in the order of kb/engines.toml.
 # "-" = none of our values is right, the engine has no such value yet. Then the best thing a phrase can do is stay silent.
 # Labels of the unseen problems (number divisible by 4) were set from the problem titles, before their texts were searched.
@@ -150,3 +150,95 @@
 3208 = "- size - one"
 3364 = "- - - -"
 3420 = "- - count one"
+
+# ---------- other engines: unseen problems only ----------
+# Up to 8 per engine, picked at random among those where the detector names the right pattern.
+# Labelled by a second reader who had not seen the phrases.
+
+[hash]
+760 = "as-is same -"
+884 = "as-is same -"
+1224 = "as-is same -"
+1744 = "- - -"
+2168 = "- - -"
+2268 = "as-is same -"
+2716 = "as-is same -"
+3356 = "- - -"
+
+[stack]
+224 = "- -"
+736 = "- -"
+856 = "- -"
+1096 = "- -"
+1896 = "- -"
+1944 = "greater -"
+2116 = "- -"
+2216 = "- -"
+
+[intervals]
+252 = "apart -"
+1288 = "- -"
+
+[two-pointers]
+80 = "- - - -"
+88 = "- - - -"
+532 = "- - - -"
+680 = "as-is once both -"
+844 = "- - - -"
+1616 = "as-is - both -"
+2108 = "as-is - both verdict"
+2824 = "sorted once sum -"
+
+[binary-search]
+4 = "places - -"
+744 = "places - -"
+852 = "places - edge"
+1060 = "places - -"
+1064 = "places - found"
+2040 = "- rank edge"
+2064 = "rates pieces edge"
+2540 = "places reached -"
+
+[bfs]
+864 = "cells unseen root -"
+1020 = "cells unseen marked -"
+1992 = "cells unseen each -"
+2204 = "arrows unseen marked -"
+2360 = "arrows unseen each -"
+2492 = "arrows unseen root -"
+2608 = "arrows unseen - -"
+2812 = "cells unseen marked -"
+
+[dfs]
+100 = "root"
+404 = "root"
+536 = "-"
+988 = "-"
+1644 = "root"
+1740 = "through"
+2368 = "root"
+3004 = "-"
+
+[backtracking]
+40 = "later over sum"
+140 = "- none -"
+216 = "later over -"
+816 = "- - -"
+1240 = "- - -"
+1980 = "- none -"
+2152 = "- none -"
+3376 = "- none -"
+
+[dp]
+792 = "- - - -"
+1872 = "- - most last"
+2400 = "as-is - ways -"
+3176 = "as-is - most any"
+3180 = "- - most -"
+3316 = "as-is - most last"
+3444 = "as-is - - last"
+3472 = "as-is - most last"
+
+[heap]
+480 = "- -"
+692 = "counts all"

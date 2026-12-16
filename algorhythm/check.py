@@ -47,7 +47,7 @@ def needed():
         out[f"page.{key}"] = None
     words = {"patterns": (kb.patterns(), ("name", "gist", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
-             "sets": (kb.sets(), ("name", "credit"))}
+             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives"))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
     out |= {f"problems.{p['lc']}": None for p in kb.problems()}
@@ -120,6 +120,8 @@ def code_problems(code=None):
         have |= {f"{e}.{knob}.{value}" for e, engine in kit["engines"].items() for knob, vs in engine.items() if isinstance(vs, dict) for value in vs}
         out += [f"{name}: no engine part {part}" for part in sorted(parts - have)]
         out += [f"{name}: nobody uses engine part {part}" for part in sorted(have - parts)]
+        out += [f"{name}: no shape for {lc}" for lc in sorted(kb.samples().keys() - kit["shapes"].keys(), key=int)]
+        out += [f"{name}: nobody uses shape {lc}" for lc in sorted(kit["shapes"].keys() - kb.samples().keys(), key=int)]
         out += [f"{name}: no solution for {lc}" for lc in sorted(numbers - kit["solutions"].keys())]
         out += [f"{name}: nobody uses solution {lc}" for lc in sorted(kit["solutions"].keys() - numbers)]
         out += [f"{name}: language.toml has no {field}" for field in ("name", "indent", "stub") if not kit.get(field)]

@@ -11,7 +11,7 @@ import json
 import re
 import shutil
 
-from . import detect, kb, traces
+from . import detect, kb, shapes, traces
 
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
@@ -23,6 +23,7 @@ def data(root=kb.ROOT):
         "patterns": kb.patterns(), "families": kb.families(), "markers": kb.markers(),
         "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(), "tests": kb.tests(),
         "engines": kb.engines(), "recipes": kb.recipes(), "exceptions": kb.exceptions(),
+        "shapes": kb.shapes(), "views": shapes.views(), "ladder": {lc: {k: row[k] for k in ("steps", "tried")} for lc, row in kb.ladder().items()}, "freedom": kb.freedom(),
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
         "lang": kb.languages(root), "code": kb.code(root), "sets": list(sets),

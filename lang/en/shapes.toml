@@ -1,0 +1,51 @@
+# The form the input takes before the solution. name, when = how to see that it is needed, gives = what becomes easy.
+
+[as-is]
+name = "Take it as it is"
+when = "The input already has the form the code works with."
+gives = "Nothing to prepare, start with the pattern."
+
+[sorted]
+name = "Sort it"
+when = "The answer does not change if you shuffle the items, and you keep looking for a neighbor: the closest, the next, the one that overlaps."
+gives = "Everyone you must compare with now stands next to you."
+
+[events]
+name = "A list of events"
+when = "Something starts and ends, and the question is how many run at once."
+gives = "Each interval falls apart into +1 and −1, and a running sum answers."
+
+[prefix]
+name = "Sums from the start"
+when = "The question is about the total of a piece, and pieces overlap."
+gives = "Any piece is now the difference of two numbers."
+
+[counts]
+name = "Count how many of each"
+when = "What matters is how often a value occurs, not where."
+gives = "The array shrinks to pairs: a value and its count."
+
+[canon]
+name = "One look for equal things"
+when = "Different inputs must count as equal: another order of letters, another case, extra signs."
+gives = "Equal things now look the same, and a plain comparison works."
+
+[lookup]
+name = "A set of what is there"
+when = "Neither order nor repeats matter, and you keep asking: is this value there?"
+gives = "Each question takes one step instead of a pass."
+
+[arrows]
+name = "Who points to whom"
+when = "The input is a list of pairs: from here to there, this before that."
+gives = "All neighbors of a node are at hand, and it is an ordinary traversal."
+
+[cells]
+name = "A grid as a graph"
+when = "Cells touch each other, and something spreads or joins."
+gives = "A cell is a node, the cells around it are neighbors. A cell outside the grid is simply not there."
+
+[answers]
+name = "A row of no…no, yes…yes"
+when = "You are asked for the smallest (or largest) number that works, and checking one number is easy."
+gives = "The problem turns into finding the first “yes”, and that is binary search."

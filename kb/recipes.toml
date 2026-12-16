@@ -1,5 +1,7 @@
 # A problem = an engine + one value for every knob. Section = LeetCode number.
 # names       what the statement calls the things the engine works with. Only what the code needs.
+# shape       the form the input must take first (kb/shapes.toml). Left out = the input is fine as it is.
+# parts       what the solution is made of: a form, or a smaller problem by its number
 # exception   true: the problem looks like this engine but does not come down to it. The reason is in lang/*/recipes.toml.
 #
 # A test glues the code of every recipe together and runs it against kb/tests.toml.
@@ -20,6 +22,7 @@ knobs = { remember = "counts", shrink = "distinct", record = "longest", passes =
 names = { items = "fruits", limit = "2" }
 
 [992]
+parts = [904, 904]
 engine = "window"
 knobs = { remember = "counts", shrink = "distinct", record = "count", passes = "difference" }
 names = { items = "nums", limit = "k" }
@@ -31,4 +34,273 @@ names = { items = "s", sample = "p" }
 
 [239]
 engine = "window"
+exception = true
+
+# ---------- other families ----------
+[217]
+engine = "hash"
+knobs = { shape = "as-is", ask = "same", record = "any" }
+names = { items = "nums" }
+
+[1]
+engine = "hash"
+knobs = { shape = "as-is", ask = "rest", record = "pair" }
+names = { items = "nums", target = "target" }
+
+[560]
+engine = "hash"
+knobs = { shape = "prefix", ask = "earlier", record = "count" }
+names = { items = "nums", limit = "k" }
+shape = "prefix"
+parts = ["prefix", 1]
+
+[49]
+engine = "hash"
+knobs = { shape = "as-is", ask = "sign", record = "groups" }
+names = { items = "words" }
+shape = "canon"
+parts = ["canon", 217]
+
+[739]
+engine = "stack"
+knobs = { wait = "greater", record = "distance" }
+names = { items = "temperatures" }
+
+[84]
+engine = "stack"
+knobs = { wait = "smaller", record = "area" }
+names = { items = "heights" }
+
+[56]
+engine = "intervals"
+knobs = { touch = "together", overlap = "merge" }
+names = { items = "intervals" }
+shape = "sorted"
+parts = ["sorted"]
+
+[435]
+engine = "intervals"
+knobs = { touch = "apart", overlap = "remove" }
+names = { items = "intervals" }
+shape = "sorted"
+parts = ["sorted"]
+
+[167]
+engine = "two-pointers"
+knobs = { shape = "as-is", walk = "once", move = "sum", record = "pair" }
+names = { items = "numbers", target = "target" }
+
+[15]
+engine = "two-pointers"
+knobs = { shape = "sorted", walk = "inside", move = "sum", record = "all" }
+names = { items = "nums", target = "0" }
+shape = "sorted"
+parts = ["sorted", 167]
+
+[11]
+engine = "two-pointers"
+knobs = { shape = "as-is", walk = "once", move = "lower", record = "best" }
+names = { items = "heights" }
+
+[125]
+engine = "two-pointers"
+knobs = { shape = "canon", walk = "once", move = "both", record = "verdict" }
+names = { items = "s" }
+shape = "canon"
+parts = ["canon"]
+
+[704]
+engine = "binary-search"
+knobs = { range = "places", ok = "reached", record = "found" }
+names = { items = "nums", target = "target" }
+
+[875]
+engine = "binary-search"
+knobs = { range = "rates", ok = "pieces", record = "edge" }
+names = { items = "piles", limit = "h" }
+shape = "answers"
+parts = ["answers", 704]
+
+[1011]
+engine = "binary-search"
+knobs = { range = "loads", ok = "parts", record = "edge" }
+names = { items = "weights", limit = "days" }
+shape = "answers"
+parts = ["answers", 704]
+
+[378]
+engine = "binary-search"
+knobs = { range = "corners", ok = "rank", record = "edge" }
+names = { items = "matrix", limit = "k" }
+shape = "answers"
+parts = ["answers", 704]
+
+[102]
+engine = "bfs"
+knobs = { next = "children", enter = "exists", begin = "root", record = "layers" }
+names = { items = "root" }
+
+[994]
+engine = "bfs"
+knobs = { next = "cells", enter = "unseen", begin = "marked", record = "steps" }
+names = { items = "grid" }
+shape = "cells"
+parts = ["cells", 102]
+
+[200]
+engine = "bfs"
+knobs = { next = "cells", enter = "unseen", begin = "each", record = "groups" }
+names = { items = "grid" }
+shape = "cells"
+parts = ["cells", 102]
+
+[207]
+engine = "bfs"
+knobs = { next = "arrows", enter = "ready", begin = "free", record = "taken" }
+names = { items = "prerequisites", limit = "n" }
+shape = "arrows"
+parts = ["arrows", 102]
+
+[104]
+engine = "dfs"
+knobs = { record = "root" }
+names = { items = "root" }
+
+[543]
+engine = "dfs"
+knobs = { record = "through" }
+names = { items = "root" }
+
+[78]
+engine = "backtracking"
+knobs = { choices = "later", prune = "none", record = "every" }
+names = { items = "nums" }
+
+[39]
+engine = "backtracking"
+knobs = { choices = "again", prune = "over", record = "sum" }
+names = { items = "candidates", target = "target" }
+
+[797]
+engine = "backtracking"
+knobs = { choices = "arrows", prune = "none", record = "last" }
+names = { items = "graph" }
+
+[22]
+engine = "backtracking"
+knobs = { choices = "brackets", prune = "balance", record = "full" }
+names = { limit = "n" }
+
+[70]
+engine = "dp"
+knobs = { shape = "as-is", choices = "steps", combine = "ways", record = "last" }
+names = { size = "n", steps = "[1, 2]" }
+
+[322]
+engine = "dp"
+knobs = { shape = "as-is", choices = "steps", combine = "fewest", record = "reached" }
+names = { size = "amount", steps = "coins" }
+
+[198]
+engine = "dp"
+knobs = { shape = "as-is", choices = "apart", combine = "most", record = "last" }
+names = { items = "nums" }
+
+[1235]
+engine = "dp"
+knobs = { shape = "sorted", choices = "compatible", combine = "most", record = "last" }
+names = {}
+shape = "sorted"
+parts = ["sorted", 704, 198]
+
+[300]
+engine = "dp"
+knobs = { shape = "as-is", choices = "earlier", combine = "most", record = "any" }
+names = { items = "nums" }
+
+[215]
+engine = "heap"
+knobs = { shape = "as-is", record = "kth" }
+names = { items = "nums", limit = "k" }
+
+[347]
+engine = "heap"
+knobs = { shape = "counts", record = "all" }
+names = { items = "nums", limit = "k" }
+shape = "counts"
+parts = ["counts", 215]
+
+# ---------- problems that do not come down to an engine, the reasons are in lang/*/recipes.toml ----------
+[128]
+engine = "hash"
+exception = true
+shape = "lookup"
+parts = ["lookup"]
+
+[138]
+engine = "hash"
+exception = true
+
+[238]
+engine = "prefix"
+exception = true
+shape = "prefix"
+parts = ["prefix"]
+
+[303]
+engine = "prefix"
+exception = true
+shape = "prefix"
+parts = ["prefix"]
+
+[20]
+engine = "stack"
+exception = true
+
+[253]
+engine = "intervals"
+exception = true
+shape = "events"
+parts = ["events"]
+
+[206]
+engine = "linked"
+exception = true
+
+[141]
+engine = "linked"
+exception = true
+
+[743]
+engine = "bfs"
+exception = true
+shape = "arrows"
+parts = ["arrows"]
+
+[54]
+engine = "matrix"
+exception = true
+
+[48]
+engine = "matrix"
+exception = true
+
+[289]
+engine = "matrix"
+exception = true
+
+[516]
+engine = "dp"
+exception = true
+
+[295]
+engine = "heap"
+exception = true
+
+[146]
+engine = "design"
+exception = true
+
+[307]
+engine = "design"
 exception = true

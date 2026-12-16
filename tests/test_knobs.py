@@ -26,10 +26,20 @@ def passes(lc, **turned):
 
 
 class Data(unittest.TestCase):
-    def test_every_window_problem_has_a_recipe_or_a_reason(self):
-        window = {str(p["lc"]) for p in kb.problems() if p["main"] == "window"}
-        self.assertLessEqual(window, set(RECIPES))
-        self.assertLessEqual(set(RECIPES) | set(kb.exceptions()), set(TEXT))
+    def test_every_problem_has_a_recipe_or_a_reason(self):
+        self.assertEqual(set(RECIPES) | set(kb.exceptions()), set(TEXT))
+        self.assertFalse(set(RECIPES) & set(kb.exceptions()))
+
+    def test_every_value_of_every_knob_is_used(self):
+        """A value without a problem is a guess nobody has run."""
+        for name, engine in ENGINES.items():
+            for i, (knob, values) in enumerate(engine["knobs"].items()):
+                self.assertEqual({r["knobs"][knob] for r in RECIPES.values() if r["engine"] == name}, set(values), f"{name} {knob}")
+
+    def test_a_form_is_named_the_same_in_both_places(self):
+        for lc, r in RECIPES.items():
+            if "shape" in r["knobs"]:
+                self.assertEqual(r["knobs"]["shape"], r.get("shape") if r.get("shape") in ENGINES[r["engine"]]["knobs"]["shape"] else "as-is", lc)
 
     def test_recipes_turn_every_knob_to_a_known_value(self):
         for lc, r in RECIPES.items():
@@ -55,7 +65,8 @@ class Data(unittest.TestCase):
                 for value, values in zip(line.split(), ENGINES[name]["knobs"].values(), strict=True):
                     self.assertIn(value, {*values, "-"}, lc)
         for lc, r in RECIPES.items():
-            self.assertEqual(kb.labels()[r["engine"]][lc].split(), list(r["knobs"].values()), lc)
+            if r["engine"] == "window":                        # the other engines are labelled on unseen problems only
+                self.assertEqual(kb.labels()["window"][lc].split(), list(r["knobs"].values()), lc)
 
 
 class Code(unittest.TestCase):
@@ -75,6 +86,16 @@ class Code(unittest.TestCase):
         self.assertFalse(passes("904", shrink="repeat"))
         self.assertFalse(passes("992", passes="one"))
         self.assertFalse(passes("209", record="longest"))
+        self.assertFalse(passes("560", shape="as-is"))
+        self.assertFalse(passes("84", wait="greater"))
+        self.assertFalse(passes("435", touch="together"))
+        self.assertFalse(passes("11", move="both"))
+        self.assertFalse(passes("1011", range="rates"))
+        self.assertFalse(passes("207", enter="unseen"))
+        self.assertFalse(passes("543", record="root"))
+        self.assertFalse(passes("39", choices="later"))
+        self.assertFalse(passes("322", combine="ways"))
+        self.assertFalse(passes("347", record="kth"))
 
     def test_every_code_language_can_glue_every_recipe(self):
         for kit in CODE:
@@ -91,8 +112,8 @@ class Code(unittest.TestCase):
 
 
 class Reading(unittest.TestCase):
-    def read(self, text):
-        return {knob: (got["value"], got["how"]) for knob, got in knobs.tune(text, ENGINES["window"]).items()}
+    def read(self, text, engine="window"):
+        return {knob: (got["value"], got["how"]) for knob, got in knobs.tune(text, ENGINES[engine]).items()}
 
     def test_longest_and_shortest_turn_the_same_knob_differently(self):
         self.assertEqual(self.read("the longest substring")["record"], ("longest", "phrase"))
@@ -108,13 +129,17 @@ class Reading(unittest.TestCase):
 
     def test_phrases_never_contradict_our_recipes(self):
         for lc, r in RECIPES.items():
-            for knob, (value, _) in self.read(TEXT[lc]).items():
+            for knob, (value, _) in self.read(TEXT[lc], r["engine"]).items():
                 self.assertEqual(value, r["knobs"][knob], f"{lc} {knob}")
+
+
+def family(lc):
+    return {n: r for n, r in RECIPES.items() if r["engine"] == RECIPES[lc]["engine"]}
 
 
 class Neighbours(unittest.TestCase):
     def near(self, lc):
-        return knobs.neighbours(ENGINES["window"], RECIPES[lc]["knobs"], RECIPES, lc)
+        return knobs.neighbours(ENGINES[RECIPES[lc]["engine"]], RECIPES[lc]["knobs"], family(lc), lc)
 
     def test_the_closest_comes_first(self):
         self.assertEqual(self.near("3")[0], ("904", ["shrink"]))
@@ -132,25 +157,27 @@ class Page(unittest.TestCase):
         texts = ["", *TEXT.values()] + ([r["text"] for r in corpus.load()] if CACHE.exists() else [])
         js = """
             const K = require(process.argv[1]), D = JSON.parse(require("fs").readFileSync(0, "utf8"));
-            const engine = D.engines.window, parts = D.kit.engines.window;
+            const own = (name) => Object.fromEntries(Object.entries(D.recipes).filter(([, r]) => r.engine === name));
             const glue = (r, lc, kit) => K.assemble(kit.engines[r.engine], r.knobs, K.namesFor(D.engines[r.engine], r, D.tests[lc], kit));
+            const each = (f) => Object.fromEntries(Object.entries(D.engines).map(([name, engine]) => [name, f(name, engine)]));
             console.log(JSON.stringify({
-              read: D.texts.map((t) => K.tune(t, engine)),
+              read: each((name, engine) => D.texts.map((t) => K.tune(t, engine))),
               code: Object.values(D.code).map((kit) => Object.entries(D.recipes).map(([lc, r]) => glue(r, lc, kit))),
-              blank: K.assemble(parts, {}, engine.names),
-              near: Object.entries(D.recipes).map(([lc, r]) => K.neighbours(engine, r.knobs, D.recipes, lc)),
-              far: K.neighbours(engine, {}, D.recipes)}));"""
-        parts = CODE["python"]["engines"]["window"]
-        given = {"engines": ENGINES, "code": CODE, "kit": CODE["python"], "recipes": RECIPES, "tests": TESTS, "texts": texts}
+              blank: Object.values(D.code).map((kit) => each((name, engine) => K.assemble(kit.engines[name], {}, engine.names))),
+              near: Object.entries(D.recipes).map(([lc, r]) => K.neighbours(D.engines[r.engine], r.knobs, own(r.engine), lc)),
+              far: each((name, engine) => K.neighbours(engine, {}, own(name)))}));"""
+        given = {"engines": ENGINES, "code": CODE, "recipes": RECIPES, "tests": TESTS, "texts": texts}
         out = subprocess.run([NODE, "-e", js, str(kb.ROOT / "web" / "knobs.js")], input=json.dumps(given),
                              capture_output=True, text=True, check=True)
-        plain, engine = lambda v: json.loads(json.dumps(v)), ENGINES["window"]
-        self.assertEqual(json.loads(out.stdout), plain({
-            "read": [knobs.tune(t, engine) for t in texts],
-            "code": [[glued(lc, kit) for lc in sorted(RECIPES, key=int)] for kit in CODE],
-            "blank": knobs.assemble(parts, {}, engine["names"]),
-            "near": [self.near(lc) for lc in sorted(RECIPES, key=int)],
-            "far": knobs.neighbours(engine, {}, RECIPES)}))
+        plain, order = lambda v: json.loads(json.dumps(v)), sorted(RECIPES, key=int)
+        want, got = plain({
+            "read": {name: [knobs.tune(t, engine) for t in texts] for name, engine in ENGINES.items()},
+            "code": [[glued(lc, kit) for lc in order] for kit in CODE],
+            "blank": [{name: knobs.assemble(kit["engines"][name], {}, engine["names"]) for name, engine in ENGINES.items()} for kit in CODE.values()],
+            "near": [self.near(lc) for lc in order],
+            "far": {name: knobs.neighbours(engine, {}, {lc: r for lc, r in RECIPES.items() if r["engine"] == name}) for name, engine in ENGINES.items()}}), json.loads(out.stdout)
+        for part in want:
+            self.assertTrue(got[part] == want[part], part)
 
     near = Neighbours.near
 

@@ -50,11 +50,11 @@ class Missing(unittest.TestCase):
 
     def test_a_lost_string_is_noticed(self):
         del self.languages["ru"]["page"]["read"]["title"]
-        del self.languages["en"]["patterns"]["hash"]["knobs"][1]
+        del self.languages["en"]["patterns"]["prefix"]["knobs"][1]
         del self.languages["en"]["runs"]["hash"]["hit"]
         del self.languages["ru"]["inputs"]["200"]
         self.assertEqual(check.language_problems(self.languages),
-                         ["en: no patterns.hash.knobs.1", "en: no runs.hash.hit", "ru: no inputs.200", "ru: no page.read.title"])
+                         ["en: no patterns.prefix.knobs.1", "en: no runs.hash.hit", "ru: no inputs.200", "ru: no page.read.title"])
 
     def test_an_extra_string_and_a_wrong_hole_are_noticed(self):
         self.languages["ru"]["page"]["read"]["old"] = "лишняя"

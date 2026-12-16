@@ -1,12 +1,11 @@
 # invariant = what stays true after every step. check = the question to ask before trusting the pattern.
-# knobs = what changes from problem to problem. The window has none here: its knobs live in engines.toml.
+# knobs = what changes from problem to problem. A pattern with an engine of its own has none here: its knobs live in engines.toml.
 
 [hash]
 name = "Hash map"
 gist = "Remember what you saw and ask in O(1)"
 invariant = "The memory holds every element to the left of the current one, and nothing else."
 check = "Is one question to the memory enough to learn the answer for x?"
-knobs = ["what to store: the value, the index or a counter", "what to ask for: x itself, target − x, a group key"]
 
 [prefix]
 name = "Prefix sum"
@@ -20,14 +19,12 @@ name = "Monotonic stack"
 gist = "The stack holds those still waiting for an answer"
 invariant = "The values in the stack are monotonic, and none of them has an answer yet."
 check = "Does a new element answer everyone weaker than it at once?"
-knobs = ["direction: decreasing for “next greater”, increasing for “next smaller”", "what to record on pop: a distance, a value, an area"]
 
 [intervals]
 name = "Intervals"
 gist = "Sort, then compare only with the last one"
 invariant = "Every interval before the last kept one has ended and will never overlap anything again."
 check = "After sorting, is it enough to look at one neighbor?"
-knobs = ["sorting: by start to merge, by end to choose", "what to do on overlap: merge, drop, count"]
 
 [linked]
 name = "Linked list"
@@ -41,7 +38,6 @@ name = "Two pointers"
 gist = "Order replaces memory"
 invariant = "The answer, if there is one, lies between l and r: everything thrown out is surely worse."
 check = "Does the comparison tell you which of the two pointers to move?"
-knobs = ["where to start: from both ends or both on the left", "the rule: which one to move and why it is hopeless"]
 
 [window]
 name = "Sliding window"
@@ -54,21 +50,18 @@ name = "Binary search"
 gist = "Find the first “yes” in a row of no…no, yes…yes"
 invariant = "The boundary between “no” and “yes” is always inside [lo, hi]."
 check = "If x works, does every larger x work too?"
-knobs = ["where to search: indexes or the answers themselves", "what ok(x) means"]
 
 [bfs]
 name = "BFS"
 gist = "Layer by layer from the source"
 invariant = "The queue holds nodes at distance d or d + 1, the closer ones in front."
 check = "Do all steps cost the same?"
-knobs = ["the sources: one or many at once", "who the neighbors are", "what to count: layers, nodes, the first arrival"]
 
 [dfs]
 name = "DFS"
 gist = "The answer of a node is built from the answers of its children"
 invariant = "When the function returns from a node, its whole subtree is done."
 check = "Is one number from each child enough for the parent?"
-knobs = ["what to return for an empty node", "how to combine the children", "whether you need a global answer on the side"]
 
 [topo]
 name = "Topological sort"
@@ -82,7 +75,6 @@ name = "Backtracking"
 gist = "Choose, go deeper, undo"
 invariant = "After coming back from a branch, path is exactly what it was before it."
 check = "Do they ask for the variants themselves, and is the input tiny?"
-knobs = ["when to record", "where to start the loop", "what to cut off early"]
 
 [matrix]
 name = "Matrix"
@@ -96,14 +88,12 @@ name = "Dynamic programming"
 gist = "Brute force that never solves anything twice"
 invariant = "All smaller subproblems are solved, and their answers will not change."
 check = "Is the answer built from the answers to smaller problems of the same kind?"
-knobs = ["what dp[i] means", "the transition", "the base case"]
 
 [heap]
 name = "Heap"
 gist = "Keep the k best, with the weakest on top"
 invariant = "The heap holds the k best of everything seen so far, the worst of them on top."
 check = "Do you need only the extreme one each time, not the whole order?"
-knobs = ["the key to compare by", "the size: k or everything", "a minus sign to flip largest and smallest"]
 
 [design]
 name = "Design"

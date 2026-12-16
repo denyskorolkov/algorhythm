@@ -66,8 +66,23 @@ def cases(text):
             for line in text.strip().splitlines()]
 
 
+def shapes():
+    """{"sorted": {re, tag, free}}: the forms an input can take."""
+    return {name: rule for name, rule in _toml(KB / "shapes.toml").items() if name != "samples"}
+
+
+def samples():
+    return _toml(KB / "shapes.toml")["samples"]
+
+
 def engines():
-    return _toml(KB / "engines.toml")
+    """The knob `shape` takes its phrases from kb/shapes.toml."""
+    found, forms = _toml(KB / "engines.toml"), shapes()
+    for engine in found.values():
+        for value, rule in engine["knobs"].get("shape", {}).items():
+            if value in forms:
+                rule["re"] = forms[value]["re"]
+    return found
 
 
 def recipes():
@@ -78,6 +93,16 @@ def recipes():
 def exceptions():
     """{"239": {engine}}: problems that look like an engine and do not come down to it."""
     return {lc: r for lc, r in _toml(KB / "recipes.toml").items() if r.get("exception")}
+
+
+def ladder():
+    """{"3": {steps, idle, tried}}, counted by algorhythm/ladder.py"""
+    return _json("ladder")
+
+
+def freedom():
+    """{"3": {order, copies}}, counted by algorhythm/ladder.py"""
+    return _json("freedom")
 
 
 def labels():
@@ -100,7 +125,7 @@ def languages(root=ROOT):
 
 
 def code(root=ROOT):
-    """{name: {name, engine, stub, run, skeletons, engines, solutions}}: every code language."""
+    """{name: {name, engine, stub, run, skeletons, engines, shapes, solutions}}: every code language."""
     out = {}
     for name in _folders(root / "code", "python"):
         home = root / "code" / name
@@ -108,6 +133,7 @@ def code(root=ROOT):
         out[name] = _toml(home / "language.toml") | {
             "skeletons": {k: v.strip("\n") for k, v in _toml(home / "skeletons.toml").items()},
             "engines": _toml(home / "engines.toml") if (home / "engines.toml").exists() else {},
+            "shapes": {k: v.strip("\n") for k, v in _toml(home / "shapes.toml").items()} if (home / "shapes.toml").exists() else {},
             "solutions": {int(f.name[:4]): f.read_text(encoding="utf-8") for f in sorted((home / "solutions").glob("[0-9]*"))},
             "run": run.read_text(encoding="utf-8") if run else ""}
     return out

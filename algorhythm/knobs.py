@@ -82,20 +82,27 @@ def neighbours(engine, chosen, recipes, me=None):
     return sorted(out, key=lambda pair: (len(pair[1]), int(pair[0])))
 
 
-def score(rows, name="window"):
+def score(rows, name="window", usual=True):
     """Phrases against labels set by hand. For every knob:
     right, wrong, silent   problems where one of our values is the answer
-    hush, false            problems where none of them is: the phrases kept quiet, or turned the knob anyway"""
+    hush, false            problems where none of them is: the phrases kept quiet, or turned the knob anyway
+    usual=False leaves out the values nobody asked for: only what a phrase said counts."""
     engine, labels = kb.engines()[name], kb.labels()[name]
     out = {knob: Counter() for knob in engine["knobs"]}
     for row in rows:
         if str(row["id"]) not in labels:
             continue
-        got = tune(row["text"], engine)
+        got = {knob: g for knob, g in tune(row["text"], engine).items() if usual or g["how"] != "usual"}
         for knob, want in zip(engine["knobs"], labels[str(row["id"])].split(), strict=True):
             have = got.get(knob, {}).get("value")
             out[knob][("false" if have else "hush") if want == "-" else "silent" if not have else "right" if have == want else "wrong"] += 1
     return {knob: {k: c[k] for k in ("right", "wrong", "silent", "hush", "false")} for knob, c in out.items()}
+
+
+def whole(name):
+    """[problems whose every knob has a right value in our code, all labelled problems] of an engine"""
+    lines = [line.split() for line in kb.labels()[name].values()]
+    return [sum("-" not in line for line in lines), len(lines)]
 
 
 def main():

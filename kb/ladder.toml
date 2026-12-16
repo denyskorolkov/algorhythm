@@ -1,0 +1,237 @@
+# The smallest inputs of every problem, for algorhythm/ladder.py. Section = LeetCode number.
+#
+# args     one entry per argument, the first values are the simplest:
+#            { of = [1, 2] }                      one of these
+#            { list = [0, 1], upto = 4 }          every list of these up to that length (from = 1: not empty)
+#            { text = "ab", upto = 4 }            every string of these letters
+#            { grid = [0, 1], rows = 2, cols = 3 }
+#            { tree = 4 }                         every binary tree of up to 4 nodes
+# calls    instead of args, for design problems: the first call, then every sequence of these
+# where    a Python condition: which inputs the statement allows
+# shuffle  arguments whose items may trade places (together, if there are several): is the answer still the same?
+
+[3]
+args = [{ text = "abc", upto = 4 }]
+shuffle = [0]
+
+[560]
+args = [{ list = [0, 1, -1], upto = 4, from = 1 }, { of = [0, 1] }]
+shuffle = [0]
+
+[209]
+args = [{ list = [1, 2, 3], upto = 4, from = 1 }, { of = [1, 2, 3, 4, 5] }]
+shuffle = [0]
+
+[300]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }]
+shuffle = [0]
+
+[1]
+args = [{ list = [0, 1, 2, 3], upto = 4, from = 2 }, { of = [0, 1, 2, 3] }]
+where = "sum(nums[i] + nums[j] == target for i in range(len(nums)) for j in range(i)) == 1"
+shuffle = [0]
+
+[167]
+args = [{ list = [0, 1, 2, 3], upto = 4, from = 2 }, { of = [0, 1, 2, 3, 4] }]
+where = "numbers == sorted(numbers) and sum(numbers[i] + numbers[j] == target for i in range(len(numbers)) for j in range(i)) == 1"
+
+[15]
+args = [{ list = [0, 1, -1], upto = 5, from = 3 }]
+shuffle = [0]
+
+[11]
+args = [{ list = [1, 2, 3], upto = 4, from = 2 }]
+shuffle = [0]
+
+[20]
+args = [{ text = "()[]", upto = 4, from = 1 }]
+shuffle = [0]
+
+[22]
+args = [{ of = [1, 2, 3] }]
+
+[739]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }]
+shuffle = [0]
+
+[84]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }]
+shuffle = [0]
+
+[704]
+args = [{ list = [0, 1, 2, 3], upto = 4, from = 1 }, { of = [0, 1, 2, 3] }]
+where = "nums == sorted(set(nums))"
+
+[128]
+args = [{ list = [0, 1, 2, 3], upto = 4 }]
+shuffle = [0]
+
+[875]
+args = [{ list = [1, 2, 3, 4], upto = 3, from = 1 }, { of = [1, 2, 3, 4, 5] }]
+where = "len(piles) <= h"
+shuffle = [0]
+
+[1011]
+args = [{ list = [1, 2, 3], upto = 4, from = 1 }, { of = [1, 2, 3] }]
+where = "days <= len(weights)"
+shuffle = [0]
+
+[56]
+args = [{ list = [[0, 1], [0, 2], [1, 2], [0, 3], [2, 3]], upto = 3, from = 1 }]
+shuffle = [0]
+
+[435]
+args = [{ list = [[0, 1], [0, 2], [1, 2], [0, 3], [2, 3]], upto = 3, from = 1 }]
+shuffle = [0]
+
+[1235]
+args = [{ list = [0, 1, 2], upto = 3, from = 1 }, { list = [1, 2, 3], upto = 3, from = 1 }, { list = [1, 2], upto = 3, from = 1 }]
+where = "len(start) == len(end) == len(profit) and all(a < b for a, b in zip(start, end))"
+shuffle = [0, 1, 2]
+
+[253]
+args = [{ list = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]], upto = 3 }]
+shuffle = [0]
+
+[994]
+args = [{ grid = [0, 1, 2], rows = 2, cols = 3 }]
+
+[743]
+args = [{ list = [[1, 2, 1], [1, 2, 3], [2, 1, 1], [1, 3, 1], [1, 3, 3], [2, 3, 1], [3, 2, 1]], upto = 3, from = 0 }, { of = [1, 2, 3] }, { of = [1, 2, 3] }]
+where = "k <= n and all(a <= n and b <= n for a, b, _ in times) and len({(a, b) for a, b, _ in times}) == len(times)"
+shuffle = [0]
+
+[200]
+args = [{ grid = [0, 1], rows = 3, cols = 3 }]
+
+[102]
+args = [{ tree = 4 }]
+
+[104]
+args = [{ tree = 4 }]
+
+[543]
+args = [{ tree = 5 }]
+
+[207]
+args = [{ of = [1, 2, 3] }, { list = [[1, 0], [0, 1], [2, 1], [2, 0], [0, 2]], upto = 3 }]
+where = "all(a < n and b < n for a, b in prerequisites) and len({tuple(p) for p in prerequisites}) == len(prerequisites)"
+shuffle = [1]
+
+[797]
+args = [{ list = [[], [1], [2], [1, 2], [3], [1, 3], [2, 3]], upto = 4, from = 2 }]
+where = "all(i < j < len(graph) for i, to in enumerate(graph) for j in to)"
+
+[78]
+args = [{ list = [1, 2, 3], upto = 3, from = 1 }]
+where = "len(set(nums)) == len(nums)"
+shuffle = [0]
+
+[39]
+args = [{ list = [1, 2, 3], upto = 3, from = 1 }, { of = [1, 2, 3, 4] }]
+where = "len(set(candidates)) == len(candidates)"
+shuffle = [0]
+
+[322]
+args = [{ list = [1, 2, 3], upto = 3, from = 1 }, { of = [0, 1, 2, 3, 4] }]
+where = "len(set(coins)) == len(coins)"
+shuffle = [0]
+
+[70]
+args = [{ of = [1, 2, 3, 4] }]
+
+[198]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }]
+shuffle = [0]
+
+[516]
+args = [{ text = "abc", upto = 5, from = 1 }]
+shuffle = [0]
+
+[125]
+args = [{ text = "aAb,", upto = 4, from = 1 }]
+shuffle = [0]
+
+[215]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }, { of = [1, 2, 3] }]
+where = "k <= len(nums)"
+shuffle = [0]
+
+[378]
+args = [{ list = [[0], [1], [0, 0], [0, 1], [0, 2], [1, 1], [1, 2]], upto = 2, from = 1 }, { of = [1, 2, 3, 4] }]
+where = "all(len(row) == len(matrix) for row in matrix) and k <= len(matrix) ** 2 and all(a <= b for up, down in zip(matrix, matrix[1:]) for a, b in zip(up, down))"
+
+[347]
+args = [{ list = [0, 1, 2], upto = 5, from = 1 }, { of = [1, 2] }]
+where = "k <= len(set(nums)) and len(set(map(nums.count, set(nums)))) == len(set(nums))"
+shuffle = [0]
+
+[217]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }]
+shuffle = [0]
+
+[49]
+args = [{ list = ["a", "b", "ab", "ba"], upto = 3, from = 1 }]
+shuffle = [0]
+
+[239]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }, { of = [1, 2, 3] }]
+where = "k <= len(nums)"
+shuffle = [0]
+
+[992]
+args = [{ list = [0, 1, 2], upto = 4, from = 1 }, { of = [1, 2] }]
+shuffle = [0]
+
+[904]
+args = [{ list = [0, 1, 2], upto = 5, from = 1 }]
+shuffle = [0]
+
+[238]
+args = [{ list = [0, 1, 2], upto = 4, from = 2 }]
+shuffle = [0]
+
+[303]
+calls = [["NumArray", [0]], ["NumArray", [1]], ["NumArray", [0, 1]], ["NumArray", [1, 1]], ["NumArray", [1, 2, 3]]]
+then = [["sum_range", 0, 0], ["sum_range", 0, 1], ["sum_range", 1, 1], ["sum_range", 1, 2]]
+upto = 1
+where = "all(c[2] < len(calls[0][1]) for c in calls[1:])"
+
+[307]
+calls = [["NumArray", [0]], ["NumArray", [1]], ["NumArray", [0, 1]], ["NumArray", [1, 1]], ["NumArray", [1, 2, 3]]]
+then = [["sum_range", 0, 0], ["sum_range", 0, 1], ["sum_range", 1, 1], ["sum_range", 1, 2], ["update", 0, 2], ["update", 1, 2]]
+upto = 2
+where = "all(c[2 if c[0] == 'sum_range' else 1] < len(calls[0][1]) for c in calls[1:])"
+
+[146]
+calls = [["LRUCache", 1], ["LRUCache", 2]]
+then = [["get", 1], ["put", 1, 1], ["put", 1, 2], ["put", 2, 2], ["put", 3, 3], ["get", 2]]
+upto = 5
+
+[295]
+calls = [["MedianFinder"]]
+then = [["add_num", 0], ["add_num", 1], ["add_num", 2], ["find_median"]]
+upto = 5
+where = "all(c != ['find_median'] for c in calls[:2])"
+
+[141]
+args = [{ of = [[[], -1], [[0], -1], [[0], 0], [[0, 1], -1], [[0, 1], 0], [[0, 1], 1], [[0, 1, 2], -1], [[0, 1, 2], 1], [[0, 1, 2, 3], 0]] }]
+
+[206]
+args = [{ list = [0, 1, 2], upto = 3 }]
+
+[138]
+args = [{ of = [[], [[0, "none"]], [[0, 0]], [[0, "none"], [1, "none"]], [[0, 1], [1, "none"]], [[0, "none"], [1, 0]], [[0, 1], [1, 0]]] }]
+
+[54]
+args = [{ of = [[[1]], [[1, 2]], [[1], [2]], [[1, 2], [3, 4]], [[1, 2, 3]], [[1], [2], [3]], [[1, 2, 3], [4, 5, 6]], [[1, 2], [3, 4], [5, 6]], [[1, 2, 3], [4, 5, 6], [7, 8, 9]]] }]
+
+[48]
+args = [{ of = [[[1]], [[1, 2], [3, 4]], [[1, 2, 3], [4, 5, 6], [7, 8, 9]]] }]
+
+[289]
+args = [{ grid = [0, 1], rows = 3, cols = 3 }]
+
+[567]
+args = [{ text = "ab", upto = 4, from = 1 }, { text = "ab", upto = 3, from = 1 }]
+shuffle = [0]

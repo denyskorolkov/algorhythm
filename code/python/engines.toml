@@ -100,3 +100,695 @@ frame = '''
 def <<name>>(<<args>>):
     <<body>>
 '''
+
+# ---------- hash map ----------
+[hash]
+code = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''
+body = '''
+memory = <<shape.start>>
+<<record.start>>
+for i, x in enumerate(<<shape.walk>>):
+    <<record.look>>
+    <<record.keep>>
+<<record.end>>
+'''
+
+[hash.shape.as-is]
+start = "{}"
+walk = "<<items>>"
+
+[hash.shape.prefix]
+start = "{0: 1}"
+walk = "accumulate(<<items>>)"
+
+[hash.shape.blank]
+start = "{}"
+walk = "<<items>>"
+
+[hash.ask.rest]
+key = "<<target>> - x"
+
+[hash.ask.same]
+key = "x"
+
+[hash.ask.earlier]
+key = "x - <<limit>>"
+
+[hash.ask.sign]
+key = '"".join(sorted(x))'
+
+[hash.ask.blank]
+key = "wanted(x)"
+
+[hash.record.pair]
+look = '''
+if <<ask.key>> in memory:
+    return [memory[<<ask.key>>], i]
+'''
+keep = "memory[x] = i"
+
+[hash.record.any]
+look = '''
+if <<ask.key>> in memory:
+    return True
+'''
+keep = "memory[x] = i"
+end = "return False"
+
+[hash.record.count]
+start = "answer = 0"
+look = "answer += memory.get(<<ask.key>>, 0)"
+keep = "memory[x] = memory.get(x, 0) + 1"
+end = "return answer"
+
+[hash.record.groups]
+keep = "memory.setdefault(<<ask.key>>, []).append(x)"
+end = "return list(memory.values())"
+
+[hash.record.blank]
+look = "use(memory, <<ask.key>>)"
+keep = "remember(memory, x)"
+
+# ---------- monotonic stack ----------
+[stack]
+code = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''
+body = '''
+<<record.start>>
+waiting = []
+for i, x in enumerate(<<record.walk>>):
+    while waiting and <<items>>[waiting[-1]] <<wait.sign>> x:
+        j = waiting.pop()
+        <<record.write>>
+    waiting.append(i)
+<<record.end>>
+'''
+
+[stack.wait.greater]
+sign = "<"
+
+[stack.wait.smaller]
+sign = ">="
+
+[stack.wait.blank]
+sign = "<"
+
+[stack.record.distance]
+start = "answer = [0] * len(<<items>>)"
+walk = "<<items>>"
+write = "answer[j] = i - j"
+end = "return answer"
+
+[stack.record.area]
+start = "best = 0"
+walk = "<<items>> + [0]"
+write = '''
+left = waiting[-1] + 1 if waiting else 0
+best = max(best, <<items>>[j] * (i - left))
+'''
+end = "return best"
+
+[stack.record.blank]
+walk = "<<items>>"
+write = "write_down(j, i)"
+
+# ---------- intervals ----------
+[intervals]
+code = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''
+body = '''
+<<items>>.sort()
+<<overlap.start>>
+last = -inf
+for start, end in <<items>>:
+    if start <<touch.sign>> last:
+        <<overlap.clash>>
+    else:
+        last = end
+        <<overlap.fresh>>
+<<overlap.end>>
+'''
+
+[intervals.touch.together]
+sign = "<="
+
+[intervals.touch.apart]
+sign = "<"
+
+[intervals.touch.blank]
+sign = "<"
+
+[intervals.overlap.merge]
+start = "kept = []"
+clash = "last = kept[-1][1] = max(last, end)"
+fresh = "kept.append([start, end])"
+end = "return kept"
+
+[intervals.overlap.remove]
+start = "removed = 0"
+clash = '''
+last = min(last, end)
+removed += 1
+'''
+end = "return removed"
+
+[intervals.overlap.blank]
+clash = "clash(start, end)"
+
+# ---------- two pointers ----------
+[two-pointers]
+code = '''
+def <<name>>(<<args>>):
+    <<shape.prepare>>
+    <<record.start>>
+    <<walk.frame>>
+    <<record.end>>
+'''
+body = '''
+while l < r:
+    <<move.look>>
+    <<record.write>>
+    <<move.step>>
+'''
+
+[two-pointers.shape.as-is]
+
+[two-pointers.shape.sorted]
+prepare = "<<items>>.sort()"
+
+[two-pointers.shape.canon]
+prepare = "<<items>> = [c.lower() for c in <<items>> if c.isalnum()]"
+
+[two-pointers.shape.blank]
+
+[two-pointers.walk.once]
+frame = '''
+l, r = 0, len(<<items>>) - 1
+<<body>>
+'''
+
+[two-pointers.walk.inside]
+frame = '''
+for i, x in enumerate(<<items>>):
+    l, r = i + 1, len(<<items>>) - 1
+    <<body>>
+'''
+extra = "x + "
+
+[two-pointers.walk.blank]
+frame = '''
+l, r = 0, len(<<items>>) - 1
+<<body>>
+'''
+
+[two-pointers.move.sum]
+look = "total = <<walk.extra>><<items>>[l] + <<items>>[r]"
+step = '''
+if total < <<target>>:
+    l += 1
+else:
+    r -= 1
+'''
+
+[two-pointers.move.lower]
+step = '''
+if <<items>>[l] < <<items>>[r]:
+    l += 1
+else:
+    r -= 1
+'''
+
+[two-pointers.move.both]
+step = "l, r = l + 1, r - 1"
+
+[two-pointers.move.blank]
+step = '''
+if left_is_hopeless(l, r):
+    l += 1
+else:
+    r -= 1
+'''
+
+[two-pointers.record.pair]
+write = '''
+if total == <<target>>:
+    return [l + 1, r + 1]
+'''
+
+[two-pointers.record.all]
+start = "found = set()"
+write = '''
+if total == <<target>>:
+    found.add((x, <<items>>[l], <<items>>[r]))
+'''
+end = "return list(found)"
+
+[two-pointers.record.best]
+start = "best = 0"
+write = "best = max(best, (r - l) * min(<<items>>[l], <<items>>[r]))"
+end = "return best"
+
+[two-pointers.record.verdict]
+write = '''
+if <<items>>[l] != <<items>>[r]:
+    return False
+'''
+end = "return True"
+
+[two-pointers.record.blank]
+write = "write_down(l, r)"
+
+# ---------- binary search ----------
+[binary-search]
+code = '''
+def <<name>>(<<args>>):
+    <<ok.helper>>
+    <<body>>
+'''
+body = '''
+lo, hi = <<range.ends>>
+while lo < hi:
+    mid = (lo + hi) // 2
+    if <<ok.test>>:
+        hi = mid
+    else:
+        lo = mid + 1
+<<record.end>>
+'''
+
+[binary-search.range.places]
+ends = "0, len(<<items>>) - 1"
+
+[binary-search.range.rates]
+ends = "1, max(<<items>>)"
+
+[binary-search.range.loads]
+ends = "max(<<items>>), sum(<<items>>)"
+
+[binary-search.range.corners]
+ends = "<<items>>[0][0], <<items>>[-1][-1]"
+
+[binary-search.range.blank]
+ends = "smallest, largest"
+
+[binary-search.ok.reached]
+test = "<<items>>[mid] >= <<target>>"
+
+[binary-search.ok.pieces]
+test = "sum(ceil(x / mid) for x in <<items>>) <= <<limit>>"
+
+[binary-search.ok.parts]
+helper = '''
+def parts(most):
+    used, load = 1, 0
+    for x in <<items>>:
+        if load + x > most:
+            used, load = used + 1, 0
+        load += x
+    return used
+
+'''
+test = "parts(mid) <= <<limit>>"
+
+[binary-search.ok.rank]
+test = "sum(bisect_right(row, mid) for row in <<items>>) >= <<limit>>"
+
+[binary-search.ok.blank]
+test = "ok(mid)"
+
+[binary-search.record.edge]
+end = "return lo"
+
+[binary-search.record.found]
+end = "return lo if <<items>>[lo] == <<target>> else -1"
+
+[binary-search.record.blank]
+end = "return lo"
+
+# ---------- traversal with a queue ----------
+[bfs]
+code = '''
+def <<name>>(<<args>>):
+    <<next.prepare>>
+    <<record.start>>
+    <<begin.frame>>
+    <<record.end>>
+'''
+body = '''
+while queue:
+    <<record.layer>>
+    for _ in range(len(queue)):
+        node = queue.popleft()
+        <<next.unpack>>
+        for nb in <<next.of>>:
+            <<enter.mark>>
+'''
+
+[bfs.next.children]
+of = "(node.left, node.right)"
+
+[bfs.next.cells]
+prepare = "cells = {(r, c): v for r, row in enumerate(<<items>>) for c, v in enumerate(row)}"
+unpack = "r, c = node"
+of = "((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))"
+
+[bfs.next.arrows]
+prepare = '''
+opens, unmet = defaultdict(list), Counter()
+for after, before in <<items>>:
+    opens[before].append(after)
+    unmet[after] += 1
+'''
+of = "opens[node]"
+
+[bfs.next.blank]
+of = "neighbors(node)"
+
+[bfs.enter.exists]
+mark = '''
+if nb:
+    queue.append(nb)
+'''
+
+[bfs.enter.unseen]
+mark = '''
+if cells.get(nb) == 1:
+    cells[nb] = 2
+    queue.append(nb)
+'''
+
+[bfs.enter.ready]
+mark = '''
+unmet[nb] -= 1
+if unmet[nb] == 0:
+    queue.append(nb)
+'''
+
+[bfs.enter.blank]
+mark = '''
+if is_new(nb):
+    queue.append(nb)
+'''
+
+[bfs.begin.root]
+frame = '''
+queue = deque([<<items>>] if <<items>> else [])
+<<body>>
+'''
+
+[bfs.begin.marked]
+frame = '''
+queue = deque(cell for cell, v in cells.items() if v == 2)
+<<body>>
+'''
+
+[bfs.begin.free]
+frame = '''
+queue = deque(node for node in range(<<limit>>) if unmet[node] == 0)
+<<body>>
+'''
+
+[bfs.begin.each]
+frame = '''
+for start in cells:
+    if cells[start] == 1:
+        <<record.group>>
+        cells[start] = 2
+        queue = deque([start])
+        <<body>>
+'''
+
+[bfs.begin.blank]
+frame = '''
+queue = deque(sources)
+<<body>>
+'''
+
+[bfs.record.layers]
+start = "layers = []"
+layer = "layers.append([node.val for node in queue])"
+end = "return layers"
+
+[bfs.record.steps]
+start = "steps = -1"
+layer = "steps += 1"
+end = "return -1 if 1 in cells.values() else max(steps, 0)"
+
+[bfs.record.groups]
+start = "groups = 0"
+group = "groups += 1"
+end = "return groups"
+
+[bfs.record.taken]
+start = "taken = 0"
+layer = "taken += len(queue)"
+end = "return taken == <<limit>>"
+
+[bfs.record.blank]
+layer = "write_down(queue)"
+
+# ---------- depth first on a tree ----------
+[dfs]
+code = '''
+def <<name>>(<<args>>):
+    <<record.start>>
+    <<body>>
+    <<record.end>>
+'''
+body = '''
+def solve(node):
+    <<record.outer>>
+    if not node:
+        return 0
+    left, right = solve(node.left), solve(node.right)
+    <<record.write>>
+    return 1 + max(left, right)
+
+'''
+
+[dfs.record.root]
+end = "return solve(<<items>>)"
+
+[dfs.record.through]
+start = "best = 0"
+outer = "nonlocal best"
+write = "best = max(best, left + right)"
+end = '''
+solve(<<items>>)
+return best
+'''
+
+[dfs.record.blank]
+write = "write_down(left, right)"
+end = "return solve(<<items>>)"
+
+# ---------- backtracking ----------
+[backtracking]
+code = '''
+def <<name>>(<<args>>):
+    result, path = [], <<choices.path>>
+
+    <<body>>
+
+    explore(0)
+    return result
+'''
+body = '''
+def explore(at):
+    <<record.write>>
+    for <<choices.each>>:
+        <<choices.pick>>
+        <<prune.skip>>
+        path.append(x)
+        explore(<<choices.next>>)
+        path.pop()
+'''
+
+[backtracking.choices.later]
+path = "[]"
+each = "i in range(at, len(<<items>>))"
+pick = "x = <<items>>[i]"
+next = "i + 1"
+
+[backtracking.choices.again]
+path = "[]"
+each = "i in range(at, len(<<items>>))"
+pick = "x = <<items>>[i]"
+next = "i"
+
+[backtracking.choices.arrows]
+path = "[0]"
+each = "x in <<items>>[at]"
+next = "x"
+
+[backtracking.choices.brackets]
+path = "[]"
+each = 'x in "()"'
+next = "at + 1"
+
+[backtracking.choices.blank]
+path = "[]"
+each = "x in choices(at)"
+next = "after(x)"
+
+[backtracking.prune.none]
+
+[backtracking.prune.over]
+skip = '''
+if sum(path) + x > <<target>>:
+    continue
+'''
+
+[backtracking.prune.balance]
+skip = '''
+opened, closed = path.count("("), path.count(")")
+if opened == <<limit>> if x == "(" else closed == opened:
+    continue
+'''
+
+[backtracking.prune.blank]
+
+[backtracking.record.every]
+write = "result.append(path[:])"
+
+[backtracking.record.sum]
+write = '''
+if sum(path) == <<target>>:
+    result.append(path[:])
+'''
+
+[backtracking.record.last]
+write = '''
+if at == len(<<items>>) - 1:
+    result.append(path[:])
+'''
+
+[backtracking.record.full]
+write = '''
+if at == 2 * <<limit>>:
+    result.append("".join(path))
+    return
+'''
+
+[backtracking.record.blank]
+write = '''
+if complete(path):
+    result.append(path[:])
+'''
+
+# ---------- dynamic programming over one number ----------
+[dp]
+code = '''
+def <<name>>(<<args>>):
+    <<shape.prepare>>
+    <<body>>
+'''
+body = '''
+best = [<<combine.zero>>]
+for i in range(1, <<choices.size>> + 1):
+    best.append(<<combine.how>>(<<choices.options>><<combine.none>>))
+<<record.end>>
+'''
+
+[dp.shape.as-is]
+
+[dp.shape.sorted]
+prepare = '''
+jobs = sorted(zip(end, start, profit))
+ends = [job[0] for job in jobs]
+'''
+
+[dp.shape.blank]
+
+[dp.choices.steps]
+size = "<<size>>"
+options = "(best[i - step]<<combine.price>> for step in <<steps>> if step <= i)"
+
+[dp.choices.apart]
+size = "len(<<items>>)"
+options = "best[i - 1], best[max(i - 2, 0)] + <<items>>[i - 1]"
+
+[dp.choices.compatible]
+size = "len(jobs)"
+options = "best[i - 1], best[bisect_right(ends, jobs[i - 1][1])] + jobs[i - 1][2]"
+
+[dp.choices.earlier]
+size = "len(<<items>>)"
+options = "(best[j] + 1 for j in range(i) if j == 0 or <<items>>[j - 1] < <<items>>[i - 1])"
+
+[dp.choices.blank]
+size = "n"
+options = "(best[smaller] for smaller in choices(i))"
+
+[dp.combine.ways]
+zero = "1"
+how = "sum"
+
+[dp.combine.fewest]
+zero = "0"
+how = "min"
+price = " + 1"
+none = ", default=inf"
+
+[dp.combine.most]
+zero = "0"
+how = "max"
+
+[dp.combine.blank]
+zero = "base"
+how = "combine"
+
+[dp.record.last]
+end = "return best[-1]"
+
+[dp.record.reached]
+end = "return best[-1] if best[-1] < inf else -1"
+
+[dp.record.any]
+end = "return max(best)"
+
+[dp.record.blank]
+end = "return best[-1]"
+
+# ---------- heap of k best ----------
+[heap]
+code = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''
+body = '''
+best = []
+for <<shape.each>>:
+    heappush(best, <<shape.entry>>)
+    if len(best) > <<limit>>:
+        heappop(best)
+<<record.end>>
+'''
+
+[heap.shape.as-is]
+each = "x in <<items>>"
+entry = "x"
+
+[heap.shape.counts]
+each = "x, count in Counter(<<items>>).items()"
+entry = "(count, x)"
+
+[heap.shape.blank]
+each = "x in <<items>>"
+entry = "(key(x), x)"
+
+[heap.record.kth]
+end = "return best[0]"
+
+[heap.record.all]
+end = "return [x for _, x in best]"
+
+[heap.record.blank]
+end = "return best"

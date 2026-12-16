@@ -129,6 +129,16 @@ mark.cut sup.kn{background:var(--cut-ink);color:var(--cut-bg)}
 pre,.codebox,.result dd{font-variant-ligatures:none}
 #s-state{font-weight:600}
 
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 44px;margin-top:14px}
+.turn pre{margin-top:4px}.turn pre+p{margin-top:12px}.turn .done{border-left:6px solid var(--c)}
+.turn pre,.ladder code,.ladder pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.note p+p{margin-top:8px}
+.parts{margin-top:8px;padding-left:1.3em;display:grid;gap:4px}
+.ladder{list-style:none;counter-reset:step;padding:0;margin-top:16px;max-width:60em}
+.ladder li{counter-increment:step;display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1.3fr);gap:4px 20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.ladder li::before{content:counter(step);font-weight:700;background:var(--c);color:#111114;border-radius:5px;text-align:center;line-height:1.7;width:1.8em}
+.ladder code{font:600 16px/1.6 var(--code)}.ladder pre{margin-top:4px;padding:8px 12px;font-size:14px}
+
 /* patterns */
 .board{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px clamp(10px,2vw,28px);align-items:start;margin-top:22px}
 .fam{display:grid;gap:12px}
@@ -238,6 +248,7 @@ footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
  .looks,.fams{grid-template-columns:1fr 1fr}
 }
 @media(max-width:600px){
+ .ladder li{grid-template-columns:2em minmax(0,1fr)}.ladder li>div+div{grid-column:2}
  header .wrap{padding-top:8px;gap:0 16px}nav{margin-left:-12px;width:100%;order:3}.prefs{margin-left:auto}#art{max-width:112px;text-overflow:ellipsis}nav a{padding:8px;font-size:15px}
  header{position:static}
  .sheet{line-height:1.95}

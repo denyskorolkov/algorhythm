@@ -24,3 +24,180 @@ longest = "after shrinking: the longest so far"
 name = "How many passes"
 difference = "two: “at most {limit}” minus “at most {limit} − 1”"
 one = "one"
+
+# ---------- hash map ----------
+[hash.shape]
+name = "What form to give the input"
+prefix = "sums from the start"
+as-is = "none, take it as it is"
+
+[hash.ask]
+name = "What to ask the memory for"
+rest = "what is missing: {target} − x"
+earlier = "an earlier sum: x − {limit}"
+sign = "the same letters, sorted"
+same = "x itself"
+
+[hash.record]
+name = "What to do with the answer"
+pair = "return both places at once"
+groups = "put x into its group"
+any = "found one, return true"
+count = "add up how many there were"
+
+# ---------- monotonic stack ----------
+[stack.wait]
+name = "Whom the waiting ones wait for"
+greater = "someone larger"
+smaller = "someone smaller"
+
+[stack.record]
+name = "What to write down when the wait is over"
+distance = "how long it waited"
+area = "the area between two smaller bars"
+
+# ---------- intervals ----------
+[intervals.touch]
+name = "Is a touch an overlap"
+together = "yes"
+apart = "no"
+
+[intervals.overlap]
+name = "What to do on overlap"
+merge = "stretch the last one"
+remove = "drop the one that ends later"
+
+# ---------- two pointers ----------
+[two-pointers.shape]
+name = "What form to give the input"
+canon = "only what matters: letters and digits, lowercase"
+sorted = "sort it"
+as-is = "none, take it as it is"
+
+[two-pointers.walk]
+name = "How many walks"
+inside = "one for every x, over the items after it"
+once = "one"
+
+[two-pointers.move]
+name = "Which pointer to move"
+sum = "the sum is small: left, otherwise right"
+lower = "the one at the lower wall"
+both = "both at once"
+
+[two-pointers.record]
+name = "When to write the answer down"
+all = "on every match, without repeats"
+pair = "on the first match, return it"
+best = "at every step: the best so far"
+verdict = "on the first mismatch: false"
+
+# ---------- binary search ----------
+[binary-search.range]
+name = "What we search through"
+corners = "values from the top left corner to the bottom right"
+places = "places in the array"
+loads = "answers from the largest item to the sum of all"
+rates = "answers from 1 to the largest item"
+
+[binary-search.ok]
+name = "What the yes-or-no question is"
+rank = "are at least {limit} values not above mid?"
+parts = "do {limit} parts suffice if no part is above mid?"
+pieces = "do {limit} portions suffice if a portion is mid?"
+reached = "has the array reached {target} here?"
+
+[binary-search.record]
+name = "What to return"
+found = "the place, or −1 if it is not there"
+edge = "the first “yes”"
+
+# ---------- traversal with a queue ----------
+[bfs.next]
+name = "Who the neighbors are"
+children = "the two children"
+cells = "four cells around"
+arrows = "those the arrow points to"
+
+[bfs.enter]
+name = "When a neighbor enters the queue"
+ready = "when its last arrow is gone"
+unseen = "the first time we see it"
+exists = "always, if it exists"
+
+[bfs.begin]
+name = "Where to start"
+each = "from every place not visited yet, one after another"
+marked = "from all sources at once"
+free = "from everyone with no arrows into them"
+root = "from the root"
+
+[bfs.record]
+name = "What to write down"
+layers = "the values of every layer"
+steps = "how many layers there were"
+groups = "how many times we had to start"
+taken = "how many nodes we took: all {limit}?"
+
+# ---------- depth first on a tree ----------
+[dfs.record]
+name = "Where the answer is"
+through = "in any node: left plus right"
+root = "in the root, after everyone else"
+
+# ---------- backtracking ----------
+[backtracking.choices]
+name = "What can come next"
+again = "this item again or any later one"
+arrows = "any node the arrow points to"
+brackets = "one of two brackets"
+later = "any later item"
+
+[backtracking.prune]
+name = "What to cut off early"
+over = "a sum above {target}"
+balance = "a bracket that can no longer be closed or was never opened"
+none = "nothing"
+
+[backtracking.record]
+name = "When to write the variant down"
+every = "at every step"
+sum = "when the sum is {target}"
+last = "in the last node"
+full = "when all brackets are placed"
+
+# ---------- dynamic programming ----------
+[dp.shape]
+name = "What form to give the input"
+sorted = "sort by the end"
+as-is = "none, take it as it is"
+
+[dp.choices]
+name = "Which smaller tasks to look at"
+compatible = "skip it, or take it and jump to the last one that does not overlap"
+earlier = "every earlier one that is smaller"
+apart = "skip it, or take it and step over the neighbor"
+steps = "one step back, for every step in {steps}"
+
+[dp.combine]
+name = "How to combine them"
+ways = "add up"
+fewest = "take the smallest, plus one"
+most = "take the largest"
+
+[dp.record]
+name = "Where the answer is"
+reached = "in the last cell, or −1 if nothing leads there"
+any = "in the best cell"
+last = "in the last cell"
+
+# ---------- heap ----------
+[heap.shape]
+name = "What form to give the input"
+counts = "count how many of each"
+as-is = "none, take it as it is"
+
+[heap.record]
+name = "What to return"
+kth = "the weakest of the {limit} best"
+all = "all {limit}"

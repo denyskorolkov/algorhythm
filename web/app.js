@@ -165,11 +165,15 @@ function why({ id, cut }) {
 const kname = (engine, knob) => X.engines[engine][knob].name;
 const kvalue = (engine, knob, value, names) => (value ? fill(X.engines[engine][knob][value], { ...D.engines[engine].names, ...names }) : txt("recipe.unset"));
 
-// What the page knows about the knobs of this statement, or null when its pattern has no engine yet.
+const serves = Object.fromEntries(Object.entries(D.engines).flatMap(([e, v]) => [e, ...(v.serves || [])].map((p) => [p, e])));
+const js = (v) => (Array.isArray(v) ? `[${v.map(js).join(", ")}]` : JSON.stringify(v));
+const familyOf = (key) => Object.fromEntries(Object.entries(D.recipes).filter(([, r]) => r.engine === key));
+const inside = (args) => js(args).slice(1, -1);
+// What the page knows about the knobs of this statement, or null when its pattern has no engine.
 function recipeOf(prob, text, top) {
   const known = prob && D.recipes[prob.lc], odd = prob && D.exceptions[prob.lc];
-  if (odd) return { key: odd.engine, odd };
-  const key = known ? known.engine : prob ? null : top;
+  if (odd) return { key: odd.engine, odd, text };
+  const key = known ? known.engine : prob ? null : serves[top];
   if (!D.engines[key]) return null;
   const engine = D.engines[key], read = tune(text, engine), order = Object.keys(engine.knobs);
   const chosen = known ? known.knobs : Object.fromEntries(Object.entries(read).map(([k, r]) => [k, r.value]));
@@ -193,21 +197,62 @@ function drawRecipe(r, prob) {
   box.hidden = !r;
   if (!r) return;
   box.className = "wrap band " + ink(r.key);
-  if (r.odd) { box.innerHTML = `<h2>${esc(txt("recipe.exception", { name: pname(r.key) }))}</h2><p style="margin-top:12px;max-width:46em">${esc(X.recipes[prob.lc])}</p>`; return; }
+  if (r.odd) {
+    box.innerHTML = `${drawForm(r, prob)}<h2 style="margin-top:44px">${esc(txt("recipe.exception", { name: pname(r.key) }))}</h2><p style="margin-top:12px;max-width:46em">${esc(X.recipes[prob.lc])}</p>${drawLadder(r, prob)}`;
+    return;
+  }
   const code = assemble(D.code[U.prog].engines[r.key], r.chosen, r.names);
-  const near = neighbours(r.engine, r.chosen, D.recipes, prob?.lc);
-  box.innerHTML = `<h2>${esc(txt("recipe.title"))}</h2><p style="margin-top:8px;max-width:46em">${esc(txt("recipe.intro", { name: pname(r.key) }))}</p>
+  const near = neighbours(r.engine, r.chosen, familyOf(r.key), prob?.lc);
+  box.innerHTML = `${drawForm(r, prob)}<h2 style="margin-top:44px">${esc(txt("recipe.title"))}</h2><p style="margin-top:8px;max-width:46em">${esc(txt("recipe.intro", { name: pname(r.key) }))}</p>
     <div class="note"><h3>${esc(txt("recipe.check"))}</h3><p style="margin-top:6px"><b>${esc(X.patterns[r.key].check)}</b> ${esc(r.known ? X.recipes[prob.lc] : txt("recipe.own"))}</p></div>
     <div class="recipe"><div><h3>${esc(txt("recipe.knobs"))}</h3><ol class="knobs">${r.order.map((knob, i) => {
       const [said, cls] = source(r, knob);
       return `<li data-n="${i + 1}" tabindex="0"><span class="kn">${i + 1}</span><div><p class="small soft">${esc(kname(r.key, knob))}</p><p><b>${esc(kvalue(r.key, knob, r.chosen[knob], r.names))}</b></p><p class="small said ${cls}">${esc(said)}</p></div></li>`;
     }).join("")}</ol></div>
     <div><div class="codehead" style="margin-top:0"><h3>${esc(txt("recipe.code"))}</h3>${progPick()}</div>
+      ${prob ? "" : `<p class="small soft" style="margin:8px 0">${esc(txt("recipe.start", { whole: E.engines[r.key].whole[0], all: E.engines[r.key].whole[1] }))}</p>`}
       <pre class="lines">${code.map(([line, knob]) => `<span class="ln" data-n="${(line && numberOf(r, knob)) || ""}">${esc(line)}\n</span>`).join("")}</pre>
       ${prob ? `<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">${ENGINES[D.code[U.prog].engine] ? `<button class="btn main" data-do="recipe">${esc(txt("recipe.run"))}</button>` : ""}<button class="btn" data-do="">${esc(txt("recipe.write"))}</button></p>` : ""}</div></div>
+    ${drawLadder(r, prob)}
     <h3 style="margin-top:32px">${esc(txt("recipe.near"))}</h3><div class="rows" style="margin-top:12px">${near.map(([n, knobs]) => `<div class="row near"><div><a href="#lc-${n}"><b>${n}. ${esc(byLc[n].title)}</b></a><p class="small soft">${esc(txt("recipe.apart", { n: knobs.length }))}</p></div><ul>${knobs.map((k) =>
       `<li><span class="soft">${esc(kname(r.key, k))}:</span> ${esc(kvalue(r.key, k, r.chosen[k], r.names))} → <b>${esc(kvalue(r.key, k, D.recipes[n].knobs[k], D.recipes[n].names))}</b></li>`).join("")}</ul></div>`).join("")}</div>`;
   light(1);
+}
+// The form of the input: what it must become, how to see it, and whether the order and the repeats mean anything.
+function drawForm(r, prob) {
+  const hint = (name) => { const m = r.text.match(new RegExp(D.shapes[name].re, "i")); return m && m[0]; };
+  const head = `<h2>${esc(txt("form.title"))}</h2><p style="margin-top:8px;max-width:46em">${esc(txt("form.intro"))}</p>`;
+  const about = (name) => `<h3>${esc(X.shapes[name].name)}</h3><dl><div><dt>${esc(txt("form.when"))}</dt><dd>${esc(X.shapes[name].when)}</dd></div><div><dt>${esc(txt("form.gives"))}</dt><dd>${esc(X.shapes[name].gives)}</dd></div></dl>`;
+  const hinted = Object.keys(D.shapes).filter(hint);
+  if (!prob) return head + (hinted.length ? `<p style="margin-top:18px"><b>${esc(txt("form.maybe"))}</b></p><div class="forms">${hinted.map((n) => `<div>${about(n)}<p class="small soft">${esc(txt("form.phrase", { phrase: hint(n) }))}</p></div>`).join("")}</div>` : `<div class="note"><p>${esc(txt("form.nothing"))}</p></div>`);
+  const own = D.recipes[prob.lc] || D.exceptions[prob.lc], name = own.shape || "as-is", f = D.freedom[prob.lc], view = D.views[prob.lc];
+  const said = own.shape ? (hint(name) ? txt("form.phrase", { phrase: hint(name) }) : txt("form.silent")) : hinted.length ? txt("form.extra", { phrase: hint(hinted[0]), name: X.shapes[hinted[0]].name }) : "";
+  const test = f ? [f.order === true ? txt("form.free") : f.order ? txt("form.fixed", { a: inside(f.order[0]), x: js(f.order[1]), b: inside(f.order[2]), y: js(f.order[3]) }) : "", f.copies === true ? txt("form.copies") : ""].filter(Boolean) : [];
+  const code = D.code[U.prog].shapes[prob.lc];
+  const users = Object.entries({ ...D.recipes, ...D.exceptions }).filter(([, v]) => (v.parts || []).includes(prob.lc)).map(([n]) => n);
+  return head + `<div class="recipe"><div>${about(name)}${said ? `<p class="small soft">${esc(said)}</p>` : ""}${test.length ? `<div class="note">${test.map((s) => `<p>${rich(num(s)).replace(/&amp;/g, "&")}</p>`).join("")}<p class="small soft">${esc(txt("form.checked", { n: D.ladder[prob.lc].tried }))}</p></div>` : ""}</div>
+    <div>${view ? `<div class="turn"><p class="small soft">${esc(txt("form.input"))}</p><pre>${num(view[0])}</pre><p class="small soft">${esc(txt("form.became"))}</p><pre class="done">${num(view[1])}</pre></div>` : ""}
+      ${view && code ? `<h3 style="margin-top:18px">${esc(txt("form.change"))}</h3><pre style="margin-top:8px">${esc(code)}</pre>` : ""}
+      ${own.parts?.some((p) => p !== name) ? `<h3 style="margin-top:18px">${esc(txt("form.parts"))}</h3><ol class="parts">${own.parts.map((p) => `<li>${byLc[p] ? `<a href="#lc-${p}"><b>${p}. ${esc(byLc[p].title)}</b></a>` : `<b>${esc(X.shapes[p].name)}</b>`}</li>`).join("")}</ol>` : ""}
+      ${users.length ? `<h3 style="margin-top:18px">${esc(txt("form.inside"))}</h3><ul class="parts">${users.map((n) => `<li><a href="#lc-${n}"><b>${n}. ${esc(byLc[n].title)}</b></a></li>`).join("")}</ul>` : ""}</div></div>`;
+}
+// Lines without the indent they all share.
+const flush = (lines) => { const cut = Math.min(...lines.map((l) => l.search(/\S/))); return lines.map((l) => l.slice(cut)); };
+// The steps were counted on the main code language. Another language gets the names of the knobs instead of lines.
+function drawLadder(r, prob) {
+  if (!prob) return "";
+  const { steps, tried } = D.ladder[prob.lc], main = progs[0], seen = new Set(), last = readCases(D.tests[prob.lc].cases)[0];
+  const code = r.known && assemble(D.code[main].engines[r.key], r.chosen, namesFor(r.engine, r.known, D.tests[prob.lc], D.code[main]));
+  const say = ({ lines }) => {
+    if (!code) return "";
+    const fresh = lines.filter((n) => !seen.has(n)), list = fresh.length ? fresh : lines;
+    list.forEach((n) => seen.add(n));
+    if (U.prog !== main) return `<p class="small soft">${esc(txt("ladder.knobs"))}</p><p class="small">${esc([...new Set(list.map((n) => code[n - 1][1]).map((k) => (k ? kname(r.key, k) : txt("ladder.shared"))))].join("; "))}</p>`;
+    return `<p class="small soft">${esc(fresh.length ? txt("ladder.new") : txt("ladder.again"))}</p><pre>${flush(list.map((n) => code[n - 1][0])).map(esc).join("\n")}</pre>`;
+  };
+  const row = (args, want, more) => `<li><div><code>${num(spellCalls(inside(args), D.tests[prob.lc]))}</code><span> → </span><b>${num(js(want))}</b></div>${more}</li>`;
+  return `<h3 style="margin-top:36px">${esc(txt("ladder.title"))}</h3><p style="margin-top:6px;max-width:46em">${esc(txt("ladder.intro", { n: tried }))}</p>
+    <ol class="ladder">${steps.map((s) => row(s.args, s.want, `<div>${say(s)}</div>`)).join("")}${row(last.args, last.want, `<div><p><b>${esc(txt("ladder.full"))}</b></p><p style="margin-top:8px"><button class="btn" data-do="">${esc(txt("ladder.run"))}</button></p></div>`)}</ol>`;
 }
 function light(n) { for (const el of $("recipe").querySelectorAll("[data-n]")) el.classList.toggle("on", el.dataset.n === String(n)); }
 for (const event of ["click", "focusin", "pointerover"]) $("recipe").addEventListener(event, (e) => { const el = e.target.closest("[data-n]"); if (el?.dataset.n) light(el.dataset.n); });
@@ -270,8 +315,9 @@ function wires() {
 const ro = new ResizeObserver(() => { wires(); curve(); });
 ro.observe($("board"));
 
-function familyTable(p) {
-  if (!D.engines[p]) return "";
+function familyTable(pattern) {
+  const p = serves[pattern];
+  if (!p) return "";
   const knobs = Object.keys(D.engines[p].knobs), rows = Object.entries(D.recipes).filter(([, r]) => r.engine === p);
   return `<h3 style="margin-top:36px">${esc(txt("recipe.family"))}</h3><div class="scroll"><table class="family"><tr><th>${esc(txt("recipe.problem"))}</th>${knobs.map((k) => `<th>${esc(kname(p, k))}</th>`).join("")}</tr>${rows.map(([n, r]) =>
     `<tr><td><a href="#lc-${n}"><b>${n}</b>. ${esc(byLc[n].title)}</a></td>${knobs.map((k) => `<td>${esc(kvalue(p, k, r.knobs[k], r.names))}</td>`).join("")}</tr>`).join("")}</table></div>`;
@@ -426,6 +472,10 @@ function drawHow() {
   $("curvetable").innerHTML = `<tr><th>${esc(txt("curve.step"))}</th><th align="left">${esc(txt("curve.marker"))}</th><th>${esc(txt("curve.first"))}</th><th>${esc(txt("curve.three"))}</th></tr>`
     + curveAll.map((c, i) => `<tr><td>${i}</td><td>${esc(c.key ? mname(c.key) : txt("curve.habit"))}</td><td>${pct(c.hold[0])}</td><td>${pct(c.hold[1])}</td></tr>`).join("");
   drawSlopes();
+  $("forms").innerHTML = `<table class="family"><tr><th>${esc(txt("form.name"))}</th><th>${esc(txt("form.when"))}</th><th>${esc(txt("form.gives"))}</th><th>${esc(txt("form.accuracy"))}</th></tr>${Object.keys(D.shapes).map((n) => {
+    const s = E.shapes.unseen[n];
+    return `<tr><td><b>${esc(X.shapes[n].name)}</b></td><td>${esc(X.shapes[n].when)}</td><td>${esc(X.shapes[n].gives)}</td><td>${esc(s ? txt("form.score", { found: s[0], right: s[1], tag: D.shapes[n].tag }) : txt("form.untagged"))}</td></tr>`;
+  }).join("")}</table>`;
   $("fams").innerHTML = fams.map((f) => `<div class="${INK[f]}">${pic(f)}<h3>${esc(X.families[f].name)}</h3><p>${esc(X.families[f].idea)}</p><p class="soft">${esc(X.families[f].differ)}</p><pre>${esc(code(f))}</pre></div>`).join("");
   $("fold").textContent = code("fold");
   $("forktitle").textContent = txt("fork.title", { n: zero, all: sol.length });
@@ -434,7 +484,7 @@ function drawHow() {
   $("limits").innerHTML = [
     txt("limits.anti", { n: ad.with[0], all: ad.n, before: ad.without[0], unseen: au.with[0], unseenall: au.n, unseenbefore: au.without[0] }),
     txt("limits.peeked", { first: pct(full[0]), three: pct(full[1]) }),
-    txt("limits.tags"), txt("limits.bylabel"), txt("limits.retold"), txt("limits.knobs", knobNumbers()), txt("limits.english"),
+    txt("limits.tags"), txt("limits.bylabel"), txt("limits.retold"), txt("limits.knobs", knobNumbers()), txt("limits.engines", engineNumbers()), txt("limits.ladder"), txt("limits.english"),
   ].map((s) => `<li>${esc(s)}</li>`).join("");
   $("foot").textContent = txt("foot.base", {
     patterns: txt("foot.patterns", { n: Object.keys(P).length }), markers: txt("foot.markers", { n: all }),
@@ -444,6 +494,11 @@ function drawHow() {
 function knobNumbers() {                                      // the number of passes is left out: it is almost always the usual one
   const { passes, ...rest } = E.knobs.unseen, sum = (cell) => Object.values(rest).reduce((s, k) => s + k[cell], 0);
   return { n: Object.values(passes).reduce((s, v) => s + v, 0), right: sum("right"), wrong: sum("wrong"), silent: sum("silent"), no: sum("hush") + sum("false"), false: sum("false") };
+}
+function engineNumbers() {
+  const { window: _, ...others } = E.engines, all = Object.values(others), cells = all.flatMap((e) => Object.values(e.unseen));
+  const sum = (cell) => cells.reduce((s, k) => s + k[cell], 0), whole = (i) => all.reduce((s, e) => s + e.whole[i], 0);
+  return { whole: whole(0), all: whole(1), right: sum("right"), wrong: sum("wrong"), silent: sum("silent"), false: sum("false") };
 }
 function curve() {
   const svg = $("curve"), w = svg.clientWidth, h = 340;
@@ -532,7 +587,8 @@ function drawSolve(prob) {
     <p class="small soft" style="margin-top:8px">${esc(txt("solve.private", { name: kit.name, size: engine.size.toLocaleString(U.lang) }))}</p>` : ""}
     <div id="s-rows"></div>`;
   const editor = $("s-code"), own = $("s-tests");
-  const ready = spellCalls(tests.cases.trim(), tests);
+  const own0 = readCases(tests.cases).map((c) => js(c.args)), climb = D.ladder[prob.lc].steps.filter((s) => !own0.includes(js(s.args)));
+  const ready = spellCalls([...climb.map((s) => `${js(s.args)} -> ${js(s.want)}`), tests.cases.trim()].join("\n"), tests);
   own.value = spellCalls(store.get("tests." + prob.lc, ""), tests) || ready;
   const fit = (el) => { el.style.height = "auto"; el.style.height = el.scrollHeight + 4 + "px"; };
   const load = () => {
@@ -596,7 +652,6 @@ function drawResult() {
     : done?.slow ? txt("solve.slow", { n: done.slow }) : done?.failed ? txt("solve.failed", { name: kit.name })
     : done?.rows ? (good === all ? txt("solve.all", { n: all }) : txt("solve.passed", { n: good, all })) : "";
   const line = (name, v) => `<dt>${esc(name)}</dt><dd>${esc(v)}</dd>`;
-  const js = (v) => (Array.isArray(v) ? `[${v.map(js).join(", ")}]` : JSON.stringify(v));
   $("s-rows").innerHTML = (done?.rows || []).map((r) => `<div class="result ${r.ok ? "ok" : "no"}"><b aria-label="${esc(r.ok ? txt("solve.good") : txt("solve.bad"))}">${r.ok ? "✓" : "✕"}</b><dl>${line(txt("solve.input"), js(r.args).slice(1, -1))}${
     "want" in r ? line(txt("solve.want"), js(r.want)) : ""}${"got" in r && !r.ok ? line(txt("solve.got"), js(r.got)) : ""}${
     r.error ? line(txt("solve.error"), r.error) : ""}${r.printed ? line(txt("solve.printed"), r.printed) : ""}</dl></div>`).join("");
