@@ -61,6 +61,7 @@ textarea{min-height:170px;font-family:var(--read);line-height:1.6;resize:vertica
 .one .ln{padding-left:18px;cursor:pointer}.one .ln::before{display:none}
 .one .ln.gone{text-decoration:line-through;color:var(--soft);cursor:auto}
 .one .ln.gap{line-height:.7}
+.one .ln.quiet:not(.on,.bad){color:var(--soft)}        /* the same in every problem of the family */
 .one .ln.bad{background:var(--cut-bg);color:var(--cut-ink);scroll-margin-bottom:20px}
 #o-say,#o-rest{display:grid;gap:12px;align-content:start}
 .swaps{display:flex;flex-wrap:wrap;gap:8px}.swaps .btn{font-weight:450;text-align:left;border-radius:22px}

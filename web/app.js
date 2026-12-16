@@ -726,7 +726,7 @@ function drawOne() {
   const code = codeOf(r), lines = swap && !breaks ? compare(codeOf(s.base), code) : code.map((l) => ["", ...l]);
   $("o-code").innerHTML = lines.map(([sign, line, knob]) => {
     const who = owner(sign === "-" ? s.base : r, knob), bad = line && breaks && who === swap.holds;
-    return `<span class="ln${sign === "-" ? " gone" : line && (sign || on(who)) ? " on" : ""}${bad ? " bad" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
+    return `<span class="ln${sign === "-" ? " gone" : line && (sign || on(who)) ? " on" : ""}${bad ? " bad" : ""}${who === "shared" ? " quiet" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
   }).join("");
   $("o-say").innerHTML = swap ? sayOf(s, breaks) : O.on ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`;
   $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap ? offer(s) : "") + (swap ? proofOf(s, breaks) + `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
