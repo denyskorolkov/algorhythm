@@ -4,7 +4,7 @@ Some words in a LeetCode statement give away the algorithm. Others look the same
 
 Algorhythm reads the statement, highlights both kinds, and lets you check your solution on the same page.
 
-[Русская версия](README.ru.md)
+**[Open the page](https://denyskorolkov.github.io/algorhythm/)** · [Русская версия](README.ru.md)
 
 - A **marker** is a phrase that votes for a pattern: "contiguous subarray" votes for a sliding window.
 - An **antimarker** takes the vote back: `-1000 <= nums[i]` breaks the window and sends you to prefix sums.
@@ -19,7 +19,7 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 The page speaks English and Russian.
 
-## Open it
+## Build it yourself
 
 You need Python 3.11 or newer. There is nothing to install.
 
@@ -63,3 +63,7 @@ Want to add a marker, a language or a picture set? See [CONTRIBUTING.md](CONTRIB
 - The votes are counted on the open dataset [newfacade/LeetCodeDataset](https://huggingface.co/datasets/newfacade/LeetCodeDataset). The statements belong to their authors, so they are not in this repository and not on the page. Only the counts are.
 - The 54 problems are retold, the solutions are ours, and so is the data in the tests. Each problem links to the original on LeetCode. This project is not affiliated with LeetCode.
 - The pictures were made with ChatGPT and Gemini.
+
+## License
+
+[MIT](LICENSE) for the code, the texts and the pictures.

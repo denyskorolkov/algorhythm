@@ -12,13 +12,33 @@ jobs:
       matrix:
         python: ["3.11", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: python -m algorhythm.check
       - run: python -m unittest discover tests
       - run: python -m algorhythm.build
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && matrix.python == '3.14'
+        with:
+          path: dist
+
+  # Every push to main that passes the tests goes to the site.
+  site:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
