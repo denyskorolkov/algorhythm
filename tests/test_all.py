@@ -10,9 +10,11 @@ from algorhythm.detect import detect
 
 
 def node():
-    found = shutil.which("node")
-    nvm = sorted(Path.home().glob(".nvm/versions/node/*/bin/node"))
-    return found or (str(nvm[-1]) if nvm else None)
+    """A Node that can strip types (22.13+), or else any Node: without it the TypeScript tests are skipped."""
+    nvm = sorted(Path.home().glob(".nvm/versions/node/*/bin/node"), key=lambda p: [int(n) for n in p.parts[-3].strip("v").split(".")])
+    found = [p for p in (shutil.which("node"), "/opt/homebrew/bin/node", "/usr/local/bin/node", *map(str, reversed(nvm))) if p and Path(p).exists()]
+    can = "process.exit(require('module').stripTypeScriptTypes ? 0 : 1)"
+    return next((p for p in found if subprocess.run([p, "-e", can], capture_output=True).returncode == 0), found[0] if found else None)
 
 
 NODE = node()
