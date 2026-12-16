@@ -59,6 +59,8 @@ Create a folder in `code/`, for example `code/java`. Python and TypeScript are t
 - `language.toml`: the name, the indent and the empty function a reader starts from. If the language writes types, list them in `[types]`, and if it writes `twoSum` and not `two_sum`, add `names = "camel"`. See `code/typescript`.
 - `shapes.toml`: how to bring the input to the right form, for the same problems as in `code/python`. The last line is the new form.
 - `engines.toml`: the shared code of a family and the code of every knob value, the same keys as in `code/python`.
+- `keys.toml`: the lines to know by heart, by engine, or by problem when it has no engine.
+- `syntax.toml`: the pieces of syntax the solutions use, each with a regex that finds it and a short example. The words live in `lang/*/syntax.toml`. Without this file the Syntax tab is empty for the language.
 - `skeletons.toml`: the same 21 keys as in `code/python`. Write comments as `{{key}}`: their words come from `lang/*/code.toml`, so they are already translated.
 - `solutions/`: one file per problem, named `0001-two-sum.java`. No comments, so there is nothing to translate.
 
@@ -93,7 +95,8 @@ python3 -m algorhythm.crop ink
 4. Put a solution in `code/python/solutions/` and in `code/typescript/solutions/`.
 5. Add a recipe to `kb/recipes.toml`, or an exception, and the answer to the check question (or the reason) to `lang/*/recipes.toml`.
 6. If the input must take another form first, name it as `shape` in the recipe, add a tiny example to `[samples]` in `kb/shapes.toml` and the code to `code/*/shapes.toml`.
-7. Say in `kb/ladder.toml` which tiny inputs to try, then run `python3 -m algorhythm.ladder` (about 3 seconds).
+7. Add the line to know by heart to `code/*/keys.toml` if the problem is an exception.
+8. Say in `kb/ladder.toml` which tiny inputs to try, then run `python3 -m algorhythm.ladder` (about 3 seconds).
 
 ## Add a recipe or a knob value
 

@@ -11,11 +11,15 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 ## What is on the page
 
-- **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are eight axes: pattern, complexity, data, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words. Under the statement there are links to the same problem on LeetCode, NeetCode and LeetCode Wiki.
-- **A page for every pattern.** Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
+- **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are nine axes, each with its own color: pattern, complexity, data, structure, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words. Under the statement there are links to the same problem on LeetCode, NeetCode and LeetCode Wiki.
+- **The solution line by line.** On the page of a problem the code runs step by step: you see what lies in the hash map, the stack, the queue or the heap, where the pointers stand and which values went into the condition. You can give it your own input. The run is always in Python.
+- **What to learn by heart.** A bar in the code marks what only this problem of its family has, a star marks the lines that the statement does not give.
+- **Understand this first.** Nineteen concepts, from a running sum to "do and undo", each with the smallest run. Rules find in the code which ones a problem needs.
+- **A page for every pattern.** How it works step by step and why it is faster than trying everything. Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
 - **Learn.** All 55 problems in one path, from simple to complex, with the patterns taking turns. Every day there is a sitting: what is due and up to three new problems. Answer right and a problem returns in 3, 7, 16, 35 and 90 days. Mix up the pattern or slip twice and it returns tomorrow. There are also lessons on one pattern.
 - **Your progress.** There are no accounts: it stays in your browser. Save a copy as a file or as text, give it to an AI assistant, or load it on another device. Loading joins the two: for every problem the later answer stays.
 - **Moves.** Twelve steps that different patterns share, such as "throw out what can no longer win". They are found in the code of the solutions by rules, each lives in three patterns or more, and 49 of the 55 problems use at least one.
+- **Syntax.** The pieces of Python or TypeScript that the solutions really use. Narrow them down to passed problems, a pattern, a difficulty or one problem.
 - **Search.** From any page, by pattern, problem, number, complexity or a phrase. Press `/`.
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
 - **From the phrase to the code.** 38 of the 55 problems come down to 11 pieces of shared code that differ only in their knobs. The other 17 do not, and the page says why. It shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
@@ -25,7 +29,7 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 - **Train.** Read a statement, name the pattern, see what you mix up.
 - **Detector.** How the votes were counted, and where not to trust them.
 
-The page speaks English and Russian.
+The page speaks English and Russian. The theme is light or dark, as your system says or as you pick.
 
 ## Build it yourself
 
@@ -35,7 +39,7 @@ You need Python 3.11 or newer. There is nothing to install.
 python3 -m algorhythm.build
 ```
 
-Then open `dist/index.html`. It is one file that works offline. The internet is needed for two things: the fonts, and the first press of the Run button (about 6 MB for Python, 0.1 MB for TypeScript).
+Then open `dist/index.html`. It is one file that works offline. The internet is needed for two things: the fonts, and the first press of Run or Show the run (about 6 MB for Python, 0.1 MB for TypeScript).
 
 ## How good is the detector
 
@@ -83,6 +87,7 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `kb/engines.toml`, `kb/recipes.toml` | the knobs of a family, the phrases that set them, and the value of every knob for every problem |
 | `kb/axes.toml` | the axes of the analyzer: complexity, data, subproblems and cache of every problem, and the phrases that hint at them |
 | `kb/sites.toml` | other sites that have the same problem, and their addresses |
+| `kb/concepts.toml` | what to understand before a problem, and the rules that find it in the code |
 | `kb/moves.toml` | the moves that patterns share, and the rules that find them in the code |
 | `kb/shapes.toml`, `kb/ladder.toml` | the forms of an input and their phrases; which tiny inputs to try for each problem |
 | `kb/*.json` | counted by the code, never edited by hand |
@@ -94,6 +99,7 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `algorhythm/ladder.py` | climbs from the simplest input, shuffles the input to see whether order matters |
 | `algorhythm/path.py`, `web/memory.js` | the order of the problems, the days between reviews, and the copy of the progress |
 | `algorhythm/shapes.py` | the input before and after, and how well phrases hint at a form |
+| `algorhythm/walks.py`, `code/python/trace.py` | every solution run line by line, and the structures it keeps its data in |
 | `algorhythm/traces.py` | the recorded step-by-step runs |
 | `web/` | the page template, styles and scripts |
 
