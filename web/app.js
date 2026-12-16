@@ -660,7 +660,7 @@ function drawResult() {
 /* ---------- one screen: a word of the statement and its line of code ---------- */
 const SWAPS = Object.fromEntries(D.swaps.map((s) => [s.id, s]));
 const ONE = [...new Set(D.swaps.map((s) => s.lc))].sort((a, b) => a - b);      // so far the sliding window
-const O = { lc: known(ONE, store.get("one", 0), 209), swap: "", on: null, stage: "", done: null, runner: {} };
+const O = { lc: known(ONE, store.get("one", 0), 209), view: known(["plain", "functions"], store.get("view", "")), swap: "", on: null, stage: "", done: null, runner: {} };
 const bends = (swap) => !!(swap.knobs || swap.names);                       // the code follows the word, otherwise it breaks
 const overlap = (x, y) => x.a < y.b && y.a < x.b;
 // The edits of a swap as places: where they stand in the old text, and where in the new one.
@@ -671,8 +671,10 @@ function editsOf(swap, text) {
 }
 const swapText = (swap, text) => editsOf(swap, text).reduceRight((t, e) => t.slice(0, e.a) + e.now + t.slice(e.b), text);
 const anew = (r, swap) => (bends(swap) ? { ...r, knobs: { ...r.knobs, ...swap.knobs }, names: { ...r.names, ...swap.names } } : r);
-const codeOf = (r) => assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[O.lc], D.code[U.prog]));
-const owner = (r, knob) => (knob && !D.engines[r.engine].knobs[knob][r.knobs[knob]].usual ? knob : "shared");
+// Two ways to write the same recipe: one loop that calls small functions, or the bodies of the functions inside the loop.
+const split = (r) => (O.view === "functions" && D.code[U.prog].functions[r.engine]) || null;
+const codeOf = (r) => (split(r) ? functions : assemble)(split(r) || D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[O.lc], D.code[U.prog]));
+const owner = (r, knob) => (knob === "idle" ? knob : knob && !D.engines[r.engine].knobs[knob][r.knobs[knob]].usual ? knob : "shared");
 
 // Everything the screen shows now.
 function screen() {
@@ -711,8 +713,9 @@ function compare(was, now) {
 function drawOne() {
   const s = screen(), { r, swap, text } = s, names = { ...D.engines[r.engine].names, ...r.names };
   const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
-  // On a phone the words under the statement come before the code at the start and when the code breaks.
-  $("v-one").firstElementChild.className = `wrap one ${ink(r.engine)}${breaks || (!swap && !O.on) ? " first" : ""}`;
+  $("v-one").firstElementChild.className = `wrap one ${ink(r.engine)}`;
+  $("o-view").hidden = !D.code[U.prog].functions[r.engine];
+  for (const b of $("o-view").children) b.setAttribute("aria-pressed", b.dataset.view === O.view);
   $("o-problem").innerHTML = ONE.map((n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`).join("");
   let html = "", at = 0;
   // A changed word that gives no line still has to be seen.
@@ -725,12 +728,14 @@ function drawOne() {
   $("o-sheet").innerHTML = html + esc(text.slice(at));
 
   const code = codeOf(r), lines = swap && !breaks ? compare(codeOf(s.base), code) : code.map((l) => ["", ...l]);
-  $("o-code").innerHTML = lines.map(([sign, line, knob]) => {
-    const who = owner(sign === "-" ? s.base : r, knob), bad = breaks && who === swap.holds;
-    return `<span class="ln${sign === "-" ? " gone" : sign || on(who) ? " on" : ""}${bad ? " bad" : ""}"${sign === "-" ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
+  $("o-code").innerHTML = lines.map(([sign, line, knob, loop]) => {
+    // Among functions the shared code that can be wrong is the loop alone, not the lines that start it.
+    const who = owner(sign === "-" ? s.base : r, knob), bad = breaks && who === swap.holds && (loop || who !== "shared" || !split(r));
+    const quiet = who === "idle" || (split(r) && who === "shared");
+    return `<span class="ln${sign === "-" ? " gone" : sign || on(who) ? " on" : ""}${bad ? " bad" : ""}${quiet ? " quiet" : ""}${line ? "" : " gap"}" data-who="${who}"${sign === "-" || who === "idle" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
   }).join("");
-  $("o-say").innerHTML = (swap ? sayOf(s, breaks) : "") + (O.on ? O.on.map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") : swap ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`)
-    + (O.on && !swap ? offer(s) : "") + (swap ? `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
+  $("o-say").innerHTML = swap ? sayOf(s, breaks) : O.on ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`;
+  $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap ? offer(s) : "") + (swap ? proofOf(s, breaks) +  `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
   drawOneRun();
 }
 // Where a line came from. The screen never hides that no phrase gave it.
@@ -751,11 +756,15 @@ function offer(s) {
   return all.length ? `<h3>${esc(txt("one.replace"))}</h3>${buttons(all)}` : "";
 }
 const callOf = (args) => D.tests[O.lc].args.map((a, i) => `${a.split(":")[0]} = ${js(args[i])}`).join(", ");
-function sayOf({ text, swap }, breaks) {
+function sayOf({ r, swap }, breaks) {
+  const parts = breaks && split(r), guilty = parts && Object.keys(parts.calls).filter((f) => parts.calls[f] === swap.holds && parts[swap.holds][r.knobs[swap.holds]][f]);
+  return `<h3 class="${breaks ? "bad" : "good"}">${esc(breaks ? txt("one.broken") : txt("one.turned"))}</h3><p>${esc(X.swaps[swap.id])}</p>
+    ${parts ? `<p>${guilty.length ? rich(txt("one.where", { what: guilty.join(", ") })) : rich(txt("one.loop"))}</p>` : ""}`;
+}
+function proofOf({ text, swap }, breaks) {
   const fired = breaks && Object.keys(detect(text).fired).map((id) => ANTI[id]).find((a) => a.from !== a.to);
   const row = (name, v) => `<div><dt>${esc(name)}</dt><dd>${num(js(v))}</dd></div>`;
-  return `<h3 class="${breaks ? "bad" : "good"}">${esc(breaks ? txt("one.broken") : txt("one.turned"))}</h3><p>${esc(X.swaps[swap.id])}</p>
-    <div class="proof"><p class="small soft">${esc(txt("one.smallest"))}</p><p><code>${num(callOf(swap.args))}</code></p>
+  return `<div class="proof"><p class="small soft">${esc(txt("one.smallest"))}</p><p><code>${num(callOf(swap.args))}</code></p>
     <dl>${row(breaks ? txt("one.gives") : txt("one.old"), swap.was)}${row(breaks ? txt("one.right") : txt("one.new"), swap.want)}</dl></div>
     ${breaks ? `<p>${fired ? `<a href="#p-${fired.to}">${esc(txt("one.anti", { name: aname(fired.id), to: pname(fired.to) }))}</a>` : esc(txt("one.noanti"))}</p>` : ""}`;
 }
@@ -769,13 +778,13 @@ function drawOneRun() {
   $("o-rows").innerHTML = bad ? `<div class="proof"><p><code>${num(callOf(bad.args))}</code></p><dl><div><dt>${esc(txt("one.gives"))}</dt><dd>${num(bad.error || js(bad.got))}</dd></div><div><dt>${esc(txt("one.right"))}</dt><dd>${num(js(bad.want))}</dd></div></dl></div>` : "";
 }
 async function runOne() {
-  const kit = D.code[U.prog], runner = (O.runner[U.prog] ??= makeRunner(kit.engine, kit.run)), { r, swap } = screen(), spec = D.tests[O.lc], key = O.lc + O.swap;
+  const kit = D.code[U.prog], runner = (O.runner[U.prog] ??= makeRunner(kit.engine, kit.run)), { r, swap } = screen(), spec = D.tests[O.lc], key = O.lc + O.swap + O.view;
   if (O.stage) return runner.stop();
   const cases = swap ? swap.cases : [...D.ladder[O.lc].steps.map(({ args, want }) => ({ args, want })), ...readCases(spec.cases)];
   O.done = null;
   const done = await runner.run(codeOf(r).map(([line]) => line + "\n").join(""), spec, cases, kit.solutions[O.lc], (stage) => { O.stage = stage; drawOneRun(); });
   O.stage = "";
-  if (O.lc + O.swap === key) O.done = done.rows ? { rows: done.rows.map((row, i) => ({ ...row, args: cases[i].args })) } : done;
+  if (O.lc + O.swap + O.view === key) O.done = done.rows ? { rows: done.rows.map((row, i) => ({ ...row, args: cases[i].args })) } : done;
   drawOneRun();
 }
 function setOne(change) {
@@ -783,6 +792,23 @@ function setOne(change) {
   Object.assign(O, { done: null }, change);
   drawOne();
 }
+// The body of a function goes to the place of its call, and back: every line starts where its closest twin stood.
+function glide(draw) {
+  const spots = () => [...$("o-code").children].map((el) => ({ el, who: el.dataset.who, y: el.offsetTop, bits: el.textContent.match(/\w+|[^\s\w]/g) || [] }));
+  const was = spots(), like = (x, y) => x.bits.filter((b) => y.bits.includes(b)).length / Math.max(x.bits.length, y.bits.length, 1);
+  draw();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const now of spots()) {
+    const twin = was.filter((o) => o.who === now.who).reduce((x, y) => (like(y, now) > (x ? like(x, now) : 0) ? y : x), null);
+    now.el.animate(twin ? [{ transform: `translateY(${twin.y - now.y}px)` }, { transform: "none" }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-in-out" });
+  }
+}
+$("o-view").addEventListener("click", (e) => {
+  const view = e.target.dataset.view;
+  if (!view || view === O.view) return;
+  store.set("view", view);
+  glide(() => setOne({ view }));
+});
 for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]) $(id).addEventListener(event, (e) => {
   const el = e.target.closest("[data-knobs]");
   if (!el || (event === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
@@ -793,7 +819,14 @@ for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]
   drawOne();
   if (event === "keydown") $(id).querySelectorAll("[data-knobs]")[i].focus();
 });
-$("o-say").addEventListener("click", (e) => { const b = e.target.closest("[data-swap]"); if (b) { setOne({ swap: b.dataset.swap, on: null }); scrollTo(0, 0); } });
+for (const id of ["o-say", "o-rest"]) $(id).addEventListener("click", (e) => {
+  const b = e.target.closest("[data-swap]");
+  if (!b) return;
+  setOne({ swap: b.dataset.swap, on: null });
+  scrollTo(0, 0);
+  // On a phone the line that breaks may be below the screen.
+  [...$("o-code").querySelectorAll(".bad")].pop()?.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
 $("o-problem").addEventListener("change", (e) => { location.hash = e.target.value; });
 $("o-run").addEventListener("click", runOne);
 

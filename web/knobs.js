@@ -41,6 +41,27 @@ function assemble(parts, chosen, names) {
   return lines(parts.code, null);
 }
 
+// The same recipe as one loop and the functions it calls: [[line, knob, is it the loop], …]
+function functions(parts, chosen, names) {
+  const write = (text) => assemble({ ...parts, code: text }, chosen, names).map(([line]) => line), calls = Object.keys(parts.calls);
+  const body = Object.fromEntries(calls.map((name) => [name, parts[parts.calls[name]][chosen[parts.calls[name]]][name]]));
+  const owner = (name) => (body[name] ? parts.calls[name] : "idle");
+  const out = parts.loop.replace(/^\n+|\n+$/g, "").split("\n").map((line) => {
+    const called = calls.find((name) => new RegExp(`\\b${name}\\(`).test(line));
+    return [line, called ? owner(called) : null, true];
+  });
+  out.push(["", null, false]);
+  for (const [line, knob] of assemble(parts, chosen, { ...names, functions: "@" })) {
+    if (line.trim() !== "@") { out.push([line, knob, false]); continue; }
+    calls.forEach((name, i) => {
+      const inner = write(body[name] || parts.idle[name]).map((more) => parts.indent + more);
+      const block = [...(i ? [""] : []), write(parts.head[name])[0], ...inner, ...(parts.tail ? [parts.tail] : [])];
+      for (const more of block) out.push([more && line.slice(0, -1) + more, more ? owner(name) : null, false]);
+    });
+  }
+  return out;
+}
+
 // A call the way the code language writes it: kb/tests.toml says two_sum and int[], TypeScript says twoSum and number[].
 const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 const spell = (name, kit) => (kit.names === "camel" ? camel(name) : name);
@@ -49,11 +70,13 @@ const written = (name, args, gives, kit) => ({
   name: spell(name, kit), gives: typed(gives, kit),
   args: args.map((a) => { const [arg, kind] = a.split(": "); return kit.stub.arg.replace("{name}", spell(arg, kit)).replace("{type}", typed(kind, kit)); }).join(", "),
 });
-const namesFor = (engine, recipe, spec, kit) =>
-  ({ ...engine.names, ...recipe.names, ...written(spec.name, spec.args, spec.gives === "first" ? "" : spec.gives, kit) });
+function namesFor(engine, recipe, spec, kit) {
+  const names = { ...engine.names, ...recipe.names }, kind = spec.args.map((a) => a.split(": ")).find(([arg]) => arg === names.items)?.[1] ?? "";
+  return { ...names, ...written(spec.name, spec.args, spec.gives === "first" ? "" : spec.gives, kit), item: kit.types?.[kind.replace(/\[\]$/, "")] ?? "" };
+}
 
 // [[lc, knobs that differ], …], the closest first. A knob that is not turned yet differs from everything.
 const neighbours = (engine, chosen, recipes, me) => Object.entries(recipes).filter(([lc]) => lc !== String(me))
   .map(([lc, r]) => [lc, Object.keys(engine.knobs).filter((k) => chosen[k] !== r.knobs[k])])
   .sort((a, b) => a[1].length - b[1].length || a[0] - b[0]);
-if (typeof module !== "undefined") module.exports = { tune, assemble, namesFor, neighbours, written };
+if (typeof module !== "undefined") module.exports = { tune, assemble, functions, namesFor, neighbours, written };

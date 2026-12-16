@@ -107,6 +107,11 @@ right = "the right answer"
 anti = "The antimarker “{name}” sends you to {to}."
 noanti = "Our antimarkers do not catch this one."
 run = "Run"
+view = "How the code is written"
+functions = "Functions"
+plain = "Plain code"
+where = "Where it breaks: **{what}**."
+loop = "Where it breaks: not in the functions, but **in the shared loop**."
 more = "Take this problem apart"
 
 [form]

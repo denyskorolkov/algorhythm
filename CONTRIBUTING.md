@@ -59,6 +59,7 @@ Create a folder in `code/`, for example `code/java`. Python and TypeScript are t
 - `language.toml`: the name, the indent and the empty function a reader starts from. If the language writes types, list them in `[types]`, and if it writes `twoSum` and not `two_sum`, add `names = "camel"`. See `code/typescript`.
 - `shapes.toml`: how to bring the input to the right form, for the same problems as in `code/python`. The last line is the new form.
 - `engines.toml`: the shared code of a family and the code of every knob value, the same keys as in `code/python`.
+- `functions.toml`: optional, the same code as one loop and small functions, so far for the window family. Without it the page hides the switch.
 - `skeletons.toml`: the same 21 keys as in `code/python`. Write comments as `{{key}}`: their words come from `lang/*/code.toml`, so they are already translated.
 - `solutions/`: one file per problem, named `0001-two-sum.java`. No comments, so there is nothing to translate.
 

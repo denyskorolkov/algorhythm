@@ -62,6 +62,28 @@ def assemble(parts, chosen, names):
     return list(lines(parts["code"], None))
 
 
+def functions(parts, chosen, names):
+    """The same recipe as one loop and the functions it calls: [(line, knob, is it the loop)].
+    The knob of a function this problem does not need is "idle".   parts: the engine in code/*/functions.toml"""
+    write = lambda text: assemble(parts | {"code": text}, chosen, names)
+    body = {name: parts[knob][chosen[knob]].get(name) for name, knob in parts["calls"].items()}
+    owner = {name: knob if body[name] else "idle" for name, knob in parts["calls"].items()}
+    out = []
+    for line in parts["loop"].strip("\n").split("\n"):
+        called = next((name for name in owner if re.search(rf"\b{name}\(", line)), None)
+        out.append((line, owner.get(called), True))
+    out.append(("", None, False))
+    for line, knob in assemble(parts, chosen, names | {"functions": "@"}):
+        if line.strip() != "@":
+            out.append((line, knob, False))
+            continue
+        for i, name in enumerate(owner):
+            inner = [parts["indent"] + more for more, _ in write(body[name] or parts["idle"][name])]
+            block = [""] * (i > 0) + [write(parts["head"][name])[0][0], *inner] + [parts["tail"]] * bool(parts["tail"])
+            out += [(more and line[:-1] + more, owner[name] if more else None, False) for more in block]
+    return out
+
+
 def written(name, args, gives, kit):
     """A call the way the code language writes it: two_sum and int[] may be twoSum and number[]."""
     spell = lambda word: re.sub(r"_(\w)", lambda m: m[1].upper(), word) if kit.get("names") == "camel" else word
@@ -73,7 +95,9 @@ def written(name, args, gives, kit):
 def names_for(engine, recipe, spec, kit):
     """What the code calls things: the problem's own names over the usual ones."""
     gives = "" if spec.get("gives") == "first" else spec.get("gives")
-    return engine["names"] | recipe["names"] | written(spec["name"], spec["args"], gives, kit)
+    names = engine["names"] | recipe["names"]
+    kind = next((kind for arg, _, kind in (a.partition(": ") for a in spec["args"]) if arg == names.get("items")), "")
+    return names | written(spec["name"], spec["args"], gives, kit) | {"item": kit.get("types", {}).get(kind.removesuffix("[]"), "")}
 
 
 def neighbours(engine, chosen, recipes, me=None):

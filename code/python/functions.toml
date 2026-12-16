@@ -1,0 +1,122 @@
+# The same recipes written another way: one loop for the whole family and small functions that the loop calls.
+# Put the body of a function where its call stands, and you get the code from engines.toml.
+#
+# loop    the shared loop. It has no holes: the text is the same in every problem
+# calls   function -> the knob that writes its body
+# head    the first line of a function, tail is the last one
+# idle    the body of a function this problem does not need. The loop calls it anyway
+# code    the function of the problem itself, the holes are the ones from engines.toml, <<functions>> stands for the bodies
+
+[window]
+indent = "    "
+tail = ""
+loop = '''
+def window(items, res, add, must_shrink,
+           update_inside, remove, update):
+    l = 0
+    for r, x in enumerate(items):
+        add(x)
+        while must_shrink(x, r - l + 1):
+            res = update_inside(res, r - l + 1)
+            remove(items[l])
+            l += 1
+        res = update(res, r - l + 1)
+    return res
+'''
+code = "<<passes.frame>>"
+body = '''
+<<remember.start>>
+<<record.start>>
+
+<<functions>>
+
+res = window(<<items>>, <<record.res>>, add, must_shrink,
+             update_inside, remove, update)
+<<record.end>>
+'''
+
+[window.calls]
+add = "remember"
+must_shrink = "shrink"
+update_inside = "record"
+remove = "remember"
+update = "record"
+
+[window.head]
+add = "def add(x):"
+must_shrink = "def must_shrink(x, size):"
+update_inside = "def update_inside(res, size):"
+remove = "def remove(x):"
+update = "def update(res, size):"
+
+[window.idle]
+update_inside = "return res  # not needed here"
+update = "return res  # not needed here"
+
+[window.remember.counts]
+start = "counts = Counter()"
+add = "counts[x] += 1"
+remove = '''
+counts[x] -= 1
+if not counts[x]:
+    del counts[x]
+'''
+
+[window.remember.sum]
+start = "total = 0"
+add = '''
+nonlocal total
+total += x
+'''
+remove = '''
+nonlocal total
+total -= x
+'''
+
+[window.shrink.size]
+must_shrink = "return size > k"
+
+[window.shrink.repeat]
+must_shrink = "return counts[x] > <<limit>>"
+
+[window.shrink.distinct]
+must_shrink = "return len(counts) > <<limit>>"
+
+[window.shrink.enough]
+must_shrink = "return total >= <<target>>"
+
+[window.record.match]
+start = "need, k = Counter(<<sample>>), len(<<sample>>)"
+res = "False"
+update = "return res or counts == need"
+end = "return res"
+
+[window.record.count]
+res = "0"
+update = "return res + size"
+end = "return res"
+
+[window.record.shortest]
+res = "inf"
+update_inside = "return min(res, size)"
+end = "return res if res < inf else 0"
+
+[window.record.longest]
+res = "0"
+update = "return max(res, size)"
+end = "return res"
+
+[window.passes.one]
+frame = '''
+def <<name>>(<<args>>):
+    <<body>>
+'''
+
+[window.passes.difference]
+frame = '''
+def <<name>>(<<args>>):
+    def at_most(<<limit>>):
+        <<body>>
+
+    return at_most(<<limit>>) - at_most(<<limit>> - 1)
+'''
