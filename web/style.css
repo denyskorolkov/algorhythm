@@ -48,6 +48,26 @@ textarea{min-height:170px;font-family:var(--read);line-height:1.6;resize:vertica
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tools select{flex:1 1 260px;width:auto}.tools select.prog{flex:none}
 
+/* one screen */
+.just nav,.just .prefs{display:none}
+.one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px clamp(24px,5vw,72px);padding-block:clamp(20px,3vw,40px);align-items:start}
+.one{grid-template-rows:auto 1fr}.one .right{grid-column:2;grid-row:1/3}
+.one .sheet{padding:18px 0 0;line-height:1.85}
+.one mark.w{padding:.12em .2em;margin:0 -.05em}
+.one mark.w.on{box-shadow:0 3px 0 var(--ink)}
+.one mark.new{background:var(--cut-bg);color:var(--cut-ink);border-radius:3px}
+.one mark:not([role]){cursor:auto}
+.one .lines{font-size:15px;padding:14px 0}
+.one .ln{padding-left:18px;cursor:pointer}.one .ln::before{display:none}
+.one .ln.gone{text-decoration:line-through;color:var(--soft);cursor:auto}
+.one .ln.bad{background:var(--cut-bg);color:var(--cut-ink)}
+#o-say{display:grid;gap:12px;align-content:start}
+.swaps{display:grid;gap:8px}.swaps .btn{border-radius:12px;flex-direction:column;align-items:flex-start;gap:2px;font-weight:450;text-align:left}
+.proof{background:var(--wash);border-radius:10px;padding:14px 18px}.proof code{font:600 16px/1.6 var(--code);overflow-wrap:anywhere}
+.proof dl{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 28px}.proof dl div{display:flex;gap:8px;align-items:baseline}.proof dt{color:var(--soft);font-weight:400}.proof dd{margin:0;font:700 18px/1.4 var(--code)}
+#o-rows{margin-top:14px}
+footer select{width:auto;margin-top:12px;font-size:15px;min-height:40px;padding:6px 8px;border-color:var(--line)}
+
 /* reader */
 .reader{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:22px;align-items:start}
 .sheet{font:400 clamp(19px,1.75vw,22px)/2 var(--read);white-space:pre-wrap;padding:6px 0 10px}
@@ -243,7 +263,8 @@ pre{background:var(--wash);border-radius:10px;padding:16px 18px;font:14px/1.6 va
 footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 
 @media(max-width:900px){
- .reader,.detail,.train,.two,.why,.solve,.recipe{grid-template-columns:minmax(0,1fr)}
+ .reader,.detail,.train,.two,.why,.solve,.recipe,.one{grid-template-columns:minmax(0,1fr)}
+ .one{grid-template-rows:none}.one .right{grid-column:auto;grid-row:auto}
  .verdict{border-left:0;border-top:2px solid var(--ink);padding:18px 0 0}
  .looks,.fams{grid-template-columns:1fr 1fr}
 }

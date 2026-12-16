@@ -105,6 +105,16 @@ def freedom():
     return _json("freedom")
 
 
+def swaps():
+    """[{id, lc, edits, ...}]: words of a statement that can be replaced."""
+    return _toml(KB / "swaps.toml")["swap"]
+
+
+def swapped():
+    """{id: {args, was, want, cases}}, counted by algorhythm/swaps.py"""
+    return _json("swaps")
+
+
 def labels():
     return _toml(KB / "labels.toml")
 

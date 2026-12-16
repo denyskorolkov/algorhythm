@@ -10,16 +10,29 @@
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="#read">Algorhythm</a>
+  <a class="logo" href="#one">Algorhythm</a>
   <nav data-t-aria-label="nav.label">
     <a href="#read" data-t="nav.read"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#train" data-t="nav.train"></a><a href="#how" data-t="nav.how"></a>
   </nav>
   <div class="prefs">
     <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select>
-    <select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select>
   </div>
 </div></header>
 <main>
+<section id="v-one">
+  <div class="wrap one">
+    <div>
+      <select id="o-problem" data-t-aria-label="one.problem"></select>
+      <div class="sheet" id="o-sheet"></div>
+    </div>
+    <div class="right">
+      <pre class="lines" id="o-code"></pre>
+      <div class="tools" style="margin-top:14px"><button class="btn main" id="o-run"></button><span id="o-state" role="status"></span></div>
+      <div id="o-rows"></div>
+    </div>
+    <div id="o-say" aria-live="polite"></div>
+  </div>
+</section>
 <section id="v-read">
   <div class="wrap band">
     <h1 data-t="read.title"></h1>
@@ -118,7 +131,7 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap small soft" id="foot"></div></footer>
+<footer><div class="wrap small soft"><p id="o-more" hidden><a data-t="one.more"></a></p><div id="foot"></div><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select></div></footer>
 <div id="tip" role="status"></div>
 <script>const D=/*{{data}}*/null;</script>
 <script>/*{{detect}}*/</script>

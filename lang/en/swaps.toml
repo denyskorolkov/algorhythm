@@ -1,0 +1,15 @@
+# What happens when one word of the statement changes. One sentence each, keys from kb/swaps.toml.
+
+3-three = "Two equal characters are now fine, the third one is not. Only the limit moves."
+3-count = "The window is the same. Every step now adds all the pieces that end here."
+3-subsequence = "You may now skip characters, and a window cannot skip. Here the answer is simply the number of different characters."
+209-negative = "The window shrinks because a smaller piece has a smaller sum. With negative numbers that is no longer true."
+209-longest = "The window still shrinks when the sum reaches target. Only now you want it after shrinking, not during."
+209-count = "The window still shrinks when the sum reaches target. After that, every piece that ends here fits."
+904-three = "One more type fits. Only the limit moves."
+904-skip = "The fruits no longer stand in a row, so there is no window. Count each type and take the two largest counts."
+992-most = "“At most” is one window. The second pass was there only to turn “at most” into “exactly”."
+992-longest = "One window, and instead of adding up you keep the longest."
+992-subsequence = "Subsequences may skip items, and a window cannot skip. Most of them are never counted."
+567-order = "The window remembers only how many of each letter there are. It knows nothing about their order."
+567-subsequence = "The letters may now stand apart, and a window sees only neighbors. Counting the letters of both strings is enough."

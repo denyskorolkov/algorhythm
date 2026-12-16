@@ -657,17 +657,157 @@ function drawResult() {
     r.error ? line(txt("solve.error"), r.error) : ""}${r.printed ? line(txt("solve.printed"), r.printed) : ""}</dl></div>`).join("");
 }
 
+/* ---------- one screen: a word of the statement and its line of code ---------- */
+const SWAPS = Object.fromEntries(D.swaps.map((s) => [s.id, s]));
+const ONE = [...new Set(D.swaps.map((s) => s.lc))].sort((a, b) => a - b);      // so far the sliding window
+const O = { lc: known(ONE, store.get("one", 0), 209), swap: "", on: null, stage: "", done: null, runner: {} };
+const overlap = (x, y) => x.a < y.b && y.a < x.b;
+// The edits of a swap as places: where they stand in the old text, and where in the new one.
+function editsOf(swap, text) {
+  let shift = 0;
+  return swap.edits.map(([old, now]) => ({ a: text.indexOf(old), old, now })).sort((x, y) => x.a - y.a)
+    .map((e) => { const at = e.a + shift; shift += e.now.length - e.old.length; return { ...e, b: e.a + e.old.length, at, to: at + e.now.length }; });
+}
+const swapText = (swap, text) => editsOf(swap, text).reduceRight((t, e) => t.slice(0, e.a) + e.now + t.slice(e.b), text);
+const anew = (r, swap) => (swap.knobs || swap.names ? { ...r, knobs: { ...r.knobs, ...swap.knobs }, names: { ...r.names, ...swap.names } } : r);
+const codeOf = (r) => assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[O.lc], D.code[U.prog]));
+const owner = (r, knob) => (knob && !D.engines[r.engine].knobs[knob][r.knobs[knob]].usual ? knob : "shared");
+
+// Everything the screen shows now.
+function screen() {
+  const base = D.recipes[O.lc], swap = SWAPS[O.swap], own = D.swaps.filter((s) => s.lc === O.lc), from = byLc[O.lc].text;
+  const r = swap ? anew(base, swap) : base, text = swap ? swapText(swap, from) : from, read = tune(text, D.engines[r.engine]);
+  // Phrases that set a knob rightly. Where two of them overlap, the shorter one takes the words: "sum" inside "sum of at least".
+  const said = Object.entries(read).filter(([k, g]) => g.at && g.value === r.knobs[k]).map(([k, g]) => ({ a: g.at[0][0], b: g.at[0][1], knob: k }));
+  const cuts = [...new Set(said.flatMap((p) => [p.a, p.b]))].sort((x, y) => x - y), words = [];
+  cuts.slice(1).forEach((b, i) => {
+    const cover = said.filter((p) => p.a <= cuts[i] && b <= p.b), least = Math.min(...cover.map((p) => p.b - p.a));
+    const part = text.slice(cuts[i], b), a = cuts[i] + part.length - part.trimStart().length;
+    if (cover.length && /\w/.test(part)) words.push({ a, b: a + part.trim().length, knobs: cover.filter((p) => p.b - p.a === least).map((p) => p.knob) });
+  });
+  // Words no phrase knows: what the line rests on was linked by hand.
+  for (const s of own) {
+    if (!s.word) continue;
+    const edit = swap === s && editsOf(s, from)[0], a = edit ? edit.at : text.indexOf(s.word), w = { a, b: edit ? edit.to : a + s.word.length, knobs: [s.holds], hand: true };
+    if (a >= 0 && !words.some((x) => overlap(x, w))) words.push(w);
+  }
+  words.sort((x, y) => x.a - y.a);
+  for (const w of words) w.swaps = swap ? [] : own.filter((s) => editsOf(s, from).some((e) => overlap(e, w)));
+  return { base, swap, r, text, read, words, fresh: swap ? editsOf(swap, from).map((e) => ({ a: e.at, b: e.to })) : [] };
+}
+// Lines of both codes side by side: "-" left, "+" came, "" stayed. A line that only moved sideways stayed.
+function compare(was, now) {
+  const same = (i, j) => was[i][0].trim() === now[j][0].trim(), best = Array.from({ length: was.length + 1 }, () => Array(now.length + 1).fill(0));
+  for (let i = was.length - 1; i >= 0; i--) for (let j = now.length - 1; j >= 0; j--) best[i][j] = same(i, j) ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const out = [];
+  for (let i = 0, j = 0; i < was.length || j < now.length;) {
+    if (i < was.length && j < now.length && same(i, j)) { out.push(["", ...now[j++]]); i++; }
+    else if (i < was.length && (j === now.length || best[i + 1][j] >= best[i][j + 1])) out.push(["-", ...was[i++]]);
+    else out.push(["+", ...now[j++]]);
+  }
+  return out;
+}
+function drawOne() {
+  const s = screen(), { r, swap, text } = s, names = { ...D.engines[r.engine].names, ...r.names };
+  const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
+  $("v-one").firstElementChild.className = "wrap one " + ink(r.engine);
+  $("o-problem").innerHTML = ONE.map((n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`).join("");
+  let html = "", at = 0;
+  // A changed word that gives no line still has to be seen.
+  const marks = [...s.words, ...s.fresh.filter((f) => !s.words.some((w) => overlap(w, f))).map((f) => ({ ...f, knobs: [] }))].sort((x, y) => x.a - y.a);
+  for (const w of marks) {
+    const now = s.fresh.some((f) => overlap(f, w)), tag = w.knobs.length ? ` tabindex="0" role="button" data-a="${w.a}" data-knobs="${w.knobs.join(" ")}"` : "";
+    html += esc(text.slice(at, w.a)) + `<mark class="w${now ? " new" : ""}${w.knobs.some(on) ? " on" : ""}"${tag}>${esc(text.slice(w.a, w.b))}</mark>`;
+    at = w.b;
+  }
+  $("o-sheet").innerHTML = html + esc(text.slice(at));
+
+  const code = codeOf(r), lines = swap && !breaks ? compare(codeOf(s.base), code) : code.map((l) => ["", ...l]);
+  $("o-code").innerHTML = lines.map(([sign, line, knob]) => {
+    const who = owner(sign === "-" ? s.base : r, knob), bad = breaks && who === swap.holds;
+    return `<span class="ln${sign === "-" ? " gone" : sign || on(who) ? " on" : ""}${bad ? " bad" : ""}"${sign === "-" ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
+  }).join("");
+  $("o-say").innerHTML = (swap ? sayOf(s, breaks) : "") + (O.on ? O.on.map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") : swap ? "" : `<p class="soft">${esc(txt("one.hint"))}</p>`)
+    + (O.on && !swap ? offer(s) : "") + (swap ? `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
+  drawOneRun();
+}
+// Where a line came from. The screen never hides that no phrase gave it.
+function reason(s, knob, names) {
+  const words = s.words.filter((w) => w.hand && w.knobs.includes(knob)).map((w) => s.text.slice(w.a, w.b)).join(" … ");
+  if (knob === "shared") return words ? txt("one.sharedby", { words }) : txt("one.shared");
+  const about = { words, knob: kname(s.r.engine, knob), value: kvalue(s.r.engine, knob, s.r.knobs[knob], names) };
+  const got = s.read[knob]?.value === s.r.knobs[knob] ? s.read[knob] : null;
+  if (got?.at) return txt("one.says", { ...about, words: s.text.slice(...got.at[0]) }) + (words ? " " + txt("one.also", about) : "");
+  return words ? txt("one.byhand", about) : got?.how === "needs" ? txt("one.needs", about) : txt("one.silent", about);
+}
+function offer(s) {
+  const list = [...new Set(s.words.filter((w) => (O.word == null ? w.knobs.some((k) => O.on.includes(k)) : w.a === O.word)).flatMap((w) => w.swaps))];
+  return list.length ? `<h3>${esc(txt("one.replace"))}</h3><div class="swaps">${list.map((x) => `<button class="btn flat" data-swap="${x.id}">${x.edits.map(([old, now]) => `<span>${num(old)} → <b>${num(now)}</b></span>`).join("")}</button>`).join("")}</div>` : "";
+}
+const callOf = (args) => D.tests[O.lc].args.map((a, i) => `${a.split(":")[0]} = ${js(args[i])}`).join(", ");
+function sayOf({ text, swap }, breaks) {
+  const fired = breaks && Object.keys(detect(text).fired).map((id) => ANTI[id]).find((a) => a.from !== a.to);
+  const row = (name, v) => `<div><dt>${esc(name)}</dt><dd>${num(js(v))}</dd></div>`;
+  return `<h3 class="${breaks ? "bad" : "good"}">${esc(breaks ? txt("one.broken") : txt("one.turned"))}</h3><p>${esc(X.swaps[swap.id])}</p>
+    <div class="proof"><p class="small soft">${esc(txt("one.smallest"))}</p><p><code>${num(callOf(swap.args))}</code></p>
+    <dl>${row(breaks ? txt("one.gives") : txt("one.old"), swap.was)}${row(breaks ? txt("one.right") : txt("one.new"), swap.want)}</dl></div>
+    ${breaks ? `<p>${fired ? `<a href="#p-${fired.to}">${esc(txt("one.anti", { name: aname(fired.id), to: pname(fired.to) }))}</a>` : esc(txt("one.noanti"))}</p>` : ""}`;
+}
+function drawOneRun() {
+  const { done, stage } = O, kit = D.code[U.prog], all = done?.rows?.length, good = done?.rows?.filter((r) => r.ok).length, bad = done?.rows?.find((r) => !r.ok);
+  $("o-run").textContent = stage ? txt("solve.stop") : txt("one.run");
+  $("o-run").hidden = !ENGINES[kit.engine];
+  $("o-state").textContent = stage === "loading" ? txt("solve.loading", { name: kit.name }) : stage ? txt("solve.running") : done?.error ? done.error
+    : done?.slow ? txt("solve.slow", { n: done.slow }) : done?.failed ? txt("solve.failed", { name: kit.name })
+    : all ? (good === all ? txt("solve.all", { n: all }) : txt("solve.passed", { n: good, all })) : "";
+  $("o-rows").innerHTML = bad ? `<div class="proof"><p><code>${num(callOf(bad.args))}</code></p><dl><div><dt>${esc(txt("one.gives"))}</dt><dd>${num(bad.error || js(bad.got))}</dd></div><div><dt>${esc(txt("one.right"))}</dt><dd>${num(js(bad.want))}</dd></div></dl></div>` : "";
+}
+async function runOne() {
+  const kit = D.code[U.prog], runner = (O.runner[U.prog] ??= makeRunner(kit.engine, kit.run)), { r, swap } = screen(), spec = D.tests[O.lc], key = O.lc + O.swap;
+  if (O.stage) return runner.stop();
+  const cases = swap ? swap.cases : [...D.ladder[O.lc].steps.map(({ args, want }) => ({ args, want })), ...readCases(spec.cases)];
+  O.done = null;
+  const done = await runner.run(codeOf(r).map(([line]) => line + "\n").join(""), spec, cases, kit.solutions[O.lc], (stage) => { O.stage = stage; drawOneRun(); });
+  O.stage = "";
+  if (O.lc + O.swap === key) O.done = done.rows ? { rows: done.rows.map((row, i) => ({ ...row, args: cases[i].args })) } : done;
+  drawOneRun();
+}
+function setOne(change) {
+  if (O.stage) O.runner[U.prog].stop();
+  Object.assign(O, { done: null }, change);
+  drawOne();
+}
+for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]) $(id).addEventListener(event, (e) => {
+  const el = e.target.closest("[data-knobs]");
+  if (!el || (event === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  const i = [...$(id).querySelectorAll("[data-knobs]")].indexOf(el);
+  O.on = el.dataset.knobs.split(" ");
+  O.word = el.dataset.a ? +el.dataset.a : null;                // a word offers its own replacements, a line those of all its words
+  drawOne();
+  if (event === "keydown") $(id).querySelectorAll("[data-knobs]")[i].focus();
+});
+$("o-say").addEventListener("click", (e) => { const b = e.target.closest("[data-swap]"); if (b) setOne({ swap: b.dataset.swap, on: null }); });
+$("o-problem").addEventListener("change", (e) => { location.hash = e.target.value; });
+$("o-run").addEventListener("click", runOne);
+
 /* ---------- routing ---------- */
 function route() {
-  const h = location.hash.slice(1) || "read";
+  const h = location.hash.slice(1) || "one";
   let view = h;
+  if (ONE.includes(+h)) { view = "one"; if (O.lc !== +h) setOne({ lc: +h, swap: "", on: null }); store.set("one", O.lc); }
   if (h.startsWith("p-") && P[h.slice(2)]) { view = "patterns"; B.p = h.slice(2); }
   const solve = h.startsWith("solve-"), n = h.slice(h.indexOf("-") + 1);
   if ((solve || h.startsWith("lc-")) && byLc[n]) { view = "read"; R.lc = +n; R.ownOn = false; R.sel = null; store.set("lc", R.lc); }
-  if (!$("v-" + view)) view = "read";
+  if (!$("v-" + view)) view = "one";
+  document.body.classList.toggle("just", view === "one");
+  $("o-more").hidden = view !== "one";
+  $("foot").hidden = view === "one";
+  $("o-more").firstElementChild.href = "#lc-" + O.lc;
   for (const s of document.querySelectorAll("main>section")) s.classList.toggle("on", s.id === "v-" + view);
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   stop();
+  if (view === "one") { drawOne(); scrollTo(0, 0); }
   if (view === "read") drawReader();
   if (view === "patterns") { drawPattern(); if (h.startsWith("p-")) $("detail").scrollIntoView({ block: "start" }); else scrollTo(0, 0); }
   if (view === "train") { T.lc ? drawTrainer() : nextTask(); scrollTo(0, 0); }
@@ -699,6 +839,7 @@ function refresh() {                                           // redraw everyth
   fillPick("art", D.sets, (s) => X.sets[s].name);
   drawBoard();
   drawHow();
+  if ($("v-one").classList.contains("on")) drawOne();
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-patterns").classList.contains("on")) { const { run, f } = B; drawPattern(); Object.assign(B, { run, f }); $("player").innerHTML = ""; drawPlayer(); }

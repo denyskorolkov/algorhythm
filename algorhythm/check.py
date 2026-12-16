@@ -50,6 +50,7 @@ def needed():
              "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives"))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
+    out |= {f"swaps.{s['id']}": None for s in kb.swaps()}
     out |= {f"problems.{p['lc']}": None for p in kb.problems()}
     out |= {f"recipes.{lc}": None for lc in kb.recipes() | kb.exceptions()}
     out |= {f"questions.{a['breaks']}": None for a in kb.antimarkers() if "breaks" in a}
