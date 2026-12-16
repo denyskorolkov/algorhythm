@@ -11,7 +11,7 @@ NODE = shutil.which("node")
 
 def ask(js, given):
     """Run web/memory.js: `js` is an expression that sees its functions and `x`."""
-    script = ("const { remember, sitting } = require(process.argv[1]), x = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+    script = ("const { remember, sitting, readCopy, joinCopy } = require(process.argv[1]), x = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               f"console.log(JSON.stringify({js}))")
     out = subprocess.run([NODE, "-e", script, str(kb.ROOT / "web" / "memory.js")], input=json.dumps(given),
                          capture_output=True, text=True, check=True)
@@ -74,6 +74,42 @@ class Memory(unittest.TestCase):
             self.assertLessEqual(runs, max([0, *(2 * names.count(p) - len(names) for p in names)]), names)
         first = list(dict.fromkeys(lc for day in days for lc in day))
         self.assertEqual(set(first[:3]), set(given["path"][:3]))
+
+
+@unittest.skipUnless(NODE, "needs node")
+class Copy(unittest.TestCase):
+    EMPTY = {"plan": {}, "train": {"done": {}, "right": 0, "total": 0, "streak": 0, "best": 0, "mix": {}}, "code": {}}
+
+    def read(self, text):
+        return ask("readCopy(x, [1, 3, 209], ['hash', 'window'])", text)
+
+    def test_it_reads_its_own_text_whatever_stands_around(self):
+        state = {"plan": {"1": {"box": 2, "due": 20000, "miss": ["loops"]}}, "code": {"draft.python.1": "def f():\n    return {}", "tests.1": "[1] => 1"},
+                 "train": {"done": {"1": 2}, "right": 1, "total": 2, "streak": 0, "best": 1, "mix": {"hash>window": 1}}}
+        line = json.dumps({"algorhythm": 1, "saved": "2026-12-16"} | state)
+        for text in (line, f"# My progress {{really}}\n\n{line}\n", f"```json\n{line}\n```\nHere is {{your}} data }}", json.dumps(json.loads(line), indent=2)):
+            self.assertEqual(self.read(text), state)
+
+    def test_what_is_not_a_copy(self):
+        for text in ("", "hello", "{}", '{"plan": {}}', '{"algorhythm": 1, "plan": {"1": {"box"'):
+            self.assertIsNone(self.read(text), text)
+
+    def test_only_known_things_get_in(self):
+        bad = {"algorhythm": 1, "extra": 1, "plan": {"1": {"box": 9, "due": 1}, "3": {"box": 1, "due": "x"}, "7": {"box": 1, "due": 1}, "209": {"box": 1, "due": 5, "evil": "<b>"}, "x": None},
+               "code": {"lang": "zz", "draft.python.7": "a", "draft.python.1": 5, "tests.3": "ok"}, "train": {"right": -1}}
+        self.assertEqual(self.read(json.dumps(bad)), {"plan": {"209": {"box": 1, "due": 5}}, "train": None, "code": {"tests.3": "ok"}})
+        for odd in ([], 5, "x", None):
+            self.assertEqual(self.read(json.dumps({"algorhythm": 1, "plan": odd, "code": odd, "train": odd})), {"plan": {}, "train": None, "code": {}})
+
+    def test_the_later_answer_stays(self):
+        mine = self.EMPTY | {"plan": {"1": {"box": 3, "due": 116}, "3": {"box": 0, "due": 121}}, "code": {"draft.python.1": "mine"}}
+        # 1 was answered on day 100 here and on day 110 there. 3 was missed here on day 120, after day 100 there.
+        theirs = self.EMPTY | {"plan": {"1": {"box": 0, "due": 111}, "3": {"box": 4, "due": 135}, "209": {"box": 1, "due": 50}}, "code": {"draft.python.1": "theirs", "tests.3": "new"}}
+        both = ask("joinCopy(x[0], x[1])", [mine, theirs])
+        self.assertEqual(both["plan"], {"1": {"box": 0, "due": 111}, "3": {"box": 0, "due": 121}, "209": {"box": 1, "due": 50}})
+        self.assertEqual((both["code"], both["took"], both["kept"]), ({"draft.python.1": "mine", "tests.3": "new"}, 3, 1))
+        again = ask("joinCopy(x[0], x[1])", [{k: both[k] for k in ("plan", "train", "code")}, theirs])
+        self.assertEqual((again["took"], again["plan"]), (0, both["plan"]))
 
 
 class Moves(unittest.TestCase):

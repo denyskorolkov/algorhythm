@@ -48,6 +48,18 @@
     <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><div id="today"></div></div></div>
     <h2 style="margin-top:36px" data-t="learn.path"></h2><p class="lead" data-t="learn.pathnote"></p>
     <div id="path"></div>
+    <section id="progress">
+      <h2 data-t="copy.title"></h2><p class="lead" data-t="copy.note"></p>
+      <p class="small soft" id="c-last"></p>
+      <p class="tools"><button class="btn main" id="c-share" data-t="copy.share"></button><button class="btn" id="c-save" data-t="copy.save"></button><button class="btn" id="c-copy" data-t="copy.copy"></button></p>
+      <details id="c-load"><summary data-t="copy.load"></summary>
+        <p data-t="copy.loadnote"></p>
+        <p class="tools"><label class="btn"><span data-t="copy.file"></span><input type="file" id="c-file" accept=".txt,.md,.json,text/*"></label></p>
+        <textarea id="c-text" data-t-placeholder="copy.paste" data-t-aria-label="copy.paste" spellcheck="false"></textarea>
+        <p><button class="btn" id="c-go" data-t="copy.go"></button></p>
+      </details>
+      <div id="c-say" role="status"></div>
+    </section>
     <h2 style="margin-top:36px" data-t="learn.bypattern"></h2>
     <div class="lessons" id="learn"></div>
   </div>

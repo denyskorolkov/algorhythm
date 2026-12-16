@@ -13,7 +13,8 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 - **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are eight axes: pattern, complexity, data, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself and which other problems share it. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words.
 - **A page for every pattern.** Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
-- **Learn.** All 55 problems in one path, from simple to complex, with the patterns taking turns. Every day there is a sitting: what is due and up to three new problems. Answer right and a problem returns in 3, 7, 16, 35 and 90 days. Mix up the pattern or slip twice and it returns tomorrow. The progress stays in your browser. There are also lessons on one pattern.
+- **Learn.** All 55 problems in one path, from simple to complex, with the patterns taking turns. Every day there is a sitting: what is due and up to three new problems. Answer right and a problem returns in 3, 7, 16, 35 and 90 days. Mix up the pattern or slip twice and it returns tomorrow. There are also lessons on one pattern.
+- **Your progress.** There are no accounts: it stays in your browser. Save a copy as a file or as text, give it to an AI assistant, or load it on another device. Loading joins the two: for every problem the later answer stays.
 - **Moves.** Twelve steps that different patterns share, such as "throw out what can no longer win". They are found in the code of the solutions by rules, each lives in three patterns or more, and 50 of the 55 problems use at least one.
 - **Search.** From any page, by pattern, problem, number, complexity or a phrase. Press `/`.
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
@@ -90,7 +91,7 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `algorhythm/detect.py` | the whole detector, 36 lines |
 | `algorhythm/knobs.py` | reads the knobs, glues the code, finds the neighbors |
 | `algorhythm/ladder.py` | climbs from the simplest input, shuffles the input to see whether order matters |
-| `algorhythm/path.py`, `web/memory.js` | the order of the problems, and the days between reviews |
+| `algorhythm/path.py`, `web/memory.js` | the order of the problems, the days between reviews, and the copy of the progress |
 | `algorhythm/shapes.py` | the input before and after, and how well phrases hint at a form |
 | `algorhythm/traces.py` | the recorded step-by-step runs |
 | `web/` | the page template, styles and scripts |

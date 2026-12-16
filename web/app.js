@@ -1086,7 +1086,8 @@ function grade() {
 }
 function keep(good) {
   const plan = planNow(), was = plan[O.lc], second = good && O.learn.again?.has(O.lc);
-  plan[O.lc] = second ? was : remember(was, O.learn.p !== "day" && good ? null : good, today());       // right after the mistake proves nothing
+  plan[O.lc] = { ...(second ? was : remember(was, O.learn.p !== "day" && good ? null : good, today())) };       // right after the mistake proves nothing
+  if (good !== null && !second) plan[O.lc].miss = [...new Set(stepsOf(O.lc).filter((x) => x !== "steps" && O.got[x] !== rightOf(O.lc, x)).map(axisOf))];
   store.set("plan", plan);
   return plan[O.lc];
 }
@@ -1120,8 +1121,10 @@ function drawLearn() {
   $("learnpic").src = src("learn");
   const plan = planNow(), now = today(), day = sitting(D.path, plan, MAIN, now), met = D.path.filter((n) => plan[n]), next = Math.min(...met.map((n) => plan[n].due)) - now;
   $("today").innerHTML = day.list.length
-    ? `<p class="plan"><span><b>${day.due}</b> ${esc(txt("learn.due", { n: day.due }))}</span><span><b>${day.fresh}</b> ${esc(txt("learn.fresh", { n: day.fresh }))}</span></p><p><a class="btn main" href="#learn-day">${esc(txt("learn.start"))}</a></p>`
+    ? `<p class="plan"><span><b>${day.due}</b> ${esc(txt("learn.due", { n: day.due }))}</span><span><b>${day.fresh}</b> ${esc(txt("learn.fresh", { n: day.fresh }))}</span></p><p class="tools"><a class="btn main" href="#learn-day">${esc(txt("learn.start"))}</a></p>`
     : `<p style="margin-top:14px"><b>${esc(txt("learn.rest", { when: inDays(next) }))}</b></p>`;
+  $("today").innerHTML += `<p class="small"><a href="#progress">${esc(txt("copy.link"))}</a></p>`;
+  drawCopy();
   const from = Math.max(0, D.path.findIndex((n) => !plan[n]) - 2), rows = wholePath ? D.path : D.path.slice(from, from + 8), level = { easy: txt("learn.easy"), medium: txt("learn.medium"), hard: txt("learn.hard") };
   // The pattern of a problem you have not met is the answer, so the list does not give it away.
   $("path").innerHTML = `<p class="small soft">${esc(txt("learn.met", { n: met.length, all: D.path.length }))}</p><ol class="path">${rows.map((n) => `<li value="${D.path.indexOf(n) + 1}" class="${plan[n] ? ink(MAIN[n]) : "X"}"><span class="nth">${D.path.indexOf(n) + 1}</span>${plan[n] ? `<img src="${src(MAIN[n])}" alt="">` : `<span class="veil" aria-hidden="true">?</span>`}<span><a href="#${n}">${esc(byLc[n].title)}</a><span class="small soft">LeetCode ${n}, ${esc(plan[n] ? `${pname(MAIN[n])}, ${inDays(plan[n].due - now)}` : level[byLc[n].level])}</span></span></li>`).join("")}</ol>
@@ -1252,6 +1255,80 @@ function variesOf(p) {
     <div class="knobcols">${knobs.map(([k, values]) => `<div><h3>${esc(kname(e, k))}</h3><ul class="axis">${Object.keys(values).map((v) => row(k, v)).join("")}</ul></div>`).join("")}</div>`;
 }
 
+/* ---------- a copy of the progress: save, share, give to an assistant, load on another device ---------- */
+function progressNow() {
+  const code = {};
+  try { for (const key of Object.keys(localStorage)) { const k = key.replace(/^algorhythm\./, ""); if (k !== key && CODE.test(k) && store.get(k, "")) code[k] = store.get(k, ""); } } catch {}
+  return { plan: planNow(), train: T.log, code };
+}
+const emptyCopy = ({ plan, train, code }) => !Object.keys(plan).length && !train.total && !Object.keys(code).length;
+const dateOf = (day) => new Date(day * 864e5).toISOString().slice(0, 10);
+function copyText() {
+  const now = progressNow(), { plan, train, code } = now, met = D.path.filter((n) => plan[n]), mix = Object.entries(train.mix).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const wrote = Object.keys(code).filter((k) => k.startsWith("draft.")).map((k) => { const [, kit, n] = k.split("."); return `${n} (${D.code[kit]?.name || kit})`; });
+  return [`# ${txt("copy.head", { date: dateOf(today()) })}`, txt("copy.about"), txt("copy.ask"), `## ${txt("learn.met", { n: met.length, all: D.path.length })}`,
+    met.map((n) => `- ${n}. ${byLc[n].title}: ${pname(MAIN[n])}, ${txt("copy.row", { box: plan[n].box, date: dateOf(plan[n].due) })}${plan[n].miss?.length ? `, ${txt("copy.miss", { list: plan[n].miss.filter((a) => AX()[a]).map((a) => AX()[a].name) })}` : ""}`).join("\n"),
+    train.total ? txt("copy.train", { right: train.right, all: train.total }) + (mix.length ? " " + txt("copy.mix", { list: mix.map(([pair, n]) => `${pair.split(">").map(pname).join(" / ")} (${n})`) }) : "") : "",
+    wrote.length ? txt("copy.wrote", { list: wrote }) : "", txt("copy.keep"), JSON.stringify({ algorhythm: 1, saved: dateOf(today()), ...now })].filter(Boolean).join("\n\n") + "\n";
+}
+function drawCopy() {
+  const none = emptyCopy(progressNow()), last = store.get("copied", 0), ago = today() - last;
+  for (const id of ["c-save", "c-copy", "c-share"]) $(id).disabled = none;
+  $("c-share").hidden = !navigator.share;
+  $("c-last").textContent = none ? txt("copy.none") : !last ? txt("copy.never") : txt("copy.last", { when: ago < 1 ? txt("learn.now") : txt("copy.ago", { n: ago }) });
+}
+const sayCopy = (text, undo) => { $("c-say").innerHTML = `<div class="note"><p>${esc(text)}</p>${undo ? `<p><button class="btn" data-undo>${esc(txt("copy.undo"))}</button></p>` : ""}</div>`; };
+function copyMade(text) {
+  store.set("copied", today());
+  navigator.storage?.persist?.().catch(() => {});               // ask the browser not to clean the storage by itself
+  drawCopy();
+  sayCopy(text);
+}
+const copyName = () => `algorhythm-${dateOf(today())}.txt`;
+$("c-save").addEventListener("click", () => {
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([copyText()], { type: "text/plain" }));
+  a.href = url;
+  a.download = copyName();
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  copyMade(txt("copy.saved", { name: a.download }));
+});
+$("c-copy").addEventListener("click", () => navigator.clipboard.writeText(copyText()).then(() => copyMade(txt("copy.copied")), () => sayCopy(txt("copy.nocopy"))));
+$("c-share").addEventListener("click", () => {
+  const text = copyText(), files = [new File([text], copyName(), { type: "text/plain" })];
+  navigator.share(navigator.canShare?.({ files }) ? { files } : { text }).then(() => copyMade(txt("copy.shared")), (e) => { if (e.name !== "AbortError") sayCopy(txt("copy.noshare")); });
+});
+let beforeCopy = null;
+function putProgress({ plan, train, code }) {
+  store.set("plan", plan);
+  store.set("train", T.log = train);
+  for (const [key, text] of Object.entries(code)) store.set(key, text);
+  drawLearn();
+}
+function loadCopy(text) {
+  const theirs = readCopy(text, D.path, Object.keys(P));
+  if (!theirs) return sayCopy(txt("copy.bad"));
+  const mine = structuredClone(progressNow()), all = joinCopy(mine, theirs);
+  beforeCopy = all.took ? { ...mine, code: { ...Object.fromEntries(Object.keys(all.code).map((k) => [k, ""])), ...mine.code } } : null;
+  if (all.took) putProgress(all);
+  $("c-text").value = "";
+  sayCopy([all.took ? txt("copy.loaded", { n: Object.keys(all.plan).length, all: D.path.length }) : txt("copy.same"), all.kept ? txt("copy.kept", { n: all.kept }) : ""].join(" ").trim(), !!all.took);
+}
+$("c-go").addEventListener("click", () => loadCopy($("c-text").value));
+$("c-file").addEventListener("change", async (e) => {
+  const [file] = e.target.files;
+  if (!file) return;
+  const text = file.size < 2e7 ? await file.text().catch(() => "") : "";
+  e.target.value = "";                                           // the same file can be chosen again
+  loadCopy(text);
+});
+$("c-say").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-undo]") || !beforeCopy) return;
+  putProgress(beforeCopy);
+  beforeCopy = null;
+  sayCopy(txt("copy.undone"));
+});
+
 /* ---------- search: patterns, problems and phrases, from any page ---------- */
 const plainly = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s/g, " ");
 let seekable = null;
@@ -1355,13 +1432,14 @@ function route() {
   if ((solve || h.startsWith("lc-")) && byLc[n]) { view = "read"; R.lc = +n; R.ownOn = false; R.sel = null; store.set("lc", R.lc); }
   const move = h.startsWith("m-") && D.moves[h.slice(2)];
   if (view === "map" || move) view = "patterns";
+  if (h === "progress") view = "learn";
   if (!$("v-" + view)) view = "one";
   for (const s of document.querySelectorAll("main>section")) s.classList.toggle("on", s.id === "v-" + view);
   const tab = lesson ? "learn" : view === "pattern" ? "patterns" : view;
   for (const a of document.querySelectorAll("nav a, #more a")) a.hash === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   stop();
   if (view === "one") { drawOne(); scrollTo(0, 0); }
-  if (view === "learn") { drawLearn(); scrollTo(0, 0); }
+  if (view === "learn") { $("c-say").innerHTML = ""; drawLearn(); h === "progress" ? $(h).scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
   if (view === "read") drawReader();
   if (view === "patterns") { B.at = ""; wires(); scrollTo(0, 0); if (move) { $(h).open = true; $(h).scrollIntoView({ block: "start" }); } }
   if (view === "pattern") { drawPattern(); scrollTo(0, 0); }
