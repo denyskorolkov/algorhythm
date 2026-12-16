@@ -62,7 +62,7 @@ textarea{min-height:170px;font-family:var(--read);line-height:1.6;resize:vertica
 .one .ln.gone{text-decoration:line-through;color:var(--soft);cursor:auto}
 .one .ln.bad{background:var(--cut-bg);color:var(--cut-ink)}
 #o-say{display:grid;gap:12px;align-content:start}
-.swaps{display:grid;gap:8px}.swaps .btn{border-radius:12px;flex-direction:column;align-items:flex-start;gap:2px;font-weight:450;text-align:left}
+.swaps{display:flex;flex-wrap:wrap;gap:8px}.swaps .btn{font-weight:450;text-align:left;border-radius:22px}
 .proof{background:var(--wash);border-radius:10px;padding:14px 18px}.proof code{font:600 16px/1.6 var(--code);overflow-wrap:anywhere}
 .proof dl{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 28px}.proof dl div{display:flex;gap:8px;align-items:baseline}.proof dt{color:var(--soft);font-weight:400}.proof dd{margin:0;font:700 18px/1.4 var(--code)}
 #o-rows{margin-top:14px}
@@ -264,7 +264,7 @@ footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 
 @media(max-width:900px){
  .reader,.detail,.train,.two,.why,.solve,.recipe,.one{grid-template-columns:minmax(0,1fr)}
- .one{grid-template-rows:none}.one .right{grid-column:auto;grid-row:auto}
+ .one{grid-template-rows:none}.one .right{grid-column:auto;grid-row:auto}.one.first .right{order:1}
  .verdict{border-left:0;border-top:2px solid var(--ink);padding:18px 0 0}
  .looks,.fams{grid-template-columns:1fr 1fr}
 }

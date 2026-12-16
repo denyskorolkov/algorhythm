@@ -1,4 +1,6 @@
 # One word of the statement replaced by another, and what it does to the code. Counted by algorhythm/swaps.py.
+# One swap = one fact: the reader must see what moved the code. Only the limits may change along with the word,
+# when they say the same thing.
 #
 # truth   the answer of a problem in plain brute force, a Python expression over its arguments.
 #         runs(x) = every contiguous piece of x, picks(x) = every choice of items in their order.
@@ -52,20 +54,6 @@ truth = "min((len(x) for x in runs(nums) if sum(x) >= target), default=0)"
 args = [{ list = [1, 2, -1], upto = 4, from = 1 }, { of = [1, 2, 3] }]
 
 [[swap]]
-id = "209-longest"
-lc = 209
-edits = [["shortest", "longest"], ["at least", "less than"]]
-knobs = { record = "longest" }
-truth = "max((len(x) for x in runs(nums) if sum(x) < target), default=0)"
-
-[[swap]]
-id = "209-count"
-lc = 209
-edits = [["length of the shortest contiguous subarray", "number of contiguous subarrays"], ["at least", "less than"]]
-knobs = { record = "count" }
-truth = "sum(sum(x) < target for x in runs(nums))"
-
-[[swap]]
 id = "904-three"
 lc = 904
 edits = [["two baskets", "three baskets"]]
@@ -78,7 +66,7 @@ args = [{ list = [0, 1, 2, 3], upto = 5, from = 1 }]
 [[swap]]
 id = "904-skip"
 lc = 904
-edits = [["pick one fruit from every tree until a fruit does not fit", "pick fruits, skipping any tree you like"]]
+edits = [["every tree", "any tree you like"]]
 word = "every tree"
 holds = "shared"
 truth = "max(len(x) for x in picks(fruits) if len(set(x)) <= 2)"
@@ -91,13 +79,6 @@ knobs = { passes = "one" }
 truth = "sum(len(set(x)) <= k for x in runs(nums))"
 
 [[swap]]
-id = "992-longest"
-lc = 992
-edits = [["count the contiguous subarrays that contain exactly k", "find the length of the longest contiguous subarray that contains at most k"]]
-knobs = { record = "longest", passes = "one" }
-truth = "max((len(x) for x in runs(nums) if len(set(x)) <= k), default=0)"
-
-[[swap]]
 id = "992-subsequence"
 lc = 992
 edits = [["contiguous subarrays", "subsequences"]]
@@ -108,7 +89,8 @@ truth = "sum(len(set(x)) == k for x in picks(nums))"
 [[swap]]
 id = "567-order"
 lc = 567
-edits = [["a permutation of p: the same letters, each the same number of times, in any order", "equal to p: the same letters in the same order"]]
+edits = [["in any order", "in the same order"]]
+word = "in any order"
 holds = "remember"
 truth = "p in s"
 

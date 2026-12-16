@@ -38,6 +38,16 @@ class Swaps(unittest.TestCase):
             self.assertIn(swap.get("holds", "shared"), ["shared", *ENGINE["knobs"]])
             self.assertNotEqual(COUNTED[swap["id"]]["was"], COUNTED[swap["id"]]["want"])
 
+    def test_one_swap_is_one_fact(self):
+        """Two words changed at once hide which of them moved the code. Only the limits may repeat the word."""
+        for swap in SWAPS:
+            limits = TEXT[swap["lc"]].partition("Limits:")[2]
+            self.assertTrue(all(old in limits for old, _ in swap["edits"][1:]), swap["id"])
+            self.assertLessEqual(len(swap.get("knobs", {}) | swap.get("names", {})), 1, swap["id"])
+
+    def test_every_problem_can_start_with_a_break(self):
+        self.assertEqual({s["lc"] for s in SWAPS if not swaps.turns(s)}, {s["lc"] for s in SWAPS})
+
     def test_the_words_stand_in_the_statement_once(self):
         for swap in SWAPS:
             self.assertNotEqual(swaps.edited(TEXT[swap["lc"]], swap), TEXT[swap["lc"]])

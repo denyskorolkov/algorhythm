@@ -661,6 +661,7 @@ function drawResult() {
 const SWAPS = Object.fromEntries(D.swaps.map((s) => [s.id, s]));
 const ONE = [...new Set(D.swaps.map((s) => s.lc))].sort((a, b) => a - b);      // so far the sliding window
 const O = { lc: known(ONE, store.get("one", 0), 209), swap: "", on: null, stage: "", done: null, runner: {} };
+const bends = (swap) => !!(swap.knobs || swap.names);                       // the code follows the word, otherwise it breaks
 const overlap = (x, y) => x.a < y.b && y.a < x.b;
 // The edits of a swap as places: where they stand in the old text, and where in the new one.
 function editsOf(swap, text) {
@@ -669,13 +670,13 @@ function editsOf(swap, text) {
     .map((e) => { const at = e.a + shift; shift += e.now.length - e.old.length; return { ...e, b: e.a + e.old.length, at, to: at + e.now.length }; });
 }
 const swapText = (swap, text) => editsOf(swap, text).reduceRight((t, e) => t.slice(0, e.a) + e.now + t.slice(e.b), text);
-const anew = (r, swap) => (swap.knobs || swap.names ? { ...r, knobs: { ...r.knobs, ...swap.knobs }, names: { ...r.names, ...swap.names } } : r);
+const anew = (r, swap) => (bends(swap) ? { ...r, knobs: { ...r.knobs, ...swap.knobs }, names: { ...r.names, ...swap.names } } : r);
 const codeOf = (r) => assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[O.lc], D.code[U.prog]));
 const owner = (r, knob) => (knob && !D.engines[r.engine].knobs[knob][r.knobs[knob]].usual ? knob : "shared");
 
 // Everything the screen shows now.
 function screen() {
-  const base = D.recipes[O.lc], swap = SWAPS[O.swap], own = D.swaps.filter((s) => s.lc === O.lc), from = byLc[O.lc].text;
+  const base = D.recipes[O.lc], swap = SWAPS[O.swap], own = D.swaps.filter((s) => s.lc === O.lc).sort((x, y) => bends(x) - bends(y)), from = byLc[O.lc].text;
   const r = swap ? anew(base, swap) : base, text = swap ? swapText(swap, from) : from, read = tune(text, D.engines[r.engine]);
   // Phrases that set a knob rightly. Where two of them overlap, the shorter one takes the words: "sum" inside "sum of at least".
   const said = Object.entries(read).filter(([k, g]) => g.at && g.value === r.knobs[k]).map(([k, g]) => ({ a: g.at[0][0], b: g.at[0][1], knob: k }));
@@ -693,7 +694,7 @@ function screen() {
   }
   words.sort((x, y) => x.a - y.a);
   for (const w of words) w.swaps = swap ? [] : own.filter((s) => editsOf(s, from).some((e) => overlap(e, w)));
-  return { base, swap, r, text, read, words, fresh: swap ? editsOf(swap, from).map((e) => ({ a: e.at, b: e.to })) : [] };
+  return { base, swap, own, r, text, read, words, fresh: swap ? editsOf(swap, from).map((e) => ({ a: e.at, b: e.to })) : [] };
 }
 // Lines of both codes side by side: "-" left, "+" came, "" stayed. A line that only moved sideways stayed.
 function compare(was, now) {
@@ -710,7 +711,8 @@ function compare(was, now) {
 function drawOne() {
   const s = screen(), { r, swap, text } = s, names = { ...D.engines[r.engine].names, ...r.names };
   const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
-  $("v-one").firstElementChild.className = "wrap one " + ink(r.engine);
+  // On a phone the words under the statement come before the code at the start and when the code breaks.
+  $("v-one").firstElementChild.className = `wrap one ${ink(r.engine)}${breaks || (!swap && !O.on) ? " first" : ""}`;
   $("o-problem").innerHTML = ONE.map((n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`).join("");
   let html = "", at = 0;
   // A changed word that gives no line still has to be seen.
@@ -727,7 +729,7 @@ function drawOne() {
     const who = owner(sign === "-" ? s.base : r, knob), bad = breaks && who === swap.holds;
     return `<span class="ln${sign === "-" ? " gone" : sign || on(who) ? " on" : ""}${bad ? " bad" : ""}"${sign === "-" ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
   }).join("");
-  $("o-say").innerHTML = (swap ? sayOf(s, breaks) : "") + (O.on ? O.on.map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") : swap ? "" : `<p class="soft">${esc(txt("one.hint"))}</p>`)
+  $("o-say").innerHTML = (swap ? sayOf(s, breaks) : "") + (O.on ? O.on.map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") : swap ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`)
     + (O.on && !swap ? offer(s) : "") + (swap ? `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
   drawOneRun();
 }
@@ -740,9 +742,13 @@ function reason(s, knob, names) {
   if (got?.at) return txt("one.says", { ...about, words: s.text.slice(...got.at[0]) }) + (words ? " " + txt("one.also", about) : "");
   return words ? txt("one.byhand", about) : got?.how === "needs" ? txt("one.needs", about) : txt("one.silent", about);
 }
+// The other edits of a swap only repeat the first one in the limits.
+const buttons = (list) => `<div class="swaps">${list.map((x) => `<button class="btn" data-swap="${x.id}"><span>${num(x.edits[0][0])} → <b>${num(x.edits[0][1])}</b></span></button>`).join("")}</div>`;
+// A word offers its own replacements, or those of its lines when it has none.
 function offer(s) {
-  const list = [...new Set(s.words.filter((w) => (O.word == null ? w.knobs.some((k) => O.on.includes(k)) : w.a === O.word)).flatMap((w) => w.swaps))];
-  return list.length ? `<h3>${esc(txt("one.replace"))}</h3><div class="swaps">${list.map((x) => `<button class="btn flat" data-swap="${x.id}">${x.edits.map(([old, now]) => `<span>${num(old)} → <b>${num(now)}</b></span>`).join("")}</button>`).join("")}</div>` : "";
+  const list = (words) => s.own.filter((x) => words.some((w) => w.swaps.includes(x)));
+  const mine = list(s.words.filter((w) => w.a === O.word)), all = mine.length ? mine : list(s.words.filter((w) => w.knobs.some((k) => O.on.includes(k))));
+  return all.length ? `<h3>${esc(txt("one.replace"))}</h3>${buttons(all)}` : "";
 }
 const callOf = (args) => D.tests[O.lc].args.map((a, i) => `${a.split(":")[0]} = ${js(args[i])}`).join(", ");
 function sayOf({ text, swap }, breaks) {
@@ -783,11 +789,11 @@ for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]
   e.preventDefault();
   const i = [...$(id).querySelectorAll("[data-knobs]")].indexOf(el);
   O.on = el.dataset.knobs.split(" ");
-  O.word = el.dataset.a ? +el.dataset.a : null;                // a word offers its own replacements, a line those of all its words
+  O.word = el.dataset.a ? +el.dataset.a : null;
   drawOne();
   if (event === "keydown") $(id).querySelectorAll("[data-knobs]")[i].focus();
 });
-$("o-say").addEventListener("click", (e) => { const b = e.target.closest("[data-swap]"); if (b) setOne({ swap: b.dataset.swap, on: null }); });
+$("o-say").addEventListener("click", (e) => { const b = e.target.closest("[data-swap]"); if (b) { setOne({ swap: b.dataset.swap, on: null }); scrollTo(0, 0); } });
 $("o-problem").addEventListener("change", (e) => { location.hash = e.target.value; });
 $("o-run").addEventListener("click", runOne);
 
