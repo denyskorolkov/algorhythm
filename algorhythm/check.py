@@ -8,7 +8,7 @@ in it. tests/test_data.py runs the same check, so a missing string fails the bui
 import re
 import sys
 
-from . import kb, traces
+from . import kb, outline, traces
 
 WEB = kb.ROOT / "web"
 HOLE, COMMENT = re.compile(r"\{(\w+)\}"), re.compile(r"\{\{([\w-]+)\}\}")
@@ -56,6 +56,9 @@ def needed():
     out |= {f"questions.{a['breaks']}": None for a in kb.antimarkers() if "breaks" in a}
     out |= {f"engines.{name}.{knob}.{word}": None for name, engine in kb.engines().items()
             for knob, values in engine["knobs"].items() for word in ("name", *values)}
+    bones, recipes = outline.build(), kb.recipes()
+    out |= {f"outline.{name}.cost": set() for name in kb.engines()}
+    out |= {f"outline.{recipes[lc]['engine']}.{key}": None for lc, rows in bones.items() for _, _, key, _ in rows}
     for kit in kb.code().values():
         out |= {f"code.{key}.{name}": None for key, text in kit["skeletons"].items() for name in COMMENT.findall(text)}
     for run in (r for runs in traces.build().values() for r in runs):

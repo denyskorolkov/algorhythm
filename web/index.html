@@ -27,11 +27,22 @@
     </div>
     <div id="o-say" aria-live="polite"></div>
     <div class="right">
-      <pre class="lines" id="o-code"></pre>
-      <div class="tools" style="margin-top:14px"><button class="btn main" id="o-run"></button><span id="o-state" role="status"></span></div>
-      <div id="o-rows"></div>
+      <div id="o-card"></div>
+      <div id="o-box">
+        <pre class="lines" id="o-code"></pre>
+        <div class="tools" style="margin-top:14px"><button class="btn main" id="o-run"></button><span id="o-state" role="status"></span></div>
+        <div id="o-rows"></div>
+        <p style="margin-top:14px"><button class="btn" data-next data-t="card.next"></button></p>
+      </div>
     </div>
     <div id="o-rest"></div>
+  </div>
+</section>
+<section id="v-map">
+  <div class="wrap band">
+    <h1 data-t="map.title"></h1>
+    <p style="margin-top:8px;max-width:44em" data-t="map.intro"></p>
+    <div class="map" id="map"></div>
   </div>
 </section>
 <section id="v-read">
@@ -132,7 +143,7 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap small soft"><p id="o-more" hidden><a data-t="one.more"></a></p><div id="foot"></div><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select></div></footer>
+<footer><div class="wrap small soft"><p id="o-map" hidden><a href="#map" data-t="card.map"></a></p><p id="o-more" hidden><a data-t="one.more"></a></p><div id="foot"></div><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select></div></footer>
 <div id="tip" role="status"></div>
 <script>const D=/*{{data}}*/null;</script>
 <script>/*{{detect}}*/</script>

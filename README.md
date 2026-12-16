@@ -11,6 +11,8 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 ## What is on the page
 
+- **The problem card, code last.** You read the statement with its indicators marked, then name the pattern, the form of the data, the number of loops and how they are nested, and every condition. Each answer shows which words gave it away and which problems of the family decide the same. The loops and conditions are read from the code itself, so the card cannot disagree with it. After that come a few tiny inputs, and only then the code.
+- **All patterns on one page.** Indicators, check question, loops, skeleton and problems of the 11 families side by side.
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
 - **From the phrase to the code.** 38 of the 55 problems come down to 11 pieces of shared code that differ only in their knobs. The other 17 do not, and the page says why. It shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
 - **Bring the input to the right form.** Sort it, count it, turn it into sums from the start: for every problem the page shows the form, how to get there and what smaller problems the solution is made of. To tell whether sorting is allowed, we shuffled the input and looked whether the answer changed.

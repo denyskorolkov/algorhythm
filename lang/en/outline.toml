@@ -1,0 +1,106 @@
+# The loops and the conditions of every family in words. The rows themselves are read from the code: algorhythm/outline.py.
+# frame = the code the family shares, the rest is written by knobs. cost = why it is not slower than it looks.
+
+[window]
+cost = "The inner loop does not make it quadratic: l only grows and crosses the array once in total."
+frame-1 = "the right edge goes over every item"
+shrink-repeat-1 = "while the window holds more than {limit} of x, move the left edge"
+shrink-enough-1 = "while the sum is at least {target}, move the left edge"
+shrink-distinct-1 = "while the window holds more than {limit} different items, move the left edge"
+shrink-size-1 = "while the window is longer than {limit}, move the left edge"
+remember-counts-1 = "the last copy has left the window, drop it from the counter"
+record-match-1 = "the counter of the window equals the sample, answer found"
+passes-difference-1 = "for “at most {limit}” and for “at most {limit} − 1”, then subtract"
+
+[hash]
+cost = "One pass: the memory answers at once, so no second loop is needed."
+shape-as-is-1 = "over every item"
+shape-prefix-1 = "over every sum from the start"
+ask-same_record-any-1 = "x is already in memory, answer found"
+ask-rest_record-pair-1 = "{target} − x is already in memory, pair found"
+
+[stack]
+cost = "The inner loop does not make it quadratic: every item is pushed once and popped once."
+record-distance-1 = "over every item"
+record-area-1 = "over every bar, plus a zero at the end that closes them all"
+wait-greater-1 = "while the one on top of the stack is smaller than x, pop it"
+wait-smaller-1 = "while the one on top of the stack is not lower than x, pop it"
+
+[intervals]
+cost = "After sorting one pass is enough: you compare with the last one only."
+frame-1 = "over every interval, left to right"
+touch-together-1 = "it starts no later than the last one ends: they overlap"
+touch-apart-1 = "it starts before the last one ends: they overlap"
+
+[two-pointers]
+cost = "The pointers walk towards each other, so one loop finds the pair, not two. A second one appears when x has to be tried as well."
+frame-1 = "while the left pointer is left of the right one"
+walk-inside-1 = "over every x: look for its pair among those to the right"
+record-pair-1 = "the sum equals {target}, pair found"
+record-all-1 = "the sum equals {target}, keep the triple"
+record-verdict-1 = "the characters at the ends differ, the answer is no"
+move-sum-1 = "the sum is less than {target}: move the left one, otherwise the right one"
+move-lower-1 = "the left wall is lower: move the left one, otherwise the right one"
+
+[binary-search]
+cost = "The outer loop is short: every step throws half away. A second one appears when the check itself walks over the input."
+frame-1 = "while [lo, hi] holds more than one place"
+ok-reached-1 = "the middle is at least {target}: the answer is here or to the left, otherwise to the right"
+ok-pieces-1 = "over all piles: how many hours speed mid takes"
+ok-pieces-2 = "at most {limit} hours: the answer is mid or less, otherwise more"
+ok-parts-1 = "over all packages: how many days capacity mid takes"
+ok-parts-2 = "the package does not fit any more, start a new day"
+ok-parts-3 = "at most {limit} days: the answer is mid or less, otherwise more"
+ok-rank-1 = "over all rows: how many numbers are at most mid"
+ok-rank-2 = "at least {limit} of them: the answer is mid or less, otherwise more"
+
+[bfs]
+cost = "The nesting is deep, but every place enters the queue once. Together it is a single walk."
+frame-1 = "while the queue is not empty: one round is one layer"
+frame-2 = "over every place of this layer"
+next-children-1 = "over the two children of the node"
+next-cells-1 = "over the four cells around"
+next-arrows-1 = "over all pairs: write down who points at whom"
+next-arrows-2 = "over everyone this node points at"
+enter-exists-1 = "the child exists, put it in the queue"
+enter-unseen-1 = "the cell is not visited yet: mark it and put it in the queue"
+enter-ready-1 = "its last incoming arrow is gone, put it in the queue"
+begin-each-1 = "over every cell of the grid"
+begin-each-2 = "it is land we have not seen: start a new walk from here"
+
+[dfs]
+cost = "No loops: recursion goes over the nodes and enters each one once."
+frame-1 = "there is no node, return 0"
+frame-2 = "ask the left child and the right child"
+
+[backtracking]
+cost = "The loop tries the options for one place, recursion moves to the next place. So the nesting is not fixed: it equals the length of a variant."
+choices-later-1 = "over every item to the right"
+choices-later-2 = "go on with what is right of the taken one"
+choices-again-1 = "over this same item and everything to the right"
+choices-again-2 = "go on from the same item: it may be taken again"
+choices-arrows-1 = "over every node an arrow leads to"
+choices-arrows-2 = "go on from that node"
+choices-brackets-1 = "over the two brackets"
+choices-brackets-2 = "go on to the next place"
+record-sum-1 = "the sum equals {target}, write the variant down"
+record-last-1 = "we reached the last node, write the path down"
+record-full-1 = "all brackets are placed, write the variant down"
+prune-over-1 = "this number takes the sum over {target}, skip it"
+prune-balance-1 = "this bracket cannot stand here, skip it"
+
+[dp]
+cost = "The outer loop goes from the smallest problem to the big one. The inner one is needed when there are many smaller problems to look at."
+choices-steps-1 = "over every size, from 1 to {size}"
+choices-apart-1 = "over every house"
+choices-compatible-1 = "over every job, in the order they end"
+choices-earlier-1 = "over every item: the best chain that ends in it"
+choices-steps_combine-ways-1 = "over every step: add up the ways"
+choices-steps_combine-fewest-1 = "over every coin: take the least"
+choices-earlier_combine-most-1 = "over all earlier ones that are smaller: take the most"
+
+[heap]
+cost = "One pass: the heap keeps the best ones itself, there is no need to sort everything."
+shape-as-is-1 = "over every item"
+shape-counts-1 = "over every value and its count"
+frame-1 = "the heap holds more than {limit}, throw the weakest out"
