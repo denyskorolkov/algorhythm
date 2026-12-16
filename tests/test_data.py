@@ -25,6 +25,8 @@ class InPlace(unittest.TestCase):
     def test_no_words_are_left_in_the_code(self):
         """Words belong to lang/. A key that is glued together at run time would escape the check."""
         for path in [*(kb.ROOT / "web").glob("*.*"), *(kb.ROOT / "algorhythm").glob("*.py"), *(kb.ROOT / "code").rglob("*.*")]:
+            if path.suffix == ".pyc":
+                continue
             self.assertIsNone(re.search("[а-яё]", path.read_text(encoding="utf-8"), re.I), path)
         app = (kb.ROOT / "web" / "app.js").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r'\btxt\((?!"|el\.)[^)]*\)', app), [])
