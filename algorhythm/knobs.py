@@ -36,7 +36,8 @@ def tune(text, engine):
 
 
 def assemble(parts, chosen, names):
-    """[(line, knob it came from, or None for the shared code)].   parts: the engine in code/*/engines.toml"""
+    """[(line, knob it came from, or None for the shared code, every knob that wrote a part of it)].
+    parts: the engine in code/*/engines.toml"""
     def part(path, owner):
         if path == "body":
             return parts["body"], None
@@ -45,22 +46,24 @@ def assemble(parts, chosen, names):
         knob, name = path.split(".")
         return parts[knob][chosen.get(knob, "blank")].get(name, ""), knob
 
-    def lines(text, owner):
+    def lines(text, owner, every):
         for line in text.strip("\n").split("\n"):
             alone = ALONE.fullmatch(line)
             if alone:
                 inner, who = part(alone[2], owner)
                 if inner:
-                    yield from ((alone[1] + more if more else more, knob) for more, knob in lines(inner, who))
+                    yield from ((alone[1] + more if more else more, *knobs) for more, *knobs in lines(inner, who, [who] if who else []))
                 continue
-            mine = owner
+            mine, all_ = owner, every
             while slot := SLOT.search(line):
-                inner, mine = part(slot[1], mine)
+                inner, who = part(slot[1], mine)
+                if inner:                                                # an empty part writes nothing
+                    mine, all_ = who, all_ if who in all_ or not who else [*all_, who]
                 line = line[:slot.start()] + inner + line[slot.end():]
-            yield line, mine
+            yield line, mine, all_
 
-    out = list(lines(parts["code"], None))
-    return out[next(i for i, (line, _) in enumerate(out) if line):]      # no function above the code: no gap either
+    out = list(lines(parts["code"], None, []))
+    return [row for i, row in enumerate(out) if row[0] or (i and out[i - 1][0])]      # a function that is not there leaves no gap
 
 
 def written(name, args, gives, kit):

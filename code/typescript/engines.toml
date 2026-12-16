@@ -436,7 +436,12 @@ high = "largest"
 test = "<<items>>[mid] >= <<target>>"
 
 [binary-search.ok.pieces]
-test = "<<items>>.reduce((sum, x) => sum + Math.ceil(x / mid), 0) <= <<limit>>"
+helper = '''
+function hours(speed: number): number {
+  return <<items>>.reduce((sum, x) => sum + Math.ceil(x / speed), 0);
+}
+'''
+test = "hours(mid) <= <<limit>>"
 
 [binary-search.ok.parts]
 helper = '''
@@ -455,7 +460,12 @@ function parts(most: number): number {
 test = "parts(mid) <= <<limit>>"
 
 [binary-search.ok.rank]
-test = "<<items>>.flat().filter((x) => x <= mid).length >= <<limit>>"
+helper = '''
+function countUpTo(value: number): number {
+  return <<items>>.flat().filter((x) => x <= value).length;
+}
+'''
+test = "countUpTo(mid) >= <<limit>>"
 
 [binary-search.ok.blank]
 test = "ok(mid)"
@@ -637,6 +647,8 @@ function <<name>>(<<args>>): <<gives>> {
   const result: <<gives>> = [];
   <<choices.path>>
 
+  <<prune.helper>>
+
   <<body>>
 
   explore(0);
@@ -689,10 +701,13 @@ next = "after(x)"
 skip = "if (path.reduce((a, b) => a + b, x) > <<target>>) continue;"
 
 [backtracking.prune.balance]
-skip = '''
-const opened = path.filter((c) => c === "(").length, closed = path.length - opened;
-if (x === "(" ? opened === <<limit>> : closed === opened) continue;
+helper = '''
+function fits(x: string): boolean {
+  const opened = path.filter((c) => c === "(").length, closed = path.length - opened;
+  return x === "(" ? opened < <<limit>> : closed < opened;
+}
 '''
+skip = "if (!fits(x)) continue;"
 
 [backtracking.prune.blank]
 

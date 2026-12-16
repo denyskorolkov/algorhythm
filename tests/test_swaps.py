@@ -11,7 +11,21 @@ from tests.test_solutions import RUN, STRIPS, run_typescript
 
 TESTS, RECIPES, SWAPS, COUNTED = kb.tests(), kb.recipes(), kb.swaps(), kb.swapped()
 TEXT = {p["lc"]: p["text"] for p in kb.problems()}
-ENGINE = kb.engines()["window"]
+ENGINES = kb.engines()
+
+
+def engine_of(swap):
+    return ENGINES[RECIPES[str(swap["lc"])]["engine"]]
+
+
+def held(swap, kit):
+    """The lines the screen marks as broken. A knob in its usual position is the common code."""
+    recipe, spec = RECIPES[str(swap["lc"])], TESTS[str(swap["lc"])]
+    engine = ENGINES[recipe["engine"]]
+    for line, _, every in knobs.assemble(kit["engines"][recipe["engine"]], recipe["knobs"], knobs.names_for(engine, recipe, spec, kit)):
+        own = [knob for knob in every if not engine["knobs"][knob][recipe["knobs"][knob]].get("usual")] or ["shared"]
+        if line and swap["holds"] in own:
+            yield line
 
 
 class Swaps(unittest.TestCase):
@@ -23,7 +37,7 @@ class Swaps(unittest.TestCase):
             spec = TESTS[lc]
             right, run = swaps.truth(expression, spec), ready(ast.parse(swaps.glued(RECIPES[lc], spec, kb.code()["python"])), spec)
             for args in [*inputs(swaps.rules()[lc], spec), *(c["args"] for c in kb.cases(spec["cases"]))]:
-                self.assertEqual(run(args), right(args), f"{lc} {args}")
+                self.assertTrue(RUN.same(run(args), right(args), spec.get("order")), f"{lc} {args}")
 
     def test_the_stored_answers_are_the_counted_ones(self):
         """count() also runs the turned code against brute force on every tiny input."""
@@ -35,8 +49,23 @@ class Swaps(unittest.TestCase):
     def test_every_swap_turns_the_code_or_breaks_it(self):
         for swap in SWAPS:
             self.assertTrue(swaps.turns(swap) or "holds" in swap, swap["id"])
-            self.assertIn(swap.get("holds", "shared"), ["shared", *ENGINE["knobs"]])
+            self.assertIn(swap.get("holds", "shared"), ["shared", *engine_of(swap)["knobs"]])
             self.assertNotEqual(COUNTED[swap["id"]]["was"], COUNTED[swap["id"]]["want"])
+
+    def test_every_family_is_on_the_screen(self):
+        """Every problem that is an engine with knobs. The exceptions have no lines to link the words to."""
+        self.assertEqual({str(s["lc"]) for s in SWAPS}, set(RECIPES))
+
+    def test_a_break_points_at_some_lines_but_not_at_all(self):
+        for swap in SWAPS:
+            for name, kit in kb.code().items():
+                if not swaps.turns(swap):
+                    whole = swaps.glued(RECIPES[str(swap["lc"])], TESTS[str(swap["lc"])], kit).split("\n")
+                    self.assertTrue(0 < len(list(held(swap, kit))) < len(whole), f"{swap['id']} {name}")
+
+    def test_a_word_linked_by_hand_has_its_line(self):
+        for swap in SWAPS:
+            self.assertTrue("holds" in swap or ("knobs" in swap and "word" not in swap), swap["id"])
 
     def test_one_swap_is_one_fact(self):
         """Two words changed at once hide which of them moved the code. Only the limits may repeat the word."""
@@ -59,7 +88,7 @@ class Swaps(unittest.TestCase):
         """After a swap a phrase may be silent, the screen says so. It may not turn a knob the wrong way."""
         for swap in SWAPS:
             want = swaps.after(RECIPES[str(swap["lc"])], swap)["knobs"]
-            for knob, got in knobs.tune(swaps.edited(TEXT[swap["lc"]], swap), ENGINE).items():
+            for knob, got in knobs.tune(swaps.edited(TEXT[swap["lc"]], swap), engine_of(swap)).items():
                 if swaps.turns(swap):
                     self.assertEqual(got["value"], want[knob], f"{swap['id']} {knob}")
 

@@ -179,7 +179,7 @@ def own_code(lc):
         return kit["solutions"][int(lc)]
     engine = kb.engines()[recipe["engine"]]
     names = knobs.names_for(engine, recipe, kb.tests()[lc], kit)
-    return "\n".join(line for line, _ in knobs.assemble(kit["engines"][recipe["engine"]], recipe["knobs"], names))
+    return "\n".join(line for line, *_ in knobs.assemble(kit["engines"][recipe["engine"]], recipe["knobs"], names))
 
 
 def climb(source, rule, spec):

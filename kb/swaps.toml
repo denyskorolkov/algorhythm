@@ -3,16 +3,20 @@
 # when they say the same thing.
 #
 # truth   the answer of a problem in plain brute force, a Python expression over its arguments.
-#         runs(x) = every contiguous piece of x, picks(x) = every choice of items in their order.
+#         runs(x) = every contiguous piece of x, picks(x) = every choice of items in their order, not empty.
+#         The rest (trees, grids, courses) are next to them in algorhythm/swaps.py.
 #
 # [[swap]]
 # id      the key of the words in lang/*/swaps.toml
 # edits   [[what stands in the statement, what stands there now]]
 # knobs   the knobs that must turn          } the code changes and is right again
 # names   the names that change             }
-# holds   the knob whose line loses its ground, "shared" = the code every window has. The code stays and breaks.
+# gives   the kind of the new answer, if it is another one (kb/tests.toml)
+# holds   the knob whose line loses its ground, "shared" = the code every problem of the family has. The code stays and breaks.
+#         With names it says which knob uses the name.
 # word    the word the reader taps, when it is not a phrase that turns a knob
 # args    tiny inputs, if those in kb/ladder.toml do not fit
+# where   which of them the new statement allows, if that changed too
 
 [truth]
 3 = "max((len(x) for x in runs(s) if len(set(x)) == len(x)), default=0)"
@@ -20,12 +24,46 @@
 904 = "max(len(x) for x in runs(fruits) if len(set(x)) <= 2)"
 992 = "sum(len(set(x)) == k for x in runs(nums))"
 567 = "any(sorted(x) == sorted(p) for x in runs(s))"
+217 = "any(nums.count(x) >= 2 for x in nums)"
+1 = "next([i, j] for j in range(len(nums)) for i in range(j) if nums[i] + nums[j] == target)"
+560 = "sum(sum(x) == k for x in runs(nums))"
+49 = "[[w for w in words if sorted(w) == list(key)] for key in dict.fromkeys(tuple(sorted(w)) for w in words)]"
+739 = "[next((j - i for j in range(i, len(temperatures)) if temperatures[j] > t), 0) for i, t in enumerate(temperatures)]"
+84 = "max(min(x) * len(x) for x in runs(heights))"
+56 = "[[min(x), max(x)] for x in joined([set(range(a, b + 1)) for a, b in intervals], lambda x, y: x & y)]"
+435 = "len(intervals) - max(len(x) for x in picks(intervals) if all(b <= c or d <= a for (a, b), (c, d) in combinations(x, 2)))"
+167 = "next([i + 1, j + 1] for j in range(len(numbers)) for i in range(j) if numbers[i] + numbers[j] == target)"
+15 = "[list(x) for x in {tuple(sorted(x)) for x in combinations(nums, 3) if sum(x) == 0}]"
+11 = "max((j - i) * min(heights[i], heights[j]) for j in range(len(heights)) for i in range(j))"
+125 = "(lambda t: t == t[::-1])([c.lower() for c in s if c.isalnum()])"
+704 = "nums.index(target) if target in nums else -1"
+875 = "next(k for k in range(1, max(piles) + 1) if sum(ceil(x / k) for x in piles) <= h)"
+1011 = "min(max(sum(weights[a:b]) for a, b in zip((0, *cut), (*cut, len(weights)))) for cut in combinations(range(1, len(weights)), days - 1))"
+378 = "sorted(x for row in matrix for x in row)[k - 1]"
+102 = "[[v for v, way in chains(root) if len(way) == n] for n in sorted({len(way) for _, way in chains(root)})]"
+994 = "minutes(grid)"
+200 = "len(clumps(where(grid, 1)))"
+207 = "not any(course in before for course, before in enumerate(needed(n, prerequisites)))"
+104 = "max((len(way) for _, way in chains(root)), default=0)"
+543 = "max((len(x ^ y) for _, x in chains(root) for _, y in chains(root)), default=0)"
+78 = "[[], *picks(nums)]"
+39 = "[list(x) for n in range(1, target + 1) for x in combinations_with_replacement(candidates, n) if sum(x) == target]"
+797 = "[[0, *x] for x in picks(range(1, len(graph))) if x[-1] == len(graph) - 1 and all(b in graph[a] for a, b in zip([0, *x], x))]"
+22 = "[x for x in map(''.join, product('()', repeat=2 * n)) if x.count('(') == n and all(x[:i].count('(') >= x[:i].count(')') for i in range(2 * n))]"
+70 = "sum(sum(x) == n for k in range(n + 1) for x in product([1, 2], repeat=k))"
+322 = "next((k for k in range(amount + 1) if any(sum(x) == amount for x in combinations_with_replacement(coins, k))), -1)"
+198 = "max(sum(nums[i] for i in x) for x in picks(range(len(nums))) if all(b - a > 1 for a, b in zip(x, x[1:])))"
+1235 = "max(sum(p for _, _, p in x) for x in picks(list(zip(start, end, profit))) if all(b <= c or d <= a for (a, b, _), (c, d, _) in combinations(x, 2)))"
+300 = "max(len(x) for x in picks(nums) if all(a < b for a, b in zip(x, x[1:])))"
+215 = "sorted(nums)[-k]"
+347 = "sorted(set(nums), key=nums.count)[-k:]"
 
 [[swap]]
 id = "3-three"
 lc = 3
 edits = [["twice", "three times"]]
 names = { limit = "2" }
+holds = "shrink"
 truth = "max((len(x) for x in runs(s) if max(Counter(x).values()) <= 2), default=0)"
 args = [{ text = "ab", upto = 6 }]
 
@@ -101,3 +139,361 @@ edits = [["substring", "subsequence"]]
 word = "substring"
 holds = "shared"
 truth = "any(sorted(x) == sorted(p) for x in picks(s))"
+
+[[swap]]
+id = "217-three"
+lc = 217
+edits = [["at least twice", "at least three times"]]
+holds = "record"
+truth = "any(nums.count(x) >= 3 for x in nums)"
+
+[[swap]]
+id = "217-pairs"
+lc = 217
+edits = [["return true if any value appears at least twice", "count the pairs of equal values"]]
+knobs = { record = "count" }
+gives = "int"
+truth = "sum(a == b for a, b in combinations(nums, 2))"
+
+[[swap]]
+id = "1-differ"
+lc = 1
+edits = [["add up to", "differ by"]]
+holds = "ask"
+truth = "next([i, j] for j in range(len(nums)) for i in range(j) if abs(nums[i] - nums[j]) == target)"
+where = "sum(abs(nums[i] - nums[j]) == target for i in range(len(nums)) for j in range(i)) == 1"
+
+[[swap]]
+id = "560-subsequence"
+lc = 560
+edits = [["contiguous subarrays", "subsequences"]]
+holds = "shape"
+truth = "sum(sum(x) == k for x in picks(nums))"
+
+[[swap]]
+id = "560-any"
+lc = 560
+edits = [["count the contiguous subarrays", "return true if there are contiguous subarrays"]]
+knobs = { record = "any" }
+gives = "bool"
+truth = "any(sum(x) == k for x in runs(nums))"
+
+[[swap]]
+id = "49-set"
+lc = 49
+edits = [["uses exactly the letters of the other", "uses the same letters as the other, however many of each"]]
+word = "exactly the letters"
+holds = "ask"
+truth = "[[w for w in words if set(w) == key] for key in dict.fromkeys(map(frozenset, words))]"
+args = [{ list = ["a", "aa", "ab", "ba"], upto = 3, from = 1 }]
+
+[[swap]]
+id = "739-two"
+lc = 739
+edits = [["a warmer day comes", "two warmer days come"]]
+holds = "wait"
+truth = "[next((j - i for j in range(i, len(temperatures)) if sum(x > t for x in temperatures[i:j + 1]) == 2), 0) for i, t in enumerate(temperatures)]"
+
+[[swap]]
+id = "739-colder"
+lc = 739
+edits = [["a warmer day", "a day that is no warmer"]]
+knobs = { wait = "smaller" }
+truth = "[next((j - i for j in range(i + 1, len(temperatures)) if temperatures[j] <= t), 0) for i, t in enumerate(temperatures)]"
+
+[[swap]]
+id = "84-square"
+lc = 84
+edits = [["largest rectangle", "largest square"]]
+holds = "record"
+truth = "max(min(*x, len(x)) ** 2 for x in runs(heights))"
+
+[[swap]]
+id = "56-length"
+lc = 56
+edits = [["the list of intervals that cover the same points", "the total length they cover"]]
+holds = "overlap"
+truth = "len({x for a, b in intervals for x in range(a, b)})"
+
+[[swap]]
+id = "435-three"
+lc = 435
+edits = [["the rest are non-overlapping", "no three of the rest overlap at once"]]
+holds = "overlap"
+truth = "len(intervals) - max(len(x) for x in picks(intervals) if all(max(a for a, _ in y) >= min(b for _, b in y) for y in combinations(x, 3)))"
+
+[[swap]]
+id = "435-touch"
+lc = 435
+edits = [["are non-overlapping", "do not even touch"]]
+knobs = { touch = "together" }
+truth = "len(intervals) - max(len(x) for x in picks(intervals) if all(b < c or d < a for (a, b), (c, d) in combinations(x, 2)))"
+
+[[swap]]
+id = "167-unsorted"
+lc = 167
+edits = [["sorted in non-decreasing order", "unsorted"]]
+word = "sorted in non-decreasing order"
+holds = "move"
+truth = "next([i + 1, j + 1] for j in range(len(numbers)) for i in range(j) if numbers[i] + numbers[j] == target)"
+where = "sum(numbers[i] + numbers[j] == target for i in range(len(numbers)) for j in range(i)) == 1"
+
+[[swap]]
+id = "167-differ"
+lc = 167
+edits = [["add up to", "differ by"]]
+holds = "move"
+truth = "next([i + 1, j + 1] for j in range(len(numbers)) for i in range(j) if numbers[j] - numbers[i] == target)"
+where = "numbers == sorted(numbers) and sum(numbers[j] - numbers[i] == target for j in range(len(numbers)) for i in range(j)) == 1"
+
+[[swap]]
+id = "15-indices"
+lc = 15
+edits = [["triplet of values that adds", "triplet of indices whose values add"]]
+holds = "shape"
+truth = "[list(x) for x in combinations(range(len(nums)), 3) if sum(nums[i] for i in x) == 0]"
+
+[[swap]]
+id = "15-one"
+lc = 15
+edits = [["zero", "one"]]
+names = { target = "1" }
+word = "zero"
+holds = "record"
+truth = "[list(x) for x in {tuple(sorted(x)) for x in combinations(nums, 3) if sum(x) == 1}]"
+
+[[swap]]
+id = "11-least"
+lc = 11
+edits = [["maximum amount", "minimum amount"]]
+holds = "move"
+truth = "min((j - i) * min(heights[i], heights[j]) for j in range(len(heights)) for i in range(j))"
+
+[[swap]]
+id = "125-drop"
+lc = 125
+edits = [["it is a palindrome", "it becomes a palindrome if you drop at most one character"]]
+holds = "record"
+truth = "(lambda t: any(x == x[::-1] for x in [t, *(t[:i] + t[i + 1:] for i in range(len(t)))]))([c.lower() for c in s if c.isalnum()])"
+
+[[swap]]
+id = "125-letters"
+lc = 125
+edits = [["letters and digits", "letters"]]
+holds = "shape"
+truth = "(lambda t: t == t[::-1])([c.lower() for c in s if c.isalpha()])"
+args = [{ text = "aB1", upto = 4, from = 1 }]
+
+[[swap]]
+id = "704-descending"
+lc = 704
+edits = [["ascending", "descending"]]
+word = "ascending"
+holds = "ok"
+truth = "nums.index(target) if target in nums else -1"
+where = "nums == sorted(set(nums), reverse=True)"
+
+[[swap]]
+id = "875-any"
+lc = 875
+edits = [["picks one pile and eats up to k bananas from it", "eats up to k bananas from any piles"]]
+word = "one pile"
+holds = "ok"
+truth = "next(k for k in range(1, sum(piles) + 1) if k * h >= sum(piles))"
+
+[[swap]]
+id = "1011-order"
+lc = 1011
+edits = [["in the given order", "in any order"]]
+holds = "ok"
+truth = "min(max(sum(w for w, d in zip(weights, plan) if d == day) for day in range(days)) for plan in product(range(days), repeat=len(weights)))"
+
+[[swap]]
+id = "378-largest"
+lc = 378
+edits = [["kth smallest", "kth largest"]]
+holds = "ok"
+truth = "sorted(x for row in matrix for x in row)[-k]"
+
+[[swap]]
+id = "378-rows"
+lc = 378
+edits = [["every row and column is sorted", "every row is sorted"]]
+holds = "range"
+truth = "sorted(x for row in matrix for x in row)[k - 1]"
+where = "all(len(row) == len(matrix) for row in matrix) and k <= len(matrix) ** 2"
+
+[[swap]]
+id = "102-right"
+lc = 102
+edits = [["from left to right", "from right to left"]]
+word = "from left to right"
+holds = "next"
+truth = "[[v for v, way in chains(root) if len(way) == n][::-1] for n in sorted({len(way) for _, way in chains(root)})]"
+
+[[swap]]
+id = "102-last"
+lc = 102
+edits = [["values level by level, from left to right", "rightmost value on every level"]]
+holds = "record"
+truth = "[[v for v, way in chains(root) if len(way) == n][-1] for n in sorted({len(way) for _, way in chains(root)})]"
+
+[[swap]]
+id = "994-corners"
+lc = 994
+edits = [["adjacent cells", "the eight cells around it"]]
+holds = "next"
+truth = "minutes(grid, corners=True)"
+
+[[swap]]
+id = "200-diagonal"
+lc = 200
+edits = [["horizontally or vertically", "horizontally, vertically or diagonally"]]
+word = "horizontally or vertically"
+holds = "next"
+truth = "len(clumps(where(grid, 1), corners=True))"
+
+[[swap]]
+id = "200-largest"
+lc = 200
+edits = [["number of islands", "size of the largest island"]]
+holds = "record"
+truth = "max(map(len, clumps(where(grid, 1))), default=0)"
+
+[[swap]]
+id = "207-first"
+lc = 207
+edits = [["all courses", "course 0"]]
+holds = "record"
+truth = "not any(course in needed(n, prerequisites)[course] for course in {0} | needed(n, prerequisites)[0])"
+args = [{ of = [1, 2, 3] }, { list = [[1, 0], [0, 1], [1, 2], [2, 1]], upto = 3 }]
+
+[[swap]]
+id = "104-edges"
+lc = 104
+edits = [["number of nodes", "number of edges"]]
+word = "number of nodes"
+holds = "record"
+truth = "max((len(way) - 1 for _, way in chains(root)), default=0)"
+
+[[swap]]
+id = "543-root"
+lc = 543
+edits = [["may miss the root", "must pass through the root"]]
+holds = "record"
+truth = "max((len(x ^ y) for _, x in chains(root) for _, y in chains(root) if x & y == {0}), default=0)"
+args = [{ tree = 6 }]
+
+[[swap]]
+id = "78-two"
+lc = 78
+edits = [["all possible subsets", "all subsets of two numbers"]]
+holds = "record"
+truth = "[list(x) for x in combinations(nums, 2)]"
+
+[[swap]]
+id = "39-order"
+lc = 39
+edits = [["unique combinations of candidates", "ordered sequences of candidates"]]
+holds = "choices"
+truth = "[list(x) for n in range(1, target + 1) for x in product(candidates, repeat=n) if sum(x) == target]"
+
+[[swap]]
+id = "39-once"
+lc = 39
+edits = [["many times", "at most once"]]
+knobs = { choices = "later" }
+truth = "[x for x in picks(candidates) if sum(x) == target]"
+
+[[swap]]
+id = "797-shortest"
+lc = 797
+edits = [["all possible paths", "the shortest paths"]]
+holds = "record"
+truth = "(lambda all_: [x for x in all_ if len(x) == min(map(len, all_))])([[0, *x] for x in picks(range(1, len(graph))) if x[-1] == len(graph) - 1 and all(b in graph[a] for a, b in zip([0, *x], x))])"
+
+[[swap]]
+id = "797-anywhere"
+lc = 797
+edits = [["all possible paths from node 0 to node n - 1", "all the paths that start at node 0"]]
+knobs = { record = "every" }
+truth = "[[0, *x] for x in [[], *picks(range(1, len(graph)))] if all(b in graph[a] for a, b in zip([0, *x], x))]"
+
+[[swap]]
+id = "22-deep"
+lc = 22
+edits = [["well-formed parentheses", "well-formed parentheses nested at most 2 deep"]]
+holds = "prune"
+truth = "[x for x in map(''.join, product('()', repeat=2 * n)) if x.count('(') == n and all(0 <= x[:i].count('(') - x[:i].count(')') <= 2 for i in range(2 * n))]"
+
+[[swap]]
+id = "22-any"
+lc = 22
+edits = [["all combinations of well-formed parentheses", "all strings of 2n parentheses, valid or not"]]
+knobs = { prune = "none" }
+truth = "list(map(''.join, product('()', repeat=2 * n)))"
+
+[[swap]]
+id = "70-rest"
+lc = 70
+edits = [["1 or 2 of them", "1 or 2 of them, but never 2 twice in a row"]]
+holds = "choices"
+truth = "sum(sum(x) == n and (2, 2) not in zip(x, x[1:]) for k in range(n + 1) for x in product([1, 2], repeat=k))"
+
+[[swap]]
+id = "70-three"
+lc = 70
+edits = [["1 or 2", "1, 2 or 3"]]
+names = { steps = "[1, 2, 3]" }
+holds = "choices"
+truth = "sum(sum(x) == n for k in range(n + 1) for x in product([1, 2, 3], repeat=k))"
+
+[[swap]]
+id = "70-fewest"
+lc = 70
+edits = [["number of distinct ways", "fewest climbs needed"]]
+knobs = { combine = "fewest" }
+truth = "min(len(x) for k in range(n + 1) for x in product([1, 2], repeat=k) if sum(x) == n)"
+
+[[swap]]
+id = "322-once"
+lc = 322
+edits = [["unlimited coins of several values", "one coin of each of several values"]]
+holds = "choices"
+truth = "min((len(x) for x in [[], *picks(coins)] if sum(x) == amount), default=-1)"
+
+[[swap]]
+id = "198-circle"
+lc = 198
+edits = [["in a row", "in a circle"]]
+word = "in a row"
+holds = "choices"
+truth = "max(sum(nums[i] for i in x) for x in picks(range(len(nums))) if all(b - a > 1 for a, b in zip(x, x[1:])) and (len(x) == 1 or x[-1] - x[0] < len(nums) - 1))"
+
+[[swap]]
+id = "1235-two"
+lc = 1235
+edits = [["Choose jobs", "Choose one or two jobs"]]
+holds = "choices"
+truth = "max(sum(p for _, _, p in x) for x in picks(list(zip(start, end, profit))) if len(x) <= 2 and all(b <= c or d <= a for (a, b, _), (c, d, _) in combinations(x, 2)))"
+
+[[swap]]
+id = "300-equal"
+lc = 300
+edits = [["strictly increasing", "non-decreasing"]]
+holds = "choices"
+truth = "max(len(x) for x in picks(nums) if x == sorted(x))"
+
+[[swap]]
+id = "215-sum"
+lc = 215
+edits = [["the kth largest element", "the sum of the k largest elements"]]
+holds = "record"
+truth = "sum(sorted(nums)[-k:])"
+
+[[swap]]
+id = "347-least"
+lc = 347
+edits = [["most frequent", "least frequent"]]
+holds = "shape"
+truth = "sorted(set(nums), key=nums.count)[:k]"

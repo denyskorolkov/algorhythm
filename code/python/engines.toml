@@ -413,7 +413,12 @@ ends = "smallest, largest"
 test = "<<items>>[mid] >= <<target>>"
 
 [binary-search.ok.pieces]
-test = "sum(ceil(x / mid) for x in <<items>>) <= <<limit>>"
+helper = '''
+def hours(speed):
+    return sum(ceil(x / speed) for x in <<items>>)
+
+'''
+test = "hours(mid) <= <<limit>>"
 
 [binary-search.ok.parts]
 helper = '''
@@ -429,7 +434,12 @@ def parts(most):
 test = "parts(mid) <= <<limit>>"
 
 [binary-search.ok.rank]
-test = "sum(bisect_right(row, mid) for row in <<items>>) >= <<limit>>"
+helper = '''
+def count_up_to(value):
+    return sum(bisect_right(row, value) for row in <<items>>)
+
+'''
+test = "count_up_to(mid) >= <<limit>>"
 
 [binary-search.ok.blank]
 test = "ok(mid)"
@@ -606,6 +616,8 @@ code = '''
 def <<name>>(<<args>>):
     result, path = [], <<choices.path>>
 
+    <<prune.helper>>
+
     <<body>>
 
     explore(0)
@@ -658,9 +670,13 @@ if sum(path) + x > <<target>>:
 '''
 
 [backtracking.prune.balance]
+helper = '''
+def fits(x):
+    opened, closed = path.count("("), path.count(")")
+    return opened < <<limit>> if x == "(" else closed < opened
+'''
 skip = '''
-opened, closed = path.count("("), path.count(")")
-if opened == <<limit>> if x == "(" else closed == opened:
+if not fits(x):
     continue
 '''
 
@@ -699,6 +715,7 @@ if complete(path):
 code = '''
 def <<name>>(<<args>>):
     <<shape.prepare>>
+    <<choices.helper>>
     <<body>>
 '''
 body = '''
@@ -728,7 +745,11 @@ options = "best[i - 1], best[max(i - 2, 0)] + <<items>>[i - 1]"
 
 [dp.choices.compatible]
 size = "len(jobs)"
-options = "best[i - 1], best[bisect_right(ends, jobs[i - 1][1])] + jobs[i - 1][2]"
+options = "best[i - 1], best[ended_by(jobs[i - 1][1])] + jobs[i - 1][2]"
+helper = '''
+def ended_by(time):
+    return bisect_right(ends, time)  # how many jobs are over by then
+'''
 
 [dp.choices.earlier]
 size = "len(<<items>>)"

@@ -24,22 +24,25 @@ function assemble(parts, chosen, names) {
     const [knob, name] = path.split(".");
     return [parts[knob][chosen[knob] || "blank"][name] || "", knob];
   };
-  const lines = (text, owner) => text.replace(/^\n+|\n+$/g, "").split("\n").flatMap((line) => {
+  const lines = (text, owner, every) => text.replace(/^\n+|\n+$/g, "").split("\n").flatMap((line) => {
     const alone = line.match(/^(\s*)<<([\w.-]+)>>$/);
     if (alone) {
       const [inner, who] = part(alone[2], owner);
-      return inner ? lines(inner, who).map(([more, knob]) => [more && alone[1] + more, knob]) : [];
+      return inner ? lines(inner, who, who ? [who] : []).map(([more, ...knobs]) => [more && alone[1] + more, ...knobs]) : [];
     }
-    let mine = owner;
+    let mine = owner, all = every;
     for (let slot; (slot = line.match(/<<([\w.-]+)>>/));) {
       const [inner, who] = part(slot[1], mine);
-      mine = who;
+      if (inner) {                                                 // an empty part writes nothing
+        mine = who;
+        if (who && !all.includes(who)) all = [...all, who];
+      }
       line = line.slice(0, slot.index) + inner + line.slice(slot.index + slot[0].length);
     }
-    return [[line, mine]];
+    return [[line, mine, all]];
   });
-  const out = lines(parts.code, null);
-  return out.slice(out.findIndex(([line]) => line));              // no function above the code: no gap either
+  const out = lines(parts.code, null, []);
+  return out.filter(([line], i) => line || (i && out[i - 1][0]));  // a function that is not there leaves no gap
 }
 
 // A call the way the code language writes it: kb/tests.toml says two_sum and int[], TypeScript says twoSum and number[].

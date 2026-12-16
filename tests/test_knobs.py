@@ -20,7 +20,7 @@ def glued(lc, kit="python", **turned):
 
 
 def passes(lc, **turned):
-    source = "\n".join(line for line, _ in glued(lc, **turned))
+    source = "\n".join(line for line, *_ in glued(lc, **turned))
     done = RUN.check(source, TESTS[lc], kb.cases(TESTS[lc]["cases"]))
     return bool(done.get("rows")) and all(r["ok"] for r in done["rows"])
 
@@ -77,7 +77,7 @@ class Code(unittest.TestCase):
 
     @unittest.skipUnless(STRIPS, "Node 22.13 or newer is not installed")
     def test_glued_typescript_passes_the_tests(self):
-        jobs = [("\n".join(line for line, _ in glued(lc, "typescript")), TESTS[lc], kb.cases(TESTS[lc]["cases"]), "") for lc in RECIPES]
+        jobs = [("\n".join(line for line, *_ in glued(lc, "typescript")), TESTS[lc], kb.cases(TESTS[lc]["cases"]), "") for lc in RECIPES]
         for lc, done in zip(RECIPES, run_typescript(jobs), strict=True):
             self.assertTrue(done.get("rows") and all(r["ok"] for r in done["rows"]), f"{lc} {done}")
 
@@ -100,11 +100,11 @@ class Code(unittest.TestCase):
     def test_every_code_language_can_glue_every_recipe(self):
         for kit in CODE:
             for lc in RECIPES:
-                for line, _ in glued(lc, kit):
+                for line, *_ in glued(lc, kit):
                     self.assertNotIn("<<", line, f"{kit} {lc}")
 
     def test_lines_know_their_knob(self):
-        owner = {line.strip(): knob for line, knob in glued("209")}
+        owner = {line.strip(): knob for line, knob, _ in glued("209")}
         self.assertEqual(owner["while total >= target:"], "shrink")
         self.assertEqual(owner["best = min(best, r - l + 1)"], "record")
         self.assertEqual(owner["total += x"], "remember")
@@ -115,7 +115,7 @@ class Code(unittest.TestCase):
         """Adding the size of the window does not show that it counts subarrays, so it has a name. The word lights it too."""
         for kit, name in (("python", "count_ending_at_r("), ("typescript", "countEndingAtR(")):
             for lc in ("3", "209", "567", "904", "992"):
-                owners = [knob for line, knob in glued(lc, kit) if name in line]
+                owners = [knob for line, knob, _ in glued(lc, kit) if name in line]
                 self.assertEqual(owners, ["record"] * 2 if lc == "992" else [], f"{kit} {lc}")
 
 

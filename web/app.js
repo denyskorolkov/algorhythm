@@ -659,7 +659,7 @@ function drawResult() {
 
 /* ---------- one screen: a word of the statement and its line of code ---------- */
 const SWAPS = Object.fromEntries(D.swaps.map((s) => [s.id, s]));
-const ONE = [...new Set(D.swaps.map((s) => s.lc))].sort((a, b) => a - b);      // so far the sliding window
+const ONE = Object.keys(D.engines).flatMap((e) => [...new Set(D.swaps.map((s) => s.lc))].filter((n) => D.recipes[n].engine === e).sort((a, b) => a - b));
 const O = { lc: known(ONE, store.get("one", 0), 209), swap: "", on: null, stage: "", done: null, runner: {} };
 const bends = (swap) => !!(swap.knobs || swap.names);                       // the code follows the word, otherwise it breaks
 const overlap = (x, y) => x.a < y.b && y.a < x.b;
@@ -670,9 +670,13 @@ function editsOf(swap, text) {
     .map((e) => { const at = e.a + shift; shift += e.now.length - e.old.length; return { ...e, b: e.a + e.old.length, at, to: at + e.now.length }; });
 }
 const swapText = (swap, text) => editsOf(swap, text).reduceRight((t, e) => t.slice(0, e.a) + e.now + t.slice(e.b), text);
-const anew = (r, swap) => (bends(swap) ? { ...r, knobs: { ...r.knobs, ...swap.knobs }, names: { ...r.names, ...swap.names } } : r);
-const codeOf = (r) => assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[O.lc], D.code[U.prog]));
-const owner = (r, knob) => (knob && !D.engines[r.engine].knobs[knob][r.knobs[knob]].usual ? knob : "shared");
+const anew = (r, swap) => (bends(swap) ? { ...r, knobs: { ...r.knobs, ...swap.knobs }, names: { ...r.names, ...swap.names }, gives: swap.gives } : r);
+const codeOf = (r) => assemble(D.code[U.prog].engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, r.gives ? { ...D.tests[O.lc], gives: r.gives } : D.tests[O.lc], D.code[U.prog]));
+// Who wrote a line. A knob in its usual position is the common code too.
+function owners(r, all) {
+  const own = all.filter((knob) => !D.engines[r.engine].knobs[knob][r.knobs[knob]].usual);
+  return own.length ? own : ["shared"];
+}
 
 // Everything the screen shows now.
 function screen() {
@@ -693,7 +697,9 @@ function screen() {
     if (a >= 0 && !words.some((x) => overlap(x, w))) words.push(w);
   }
   words.sort((x, y) => x.a - y.a);
-  for (const w of words) w.swaps = swap ? [] : own.filter((s) => editsOf(s, from).some((e) => overlap(e, w)));
+  // A swap belongs to the words it changes. If none of them is marked, to the words of the same knob.
+  const near = (s, w) => editsOf(s, from).some((e) => overlap(e, w));
+  for (const w of words) w.swaps = swap ? [] : own.filter((s) => near(s, w) || (w.knobs.includes(s.holds || Object.keys(s.knobs)[0]) && !words.some((x) => near(s, x))));
   return { base, swap, own, r, text, read, words, fresh: swap ? editsOf(swap, from).map((e) => ({ a: e.at, b: e.to })) : [] };
 }
 // Lines of both codes side by side: "-" left, "+" came, "" stayed. A line that only moved sideways stayed.
@@ -712,7 +718,8 @@ function drawOne() {
   const s = screen(), { r, swap, text } = s, names = { ...D.engines[r.engine].names, ...r.names };
   const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
   $("v-one").firstElementChild.className = `wrap one ${ink(r.engine)}`;
-  $("o-problem").innerHTML = ONE.map((n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`).join("");
+  const option = (n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`;
+  $("o-problem").innerHTML = Object.keys(D.engines).map((e) => `<optgroup label="${esc(pname(e))}">${ONE.filter((n) => D.recipes[n].engine === e).map(option).join("")}</optgroup>`).join("");
   let html = "", at = 0;
   // A changed word that gives no line still has to be seen.
   const marks = [...s.words, ...s.fresh.filter((f) => !s.words.some((w) => overlap(w, f))).map((f) => ({ ...f, knobs: [] }))].sort((x, y) => x.a - y.a);
@@ -724,9 +731,9 @@ function drawOne() {
   $("o-sheet").innerHTML = html + esc(text.slice(at));
 
   const code = codeOf(r), lines = swap && !breaks ? compare(codeOf(s.base), code) : code.map((l) => ["", ...l]);
-  $("o-code").innerHTML = lines.map(([sign, line, knob]) => {
-    const who = owner(sign === "-" ? s.base : r, knob), bad = line && breaks && who === swap.holds;
-    return `<span class="ln${sign === "-" ? " gone" : line && (sign || on(who)) ? " on" : ""}${bad ? " bad" : ""}${who === "shared" ? " quiet" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who}"`}>${esc(line)}\n</span>`;
+  $("o-code").innerHTML = lines.map(([sign, line, , all]) => {
+    const who = owners(sign === "-" ? s.base : r, all), bad = line && breaks && who.includes(swap.holds);
+    return `<span class="ln${sign === "-" ? " gone" : line && (sign || who.some(on)) ? " on" : ""}${bad ? " bad" : ""}${who[0] === "shared" ? " quiet" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who.join(" ")}"`}>${esc(line)}\n</span>`;
   }).join("");
   $("o-say").innerHTML = swap ? sayOf(s, breaks) : O.on ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`;
   $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap ? offer(s) : "") + (swap ? proofOf(s, breaks) + `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
@@ -735,7 +742,7 @@ function drawOne() {
 // Where a line came from. The screen never hides that no phrase gave it.
 function reason(s, knob, names) {
   const words = s.words.filter((w) => w.hand && w.knobs.includes(knob)).map((w) => s.text.slice(w.a, w.b)).join(" … ");
-  if (knob === "shared") return words ? txt("one.sharedby", { words }) : txt("one.shared");
+  if (knob === "shared") return words ? txt("one.sharedby", { words, name: pname(s.r.engine) }) : txt("one.shared", { name: pname(s.r.engine) });
   const about = { words, knob: kname(s.r.engine, knob), value: kvalue(s.r.engine, knob, s.r.knobs[knob], names) };
   const got = s.read[knob]?.value === s.r.knobs[knob] ? s.read[knob] : null;
   if (got?.at) return txt("one.says", { ...about, words: s.text.slice(...got.at[0]) }) + (words ? " " + txt("one.also", about) : "");
@@ -753,12 +760,14 @@ const callOf = (args) => D.tests[O.lc].args.map((a, i) => `${a.split(":")[0]} = 
 function sayOf({ swap }, breaks) {
   return `<h3 class="${breaks ? "bad" : "good"}">${esc(breaks ? txt("one.broken") : txt("one.turned"))}</h3><p>${esc(X.swaps[swap.id])}</p>`;
 }
-function proofOf({ text, swap }, breaks) {
-  const fired = breaks && Object.keys(detect(text).fired).map((id) => ANTI[id]).find((a) => a.from !== a.to);
-  const row = (name, v) => `<div><dt>${esc(name)}</dt><dd>${num(js(v))}</dd></div>`;
+const gave = (v) => (v === null ? esc(txt("one.nothing")) : num(js(v)));
+function proofOf({ r, text, swap }, breaks) {
+  // Only what the new word has changed: an antimarker that leads away from this family and was silent before.
+  const before = detect(byLc[O.lc].text).fired, fired = breaks && Object.keys(detect(text).fired).filter((id) => !(id in before)).map((id) => ANTI[id]).find((a) => a.from === r.engine && a.to !== a.from);
+  const row = (name, v) => `<div><dt>${esc(name)}</dt><dd>${gave(v)}</dd></div>`;
   return `<div class="proof"><p class="small soft">${esc(txt("one.smallest"))}</p><p><code>${num(callOf(swap.args))}</code></p>
     <dl>${row(breaks ? txt("one.gives") : txt("one.old"), swap.was)}${row(breaks ? txt("one.right") : txt("one.new"), swap.want)}</dl></div>
-    ${breaks ? `<p>${fired ? `<a href="#p-${fired.to}">${esc(txt("one.anti", { name: aname(fired.id), to: pname(fired.to) }))}</a>` : esc(txt("one.noanti"))}</p>` : ""}`;
+    ${fired ? `<p><a href="#p-${fired.to}">${esc(txt("one.anti", { name: aname(fired.id), to: pname(fired.to) }))}</a></p>` : breaks && swap.holds === "shared" ? `<p>${esc(txt("one.noanti"))}</p>` : ""}`;
 }
 function drawOneRun() {
   const { done, stage } = O, kit = D.code[U.prog], all = done?.rows?.length, good = done?.rows?.filter((r) => r.ok).length, bad = done?.rows?.find((r) => !r.ok);
@@ -767,7 +776,7 @@ function drawOneRun() {
   $("o-state").textContent = stage === "loading" ? txt("solve.loading", { name: kit.name }) : stage ? txt("solve.running") : done?.error ? done.error
     : done?.slow ? txt("solve.slow", { n: done.slow }) : done?.failed ? txt("solve.failed", { name: kit.name })
     : all ? (good === all ? txt("solve.all", { n: all }) : txt("solve.passed", { n: good, all })) : "";
-  $("o-rows").innerHTML = bad ? `<div class="proof"><p><code>${num(callOf(bad.args))}</code></p><dl><div><dt>${esc(txt("one.gives"))}</dt><dd>${num(bad.error || js(bad.got))}</dd></div><div><dt>${esc(txt("one.right"))}</dt><dd>${num(js(bad.want))}</dd></div></dl></div>` : "";
+  $("o-rows").innerHTML = bad ? `<div class="proof"><p><code>${num(callOf(bad.args))}</code></p><dl><div><dt>${esc(txt("one.gives"))}</dt><dd>${bad.error ? num(bad.error) : gave(bad.got ?? null)}</dd></div><div><dt>${esc(txt("one.right"))}</dt><dd>${num(js(bad.want))}</dd></div></dl></div>` : "";
 }
 async function runOne() {
   const kit = D.code[U.prog], runner = (O.runner[U.prog] ??= makeRunner(kit.engine, kit.run)), { r, swap } = screen(), spec = D.tests[O.lc], key = O.lc + O.swap;
