@@ -11,14 +11,14 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 
 ## What is on the page
 
-- **The problem card, code last.** You read the statement with its indicators marked, then name the pattern, the form of the data, the number of loops and how they are nested, and every condition. Each answer shows which words gave it away and which problems of the family decide the same. The loops and conditions are read from the code itself, so the card cannot disagree with it. After that come a few tiny inputs, and only then the code.
-- **All patterns on one page.** Indicators, check question, loops, skeleton and problems of the 11 families side by side.
+- **Analyzer.** Pick an axis: the words that answer it light up in the statement, and a number or a pattern appears next to it. There are eight axes: pattern, complexity, data, loops, conditions, subproblems, cache and code. Under the answer you see how to find it yourself and which other problems share it. If no words say it directly, the page tells you so. You can paste your own statement, then it is a guess from the words.
+- **A page for every pattern.** Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
+- **Learn.** A lesson on one pattern: the first problem is worked out, in the others you answer. Or a mixed one, where you have to recognize the pattern first.
 - **Read.** 55 problems retold in our own words, with markers and antimarkers shown in the text. You can paste your own statement too.
 - **From the phrase to the code.** 38 of the 55 problems come down to 11 pieces of shared code that differ only in their knobs. The other 17 do not, and the page says why. It shows which phrase set each knob, which lines of code it changed, and which problems are one or two knobs away. If no phrase set a knob, it says so.
 - **Bring the input to the right form.** Sort it, count it, turn it into sums from the start: for every problem the page shows the form, how to get there and what smaller problems the solution is made of. To tell whether sorting is allowed, we shuffled the input and looked whether the answer changed.
 - **From the simplest input to the whole problem.** A few tiny inputs in order of difficulty, each with the lines of code it first needs. They are also the first tests in the editor.
 - **Write and run.** Every problem has an editor, in Python or TypeScript, and ready tests, and you can add your own. The code runs in your browser: Python with [Pyodide](https://pyodide.org), TypeScript with [Sucrase](https://github.com/alangpierce/sucrase), which removes the types.
-- **Patterns.** 16 patterns with the invariant each one keeps, and step-by-step runs on inputs that work and inputs that break it.
 - **Train.** Read a statement, name the pattern, see what you mix up.
 - **Detector.** How the votes were counted, and where not to trust them.
 
@@ -70,12 +70,15 @@ Only 8 of the 68 come down to our knobs in full, 5 of them on trees. So for a st
 
 Phrases also hint at the form of the input, and weakly: on 519 unseen problems the hint to sort fired 6 times and agreed with the LeetCode tag 4 times, while 72 problems carry that tag.
 
+The complexity of every problem is written by hand. A test only checks that it does not contradict the limit in the statement.
+
 ## What is where
 
 | Path | What is inside |
 |---|---|
 | `kb/*.toml` | facts without words: phrases, arrows between patterns, problems, test cases |
 | `kb/engines.toml`, `kb/recipes.toml` | the knobs of a family, the phrases that set them, and the value of every knob for every problem |
+| `kb/axes.toml` | the axes of the analyzer: complexity, data, subproblems and cache of every problem, and the phrases that hint at them |
 | `kb/shapes.toml`, `kb/ladder.toml` | the forms of an input and their phrases; which tiny inputs to try for each problem |
 | `kb/*.json` | counted by the code, never edited by hand |
 | `lang/<language>/` | every word of the page, one folder per language |

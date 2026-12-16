@@ -1,0 +1,108 @@
+# What can be said about a problem besides its pattern. Facts and phrases only, the words live in lang/*/axes.toml.
+#
+# [time]    how slow a solution may be, from the size of the input: the first row whose `most` is not smaller wins
+# [size]    phrases that name the size of the input, and phrases that demand a speed
+# [data]    phrases that name the input, for a statement the page has never seen
+# [sub]     can the problem be split. re = phrases that hint at it
+# [cache]   what must be remembered on the way. re = phrases that hint at it
+# [facts]   one row per problem, the main solution is meant
+#   time    its speed. fast = the row of [time] it belongs to
+#   sub, cache   the rows of [sub] and [cache]
+#   data    argument = the words of the statement that stand for it
+#   loops   only when the code says it in a way algorhythm/outline.py does not count
+
+[time]
+exp = { most = 20 }
+cube = { most = 500 }
+square = { most = 10000 }
+linear = { most = 1000000 }
+log = {}
+
+[size]
+re = '(?:(?:\b\w+\.length(?:, \w+\.length)?|\blength|\b[nmk]|\bsize|\bamount)\s*(?:<=|≤|<)|\bnodes\b[^.\n]{0,30}\brange \[\d+,)\s*(\d+(?:\s?[*×]\s?\d+)?(?:\s?\^\s?\d+|(?:[ ,]\d{3})+)?)'
+main = 'length|size|nodes|^[nm]\b'                                     # the size of the input; k or amount counts only when there is no such limit
+log = '\bO\(\s*(?:1|log\s*\w+)\s*\)(?: time)?'
+linear = '\bO\(\s*n\s*\)(?: time)?'
+
+[data]
+array = '\b(?:integer |sorted |unsorted )?arrays?\b(?: of (?:\w+ )?(?:integers|numbers))?'
+string = '(?<!each )\bstrings?\b|\bphrase\b|\bwords? (?=\w+ and)'
+words = '\b(?:list|array) of (?:words|strings)\b'
+grid = '\b[mn] x n (?:\w+ )?(?:grid|matrix|board)\b|\bgrid\b|\bmatrix\b|\bboard\b'
+pairs = '\blist of intervals\b|\bintervals\b|\bprerequisites\b|\bedges\b|\broads\b|\bflights\b'
+graph = '\bgraph\b|\bnetwork\b'
+tree = '\bbinary (?:search )?tree\b'
+list = '\blinked lists?\b'
+number = '\b(?:an? )?(?:positive )?(?:integers? )?(?:k|target)\b(?= *[.,]|\s+(?:and|is|such)\b)'
+queries = '\bqueries\b|\bstream\b|\bdata structure\b'
+
+[sub]
+same = { re = '\bways?\b|\bsubsequences?\b|\b(?:fewest|maximum|minimum) (?:number|amount|total|cost|profit)\b|\bbinary tree\b|\ball (?:possible |unique |valid )?(?:\w+ )?(?:subsets|combinations|permutations|paths)\b' }
+half = { re = '\bsorted\b|\bO\(log n\)|\b(?:minimum|least|smallest|maximum) (?:integer |possible |weight )?(?:speed|capacity|value)\b|\bupdate\b|\bmedian\b' }
+stages = { re = '\bintervals?\b|\bfrequent\b|\btriplets?\b|\banagrams?\b|\bprerequisites\b|\bwhose sum\b|\bin any positions\b|\bm x n grid\b|\bdirected graph\b|\bkeep only\b|\bexactly k\b|\bexcept nums\[i\]|\bmany queries\b|\brandom pointer\b|\brotate\b' }
+whole = {}
+
+[cache]
+answers = { re = '\bways?\b|\bsubsequences?\b|\b(?:fewest|maximum|minimum) (?:number|amount|total|cost|profit)\b' }
+ready = { re = '\bqueries\b|\bwhose sum\b|\bsum of the elements\b|\bproduct of all\b' }
+seen = { re = '\btwice\b|\bduplicates?\b|\bappears?\b|\banagrams?\b|\bfrequent\b|\bdifferent integers\b|\bindices of the two\b|\bpermutation of\b|\bconsecutive values\b|\bone type per\b|\bcache\b|\brandom pointer\b' }
+wait = { re = '\bwarmer\b|\bnext greater\b|\bkth\b|\bmost frequent\b|\bbrackets?\b|\blevel by level\b|\badjacent cells\b|\bmedian\b|\bprerequisites\b|\bhistogram\b|\bconnected\b|\bweighted\b|\bmaximum of each\b' }
+path = { re = '\ball (?:possible |unique |valid )?(?:\w+ )?(?:subsets|combinations|permutations|paths)\b|\bbinary tree\b' }
+few = { re = '\bconstant (?:extra )?(?:space|memory)\b|\bin-place\b|\bis sorted\b|\bwith a sum\b' }
+
+[facts]
+3 = { time = "O(n)", fast = "linear", sub = "whole", cache = "seen", data = { s = "a string s" } }
+560 = { time = "O(n)", fast = "linear", sub = "stages", cache = "ready", data = { nums = "an integer array nums", k = "an integer k" } }
+209 = { time = "O(n)", fast = "linear", sub = "whole", cache = "few", data = { nums = "an array of positive integers nums", target = "a positive target" } }
+300 = { time = "O(n²)", fast = "square", sub = "same", cache = "answers", data = { nums = "an integer array nums" } }
+1 = { time = "O(n)", fast = "linear", sub = "whole", cache = "seen", data = { nums = "an array of integers", target = "a target" } }
+167 = { time = "O(n)", fast = "linear", sub = "whole", cache = "few", data = { numbers = "The array numbers", target = "target" } }
+15 = { time = "O(n²)", fast = "square", sub = "stages", cache = "few", data = { nums = "an integer array nums" } }
+11 = { time = "O(n)", fast = "linear", sub = "whole", cache = "few", data = { heights = "n vertical walls of different heights" } }
+20 = { time = "O(n)", fast = "linear", sub = "whole", cache = "wait", data = { s = "A string" } }
+22 = { time = "O(4ⁿ)", fast = "exp", sub = "same", cache = "path", data = { n = "n pairs of parentheses" } }
+739 = { time = "O(n)", fast = "linear", sub = "whole", cache = "wait", data = { temperatures = "For each day you know the temperature" } }
+84 = { time = "O(n)", fast = "linear", sub = "whole", cache = "wait", data = { heights = "the heights of its bars" } }
+704 = { time = "O(log n)", fast = "log", sub = "half", cache = "few", data = { nums = "An array of distinct integers", target = "target" } }
+128 = { time = "O(n)", fast = "linear", sub = "stages", cache = "seen", data = { nums = "an unsorted array of integers" } }
+875 = { time = "O(n log v)", fast = "linear", sub = "half", cache = "few", data = { piles = "n piles of bananas", h = "h hours" } }
+1011 = { time = "O(n log v)", fast = "linear", sub = "half", cache = "few", data = { weights = "Packages", days = "the given days" } }
+56 = { time = "O(n log n)", fast = "linear", sub = "stages", cache = "few", data = { intervals = "a list of intervals [start, end]" } }
+435 = { time = "O(n log n)", fast = "linear", sub = "stages", cache = "few", data = { intervals = "a list of intervals" } }
+1235 = { time = "O(n log n)", fast = "linear", sub = "same", cache = "answers", data = { start = "a start time", end = "an end time", profit = "a profit" } }
+253 = { time = "O(n log n)", fast = "linear", sub = "stages", cache = "few", data = { intervals = "the intervals of several meetings" } }
+994 = { time = "O(m·n)", fast = "linear", sub = "stages", cache = "wait", data = { grid = "an m x n grid" } }
+743 = { time = "O(e log e)", fast = "linear", sub = "stages", cache = "wait", data = { times = "a directed graph with weighted edges", n = "n nodes", k = "node k" } }
+200 = { time = "O(m·n)", fast = "linear", sub = "stages", cache = "wait", data = { grid = "An m x n grid" } }
+102 = { time = "O(n)", fast = "linear", sub = "whole", cache = "wait", data = { root = "the root of a binary tree" } }
+104 = { time = "O(n)", fast = "linear", sub = "same", cache = "path", data = { root = "the root of a binary tree" } }
+543 = { time = "O(n)", fast = "linear", sub = "same", cache = "path", data = { root = "the root of a binary tree" } }
+207 = { time = "O(n + e)", fast = "linear", sub = "stages", cache = "wait", data = { n = "n courses", prerequisites = "prerequisites" } }
+797 = { time = "O(n·2ⁿ)", fast = "exp", sub = "same", cache = "path", data = { graph = "a directed acyclic graph with n nodes" } }
+78 = { time = "O(n·2ⁿ)", fast = "exp", sub = "same", cache = "path", data = { nums = "an array of distinct integers" } }
+39 = { time = "O(nᵗ)", fast = "exp", sub = "same", cache = "path", data = { candidates = "distinct candidates", target = "a target" } }
+322 = { time = "O(c·a)", fast = "square", sub = "same", cache = "answers", data = { coins = "coins of several values", amount = "the amount" } }
+70 = { time = "O(n)", fast = "linear", sub = "same", cache = "answers", data = { n = "n steps" } }
+198 = { time = "O(n)", fast = "linear", sub = "same", cache = "answers", data = { nums = "Houses stand in a row, each with some money" } }
+516 = { time = "O(n²)", fast = "square", sub = "same", cache = "answers", data = { s = "a string s" } }
+125 = { time = "O(n)", fast = "linear", sub = "stages", cache = "few", data = { s = "a phrase" } }
+215 = { time = "O(n log k)", fast = "linear", sub = "whole", cache = "wait", data = { nums = "an integer array nums", k = "an integer k" } }
+378 = { time = "O(n log n log v)", fast = "linear", sub = "half", cache = "few", data = { matrix = "an n x n matrix", k = "kth" } }
+347 = { time = "O(n log k)", fast = "linear", sub = "stages", cache = "wait", data = { nums = "an array nums", k = "an integer k" } }
+217 = { time = "O(n)", fast = "linear", sub = "whole", cache = "seen", data = { nums = "an array of integers" } }
+49 = { time = "O(n·w log w)", fast = "linear", sub = "stages", cache = "seen", data = { words = "a list of words" } }
+239 = { time = "O(n)", fast = "linear", sub = "whole", cache = "wait", data = { nums = "the array", k = "size k" } }
+992 = { time = "O(n)", fast = "linear", sub = "stages", cache = "seen", data = { nums = "an array nums", k = "an integer k" } }
+904 = { time = "O(n)", fast = "linear", sub = "whole", cache = "seen", data = { fruits = "trees grow in one row, and each gives one fruit of its type" } }
+238 = { time = "O(n)", fast = "linear", sub = "stages", cache = "ready", data = { nums = "all numbers" } }
+303 = { time = "O(1)", fast = "log", sub = "stages", cache = "ready", data = { nums = "An array", queries = "many queries" } }
+307 = { time = "O(log n)", fast = "log", sub = "half", cache = "ready", data = { nums = "the value at an index", queries = "queries of two kinds" } }
+146 = { time = "O(1)", fast = "log", sub = "whole", cache = "seen", data = { capacity = "fixed capacity", queries = "get and put" } }
+295 = { time = "O(log n)", fast = "log", sub = "half", cache = "wait", data = { queries = "numbers from a stream" } }
+141 = { time = "O(n)", fast = "linear", sub = "whole", cache = "few", data = { head = "the head of a linked list" } }
+206 = { time = "O(n)", fast = "linear", sub = "whole", cache = "few", data = { head = "the head of a singly linked list" } }
+138 = { time = "O(n)", fast = "linear", sub = "stages", cache = "seen", data = { head = "a linked list" } }
+54 = { time = "O(m·n)", fast = "linear", sub = "whole", cache = "few", data = { matrix = "an m x n matrix" } }
+48 = { time = "O(n²)", fast = "square", sub = "stages", cache = "few", data = { matrix = "an n x n matrix" } }
+289 = { time = "O(m·n)", fast = "linear", sub = "whole", cache = "few", data = { board = "an m x n board" }, loops = [4, 4] }
+567 = { time = "O(n)", fast = "linear", sub = "whole", cache = "seen", data = { s = "two strings, s and p", p = "a permutation of p" } }

@@ -11,7 +11,7 @@ import json
 import re
 import shutil
 
-from . import detect, kb, outline, shapes, traces
+from . import axes, detect, kb, outline, shapes, traces
 
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
@@ -24,7 +24,7 @@ def data(root=kb.ROOT):
         "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(), "tests": kb.tests(),
         "engines": kb.engines(), "recipes": kb.recipes(), "exceptions": kb.exceptions(),
         "shapes": kb.shapes(), "views": shapes.views(), "ladder": {lc: {k: row[k] for k in ("steps", "tried")} for lc, row in kb.ladder().items()}, "freedom": kb.freedom(),
-        "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()},
+        "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()}, "axes": axes.build(),
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),

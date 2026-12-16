@@ -4,6 +4,7 @@
 
 patterns.*  a 4 x 4 sheet on white paper, in the order of SHEET below
 families.*  four pictures in a row, in the order of FAMILIES
+axes.*      a 4 x 2 sheet, in the order of AXES
 pens.*      one wide picture for the Detector page
 """
 import sys
@@ -17,6 +18,9 @@ SHEET = [["hash", "prefix", "stack", "intervals"],
          ["bfs", "dfs", "topo", "backtracking"],
          ["matrix", "dp", "heap", "design"]]
 FAMILIES = ["memory", "monotone", "traverse", "reuse"]
+
+AXES = [["time", "data", "loops", "cond"],
+        ["sub", "cache", "code", "learn"]]
 
 
 def ink(img):
@@ -54,12 +58,13 @@ def main(name):
     out = ROOT / "web" / "img" / name
     out.mkdir(parents=True, exist_ok=True)
     load = lambda stem: Image.open(next((ROOT / "art" / name).glob(f"{stem}.*"))).convert("RGB")
-    sheet = load("patterns")
-    mask = ink(sheet)
-    for names, (top, bottom) in zip(SHEET, runs(mask, "y", 4)):
-        row = mask.crop((0, top, sheet.width, bottom + 1))
-        for stem, (left, right) in zip(names, runs(row, "x", 4)):
-            save(sheet, (left, top, right + 1, bottom + 1), out / f"{stem}.webp", (380, 380))
+    for part, stems in (("patterns", SHEET), ("axes", AXES)):
+        sheet = load(part)
+        mask = ink(sheet)
+        for names, (top, bottom) in zip(stems, runs(mask, "y", len(stems))):
+            row = mask.crop((0, top, sheet.width, bottom + 1))
+            for stem, (left, right) in zip(names, runs(row, "x", 4)):
+                save(sheet, (left, top, right + 1, bottom + 1), out / f"{stem}.webp", (380, 380))
     strip = load("families")
     for stem, (left, right) in zip(FAMILIES, runs(ink(strip), "x", 4)):
         save(strip, (left, 0, right + 1, strip.height), out / f"{stem}.webp", (460, 460))

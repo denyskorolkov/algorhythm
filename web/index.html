@@ -12,7 +12,7 @@
 <header><div class="wrap">
   <a class="logo" href="#one">Algorhythm</a>
   <nav data-t-aria-label="nav.label">
-    <a href="#read" data-t="nav.read"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#train" data-t="nav.train"></a><a href="#how" data-t="nav.how"></a>
+    <a href="#one" data-t="nav.one"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#learn" data-t="nav.learn"></a>
   </nav>
   <div class="prefs">
     <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select>
@@ -22,27 +22,31 @@
 <section id="v-one">
   <div class="wrap one">
     <div>
-      <select id="o-problem" data-t-aria-label="one.problem"></select>
+      <div id="o-lesson"></div>
+      <div class="tools" id="o-pick"><select id="o-problem" data-t-aria-label="one.problem"></select><button class="btn" id="o-other" data-t="card.next"></button><button class="btn flat" id="o-mine"></button></div>
+      <textarea id="o-own" data-t-placeholder="read.paste" data-t-aria-label="read.ownlabel" hidden></textarea>
       <div class="sheet" id="o-sheet"></div>
+      <div id="o-tiles"></div>
     </div>
     <div id="o-say" aria-live="polite"></div>
     <div class="right">
+      <div id="o-axis"></div>
       <div id="o-card"></div>
       <div id="o-box">
         <pre class="lines" id="o-code"></pre>
         <div class="tools" style="margin-top:14px"><button class="btn main" id="o-run"></button><span id="o-state" role="status"></span></div>
         <div id="o-rows"></div>
-        <p style="margin-top:14px"><button class="btn" data-next data-t="card.next"></button></p>
       </div>
+      <div id="o-next"></div>
     </div>
     <div id="o-rest"></div>
   </div>
 </section>
-<section id="v-map">
+<section id="v-learn">
   <div class="wrap band">
-    <h1 data-t="map.title"></h1>
-    <p style="margin-top:8px;max-width:44em" data-t="map.intro"></p>
-    <div class="map" id="map"></div>
+    <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><p style="margin-top:16px"><a class="btn main" href="#learn-mix" data-t="learn.mix"></a></p></div></div>
+    <h2 style="margin-top:36px" data-t="learn.bypattern"></h2>
+    <div class="lessons" id="learn"></div>
   </div>
 </section>
 <section id="v-read">
@@ -75,8 +79,8 @@
     <p style="margin-top:8px;max-width:44em" data-t="patterns.intro"></p>
     <div class="board" id="board"></div>
   </div>
-  <div class="wrap band" id="detail"></div>
 </section>
+<section id="v-pattern"><div id="detail"></div></section>
 <section id="v-train">
   <div class="wrap band">
     <h1 data-t="train.title"></h1>
@@ -143,7 +147,7 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap small soft"><p id="o-map" hidden><a href="#map" data-t="card.map"></a></p><p id="o-more" hidden><a data-t="one.more"></a></p><div id="foot"></div><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select></div></footer>
+<footer><div class="wrap small soft"><p id="more"><span data-t="nav.more"></span> <a href="#read" data-t="nav.read"></a> <a href="#train" data-t="nav.train"></a> <a href="#how" data-t="nav.how"></a></p><div id="foot"></div><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select></div></footer>
 <div id="tip" role="status"></div>
 <script>const D=/*{{data}}*/null;</script>
 <script>/*{{detect}}*/</script>

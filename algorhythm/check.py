@@ -8,7 +8,7 @@ in it. tests/test_data.py runs the same check, so a missing string fails the bui
 import re
 import sys
 
-from . import kb, outline, traces
+from . import axes, kb, outline, traces
 
 WEB = kb.ROOT / "web"
 HOLE, COMMENT = re.compile(r"\{(\w+)\}"), re.compile(r"\{\{([\w-]+)\}\}")
@@ -56,6 +56,14 @@ def needed():
     out |= {f"questions.{a['breaks']}": None for a in kb.antimarkers() if "breaks" in a}
     out |= {f"engines.{name}.{knob}.{word}": None for name, engine in kb.engines().items()
             for knob, values in engine["knobs"].items() for word in ("name", *values)}
+    table = kb.axes()
+    out |= {f"axes.{axis}.{word}": None for axis in ["pattern", *axes.AXES] for word in ("name", "ask", "how") if (axis, word) != ("code", "how")}
+    out |= {f"axes.speeds.{row}.{word}": None for row in table["time"] for word in ("name", "when")}
+    out |= {f"axes.{home}.{row}.{word}": None for home, part in (("subs", "sub"), ("caches", "cache")) for row in table[part] for word in ("name", "short", "when")}
+    out |= {f"axes.kinds.{kind}": {"n"} for kind in table["data"]} | {f"axes.means.{kind}": None for kind in table["data"]}
+    out |= {f"axes.letters.{letter}": None for f in table["facts"].values() for letter in axes.letters(f["time"])}
+    out |= {f"axes.keeps.{lc}": None for lc in table["facts"]}
+    out |= {f"axes.smaller.{lc}": None for lc, f in table["facts"].items() if f["sub"] != "whole"}
     bones, recipes = outline.build(), kb.recipes()
     out |= {f"outline.{name}.cost": set() for name in kb.engines()}
     out |= {f"outline.{recipes[lc]['engine']}.{key}": None for lc, rows in bones.items() for _, _, key, _ in rows}
@@ -138,7 +146,7 @@ def code_problems(code=None):
 
 
 def set_problems(sets=None):
-    pictures = {*kb.patterns(), *kb.families(), "pens"}
+    pictures = {*kb.patterns(), *kb.families(), *axes.AXES, "learn", "pens"}
     out = []
     for name, files in (sets or kb.sets()).items():
         out += [f"{name}: no {picture}.webp" for picture in sorted(pictures - files.keys())]

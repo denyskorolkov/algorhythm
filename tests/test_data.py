@@ -103,7 +103,7 @@ class AddedAsData(unittest.TestCase):
         shutil.rmtree(self.root / "code" / "java")
         both = build.build(self.root, self.out).stat().st_size
         self.assertLess(both - alone, 100)
-        self.assertEqual(len(list((self.out / "img" / "second").glob("*.webp"))), 21)
+        self.assertEqual(len(list((self.out / "img" / "second").glob("*.webp"))), 29)
         self.assertFalse((self.out / "img" / "ink").exists())
 
 

@@ -75,6 +75,11 @@ def samples():
     return _toml(KB / "shapes.toml")["samples"]
 
 
+def axes():
+    """Speed, data, parts and memory: the rules and one row of facts per problem."""
+    return _toml(KB / "axes.toml")
+
+
 def engines():
     """The knob `shape` takes its phrases from kb/shapes.toml."""
     found, forms = _toml(KB / "engines.toml"), shapes()

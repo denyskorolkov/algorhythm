@@ -52,7 +52,7 @@ slug = "two-sum-ii-input-array-is-sorted"
 title = "Two Sum II"
 main = "two-pointers"
 also = ["binary-search"]
-text = "The array numbers is sorted in non-decreasing order. Find two numbers that add up to target and return their positions. You may use only constant extra space."
+text = "The array numbers is sorted in non-decreasing order. Find two numbers that add up to target and return their positions. You may use only constant extra space.\n\nLimits: 2 <= numbers.length <= 30000."
 
 [[problem]]
 lc = 15
@@ -68,7 +68,7 @@ slug = "container-with-most-water"
 title = "Container With Most Water"
 main = "two-pointers"
 also = []
-text = "There are n vertical walls of different heights. Pick two lines so that, together with the ground, they hold the maximum amount of water."
+text = "There are n vertical walls of different heights. Pick two lines so that, together with the ground, they hold the maximum amount of water.\n\nLimits: 2 <= height.length <= 100000."
 
 [[problem]]
 lc = 20
@@ -76,7 +76,7 @@ slug = "valid-parentheses"
 title = "Valid Parentheses"
 main = "stack"
 also = []
-text = "A string contains only brackets of three kinds. Decide whether every opening bracket is closed by the same kind of bracket and in the correct order."
+text = "A string contains only brackets of three kinds. Decide whether every opening bracket is closed by the same kind of bracket and in the correct order.\n\nLimits: 1 <= s.length <= 10000."
 
 [[problem]]
 lc = 22
@@ -92,7 +92,7 @@ slug = "daily-temperatures"
 title = "Daily Temperatures"
 main = "stack"
 also = []
-text = "For each day you know the temperature. For each day, tell how many days you have to wait until a warmer day comes. If it never does, answer 0."
+text = "For each day you know the temperature. For each day, tell how many days you have to wait until a warmer day comes. If it never does, answer 0.\n\nLimits: 1 <= temperatures.length <= 100000."
 
 [[problem]]
 lc = 84
@@ -108,7 +108,7 @@ slug = "binary-search"
 title = "Binary Search"
 main = "binary-search"
 also = []
-text = "An array of distinct integers is sorted in ascending order. Return the index of target or -1. The algorithm must run in O(log n) time."
+text = "An array of distinct integers is sorted in ascending order. Return the index of target or -1. The algorithm must run in O(log n) time.\n\nLimits: 1 <= nums.length <= 10000."
 
 [[problem]]
 lc = 128
@@ -116,7 +116,7 @@ slug = "longest-consecutive-sequence"
 title = "Longest Consecutive Sequence"
 main = "hash"
 also = []
-text = "Given an unsorted array of integers, return the length of the longest run of consecutive values, in any positions. The algorithm must run in O(n) time."
+text = "Given an unsorted array of integers, return the length of the longest run of consecutive values, in any positions. The algorithm must run in O(n) time.\n\nLimits: 0 <= nums.length <= 100000."
 
 [[problem]]
 lc = 875
@@ -124,7 +124,7 @@ slug = "koko-eating-bananas"
 title = "Koko Eating Bananas"
 main = "binary-search"
 also = []
-text = "There are n piles of bananas and h hours. Each hour Koko picks one pile and eats up to k bananas from it. Return the minimum integer speed k such that all piles are gone within h hours.\n\nLimits: 1 <= piles[i] <= 1000000000."
+text = "There are n piles of bananas and h hours. Each hour Koko picks one pile and eats up to k bananas from it. Return the minimum integer speed k such that all piles are gone within h hours.\n\nLimits: 1 <= piles.length <= 10000, 1 <= piles[i] <= 1000000000."
 
 [[problem]]
 lc = 1011
@@ -132,7 +132,7 @@ slug = "capacity-to-ship-packages-within-d-days"
 title = "Ship Packages Within D Days"
 main = "binary-search"
 also = []
-text = "Packages must leave in the given order, and each day the ship takes as many as fit. Return the least weight capacity needed to ship everything within the given days."
+text = "Packages must leave in the given order, and each day the ship takes as many as fit. Return the least weight capacity needed to ship everything within the given days.\n\nLimits: 1 <= weights.length <= 50000, 1 <= weights[i] <= 500."
 
 [[problem]]
 lc = 56
@@ -140,7 +140,7 @@ slug = "merge-intervals"
 title = "Merge Intervals"
 main = "intervals"
 also = []
-text = "Given a list of intervals [start, end], merge all overlapping intervals and return the list of intervals that cover the same points."
+text = "Given a list of intervals [start, end], merge all overlapping intervals and return the list of intervals that cover the same points.\n\nLimits: 1 <= intervals.length <= 10000."
 
 [[problem]]
 lc = 435
@@ -148,7 +148,7 @@ slug = "non-overlapping-intervals"
 title = "Non-overlapping Intervals"
 main = "intervals"
 also = ["dp"]
-text = "Given a list of intervals, remove as few of them as possible so that the rest are non-overlapping. Return how many you removed."
+text = "Given a list of intervals, remove as few of them as possible so that the rest are non-overlapping. Return how many you removed.\n\nLimits: 1 <= intervals.length <= 100000."
 
 [[problem]]
 lc = 1235
@@ -156,7 +156,7 @@ slug = "maximum-profit-in-job-scheduling"
 title = "Maximum Profit in Job Scheduling"
 main = "dp"
 also = ["binary-search", "intervals"]
-text = "Each job has a start time, an end time and a profit. Choose jobs whose intervals do not overlap and return the maximum total profit."
+text = "Each job has a start time, an end time and a profit. Choose jobs whose intervals do not overlap and return the maximum total profit.\n\nLimits: 1 <= profit.length <= 50000."
 
 [[problem]]
 lc = 253
@@ -164,7 +164,7 @@ slug = "meeting-rooms-ii"
 title = "Meeting Rooms II"
 main = "intervals"
 also = ["heap", "prefix"]
-text = "You are given the intervals of several meetings. Return the minimum number of rooms so that no two meetings share a room at the same time."
+text = "You are given the intervals of several meetings. Return the minimum number of rooms so that no two meetings share a room at the same time.\n\nLimits: 1 <= intervals.length <= 10000."
 
 [[problem]]
 lc = 994
@@ -172,7 +172,7 @@ slug = "rotting-oranges"
 title = "Rotting Oranges"
 main = "bfs"
 also = ["matrix"]
-text = "In an m x n grid some cells hold fresh oranges and some hold rotten ones. Every minute a rotten orange spoils the fresh ones in adjacent cells. Return the minimum number of minutes until no fresh orange is left, or -1."
+text = "In an m x n grid some cells hold fresh oranges and some hold rotten ones. Every minute a rotten orange spoils the fresh ones in adjacent cells. Return the minimum number of minutes until no fresh orange is left, or -1.\n\nLimits: 1 <= m, n <= 10."
 
 [[problem]]
 lc = 743
@@ -180,7 +180,7 @@ slug = "network-delay-time"
 title = "Network Delay Time"
 main = "heap"
 also = ["bfs", "dfs"]
-text = "A network of n nodes is a directed graph with weighted edges: each weight is the travel time of a signal. A signal starts at node k. Return the minimum time until every node receives it."
+text = "A network of n nodes is a directed graph with weighted edges: each weight is the travel time of a signal. A signal starts at node k. Return the minimum time until every node receives it.\n\nLimits: 1 <= n <= 100, 1 <= times.length <= 6000."
 
 [[problem]]
 lc = 200
@@ -188,7 +188,7 @@ slug = "number-of-islands"
 title = "Number of Islands"
 main = "bfs"
 also = ["dfs", "matrix"]
-text = "An m x n grid is a map of land and water. An island is a group of land cells connected horizontally or vertically. Return the number of islands."
+text = "An m x n grid is a map of land and water. An island is a group of land cells connected horizontally or vertically. Return the number of islands.\n\nLimits: 1 <= m, n <= 300."
 
 [[problem]]
 lc = 102
@@ -196,7 +196,7 @@ slug = "binary-tree-level-order-traversal"
 title = "Level Order Traversal"
 main = "bfs"
 also = ["dfs"]
-text = "Given the root of a binary tree, return its values level by level, from left to right."
+text = "Given the root of a binary tree, return its values level by level, from left to right.\n\nLimits: 0 <= n <= 2000 nodes."
 
 [[problem]]
 lc = 104
@@ -204,7 +204,7 @@ slug = "maximum-depth-of-binary-tree"
 title = "Maximum Depth of Binary Tree"
 main = "dfs"
 also = ["bfs"]
-text = "Given the root of a binary tree, return its maximum depth: the number of nodes on the longest way from the root down to a leaf."
+text = "Given the root of a binary tree, return its maximum depth: the number of nodes on the longest way from the root down to a leaf.\n\nLimits: 0 <= n <= 10000 nodes."
 
 [[problem]]
 lc = 543
@@ -212,7 +212,7 @@ slug = "diameter-of-binary-tree"
 title = "Diameter of Binary Tree"
 main = "dfs"
 also = []
-text = "Given the root of a binary tree, return its diameter: the length of the longest path between any two nodes. The path may miss the root."
+text = "Given the root of a binary tree, return its diameter: the length of the longest path between any two nodes. The path may miss the root.\n\nLimits: 1 <= n <= 10000 nodes."
 
 [[problem]]
 lc = 207
@@ -220,7 +220,7 @@ slug = "course-schedule"
 title = "Course Schedule"
 main = "topo"
 also = ["dfs", "bfs"]
-text = "There are n courses, and prerequisites says which course must be taken before which. Decide whether you can finish all courses."
+text = "There are n courses, and prerequisites says which course must be taken before which. Decide whether you can finish all courses.\n\nLimits: 1 <= n <= 2000, 0 <= prerequisites.length <= 5000."
 
 [[problem]]
 lc = 797
@@ -244,7 +244,7 @@ slug = "combination-sum"
 title = "Combination Sum"
 main = "backtracking"
 also = ["dp"]
-text = "Given distinct candidates and a target, return all unique combinations of candidates with a sum equal to the target. A candidate may be used many times."
+text = "Given distinct candidates and a target, return all unique combinations of candidates with a sum equal to the target. A candidate may be used many times.\n\nLimits: 1 <= candidates.length <= 30, 1 <= target <= 40."
 
 [[problem]]
 lc = 322
@@ -260,7 +260,7 @@ slug = "climbing-stairs"
 title = "Climbing Stairs"
 main = "dp"
 also = []
-text = "A staircase has n steps, and each time you climb 1 or 2 of them. Return the number of distinct ways to reach the top."
+text = "A staircase has n steps, and each time you climb 1 or 2 of them. Return the number of distinct ways to reach the top.\n\nLimits: 1 <= n <= 45."
 
 [[problem]]
 lc = 198
@@ -268,7 +268,7 @@ slug = "house-robber"
 title = "House Robber"
 main = "dp"
 also = []
-text = "Houses stand in a row, each with some money. You cannot rob two houses that stand next to each other. Return the maximum amount of money you can take."
+text = "Houses stand in a row, each with some money. You cannot rob two houses that stand next to each other. Return the maximum amount of money you can take.\n\nLimits: 1 <= nums.length <= 100."
 
 [[problem]]
 lc = 516
@@ -284,7 +284,7 @@ slug = "valid-palindrome"
 title = "Valid Palindrome"
 main = "two-pointers"
 also = []
-text = "Keep only the letters and digits of a phrase, in lowercase. Decide whether it is a palindrome."
+text = "Keep only the letters and digits of a phrase, in lowercase. Decide whether it is a palindrome.\n\nLimits: 1 <= s.length <= 200000."
 
 [[problem]]
 lc = 215
@@ -292,7 +292,7 @@ slug = "kth-largest-element-in-an-array"
 title = "Kth Largest Element"
 main = "heap"
 also = []
-text = "Given an integer array nums and an integer k, return the kth largest element. Can you solve it without sorting?"
+text = "Given an integer array nums and an integer k, return the kth largest element. Can you solve it without sorting?\n\nLimits: 1 <= k <= nums.length <= 100000."
 
 [[problem]]
 lc = 378
@@ -300,7 +300,7 @@ slug = "kth-smallest-element-in-a-sorted-matrix"
 title = "Kth Smallest in a Sorted Matrix"
 main = "binary-search"
 also = ["heap", "matrix"]
-text = "In an n x n matrix every row and column is sorted in ascending order. Return the kth smallest element. Use less than O(n^2) memory."
+text = "In an n x n matrix every row and column is sorted in ascending order. Return the kth smallest element. Use less than O(n^2) memory.\n\nLimits: 1 <= n <= 300."
 
 [[problem]]
 lc = 347
@@ -308,7 +308,7 @@ slug = "top-k-frequent-elements"
 title = "Top K Frequent Elements"
 main = "heap"
 also = ["hash"]
-text = "Given an array nums and an integer k, return the k most frequent elements. The order of the answer does not matter."
+text = "Given an array nums and an integer k, return the k most frequent elements. The order of the answer does not matter.\n\nLimits: 1 <= nums.length <= 100000."
 
 [[problem]]
 lc = 217
@@ -316,7 +316,7 @@ slug = "contains-duplicate"
 title = "Contains Duplicate"
 main = "hash"
 also = []
-text = "Given an array of integers, return true if any value appears at least twice."
+text = "Given an array of integers, return true if any value appears at least twice.\n\nLimits: 1 <= nums.length <= 100000."
 
 [[problem]]
 lc = 49
@@ -324,7 +324,7 @@ slug = "group-anagrams"
 title = "Group Anagrams"
 main = "hash"
 also = []
-text = "Given a list of words, put the anagrams together. Two words are anagrams if one uses exactly the letters of the other."
+text = "Given a list of words, put the anagrams together. Two words are anagrams if one uses exactly the letters of the other.\n\nLimits: 1 <= strs.length <= 10000, 0 <= strs[i].length <= 100."
 
 [[problem]]
 lc = 239
@@ -340,7 +340,7 @@ slug = "subarrays-with-k-different-integers"
 title = "Subarrays with K Different Integers"
 main = "window"
 also = ["hash", "prefix"]
-text = "Given an array nums and an integer k, count the contiguous subarrays that contain exactly k different integers."
+text = "Given an array nums and an integer k, count the contiguous subarrays that contain exactly k different integers.\n\nLimits: 1 <= nums.length <= 20000."
 
 [[problem]]
 lc = 904
@@ -348,7 +348,7 @@ slug = "fruit-into-baskets"
 title = "Fruit Into Baskets"
 main = "window"
 also = ["hash"]
-text = "Apple trees and other trees grow in one row, and each gives one fruit of its type. You have two baskets, one type per basket. Start anywhere, walk right and pick one fruit from every tree until a fruit does not fit. Return the maximum number of fruits."
+text = "Apple trees and other trees grow in one row, and each gives one fruit of its type. You have two baskets, one type per basket. Start anywhere, walk right and pick one fruit from every tree until a fruit does not fit. Return the maximum number of fruits.\n\nLimits: 1 <= fruits.length <= 100000."
 
 [[problem]]
 lc = 238
@@ -356,7 +356,7 @@ slug = "product-of-array-except-self"
 title = "Product of Array Except Self"
 main = "prefix"
 also = []
-text = "For every position i return the product of all numbers except nums[i]. Division is not allowed. The algorithm must run in O(n) time."
+text = "For every position i return the product of all numbers except nums[i]. Division is not allowed. The algorithm must run in O(n) time.\n\nLimits: 2 <= nums.length <= 100000."
 
 [[problem]]
 lc = 303
@@ -396,7 +396,7 @@ slug = "linked-list-cycle"
 title = "Linked List Cycle"
 main = "linked"
 also = ["two-pointers", "hash"]
-text = "Given the head of a linked list, decide whether it contains a cycle. Try to use constant memory."
+text = "Given the head of a linked list, decide whether it contains a cycle. Try to use constant memory.\n\nLimits: 0 <= n <= 10000 nodes."
 
 [[problem]]
 lc = 206
@@ -404,7 +404,7 @@ slug = "reverse-linked-list"
 title = "Reverse Linked List"
 main = "linked"
 also = []
-text = "Given the head of a singly linked list, reverse the list and return the new head."
+text = "Given the head of a singly linked list, reverse the list and return the new head.\n\nLimits: 0 <= n <= 5000 nodes."
 
 [[problem]]
 lc = 138
@@ -420,7 +420,7 @@ slug = "spiral-matrix"
 title = "Spiral Matrix"
 main = "matrix"
 also = []
-text = "Return all elements of an m x n matrix in spiral order, clockwise from the top left corner."
+text = "Return all elements of an m x n matrix in spiral order, clockwise from the top left corner.\n\nLimits: 1 <= m, n <= 10."
 
 [[problem]]
 lc = 48
@@ -428,7 +428,7 @@ slug = "rotate-image"
 title = "Rotate Image"
 main = "matrix"
 also = []
-text = "Rotate an n x n matrix by 90 degrees clockwise. Do it in-place, without a second matrix."
+text = "Rotate an n x n matrix by 90 degrees clockwise. Do it in-place, without a second matrix.\n\nLimits: 1 <= n <= 20."
 
 [[problem]]
 lc = 289
@@ -436,7 +436,7 @@ slug = "game-of-life"
 title = "Game of Life"
 main = "matrix"
 also = []
-text = "On an m x n board each cell is alive or dead. The next state of every cell depends on its eight neighbors, and all cells change simultaneously. Return the board after one step."
+text = "On an m x n board each cell is alive or dead. The next state of every cell depends on its eight neighbors, and all cells change simultaneously. Return the board after one step.\n\nLimits: 1 <= m, n <= 25."
 
 [[problem]]
 lc = 567

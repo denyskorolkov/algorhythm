@@ -1,0 +1,234 @@
+# The axes of the analyzer. name = the tile, ask = the question of the axis, how = how to answer it from the statement.
+
+[pattern]
+name = "Pattern"
+ask = "Which pattern is it?"
+how = "Write out the phrases of the statement and see which pattern each one speaks for. Then ask the winner its check question. If the answer is no, take the next one."
+
+[time]
+name = "Complexity"
+ask = "How slow may the solution be?"
+how = "Find the limit for n and put it into the formula. About a hundred million steps fit into a second. With n = 50,000 the square is 2.5 billion, so O(n²) is too slow."
+
+[data]
+name = "Data"
+ask = "What is the input?"
+how = "Look for words that stand for many things of one kind: days, houses, piles. That is an array, even when the word “array” is not there. A number next to it is almost always a threshold: a target, a size or a limit."
+
+[loops]
+name = "Loops"
+ask = "How many loops, and how are they nested?"
+how = "Find the pattern first, then count the loops: every pattern has its own shape, and it hardly changes. A loop inside a loop is not O(n²) yet: see whether the inner one starts over each time."
+
+[cond]
+name = "Conditions"
+ask = "Which conditions does the code check?"
+how = "Every condition in the code answers a word in the text. “At least” is ≥, “at most” is ≤, “no … twice” is a check for a repeat, “longest” tells when to write down the answer."
+
+[sub]
+name = "Subproblems"
+ask = "Can the problem be split?"
+how = "Imagine the input is one item shorter and its answer is ready. Does it help? Then it is the same problem, only smaller. If not, look for stages: what to do with the input before the main loop."
+
+[cache]
+name = "Cache"
+ask = "What do you have to remember?"
+how = "Ask yourself: will I count or look for the same thing a second time? If yes, remember it. If the next step only looks at its neighbor, one variable is enough."
+
+[code]
+name = "Code"
+ask = "What does it look like in code?"
+
+# ---------- complexity: what the limit allows ----------
+[speeds.exp]
+name = "try everything, O(2ⁿ)"
+when = "n up to 20"
+[speeds.cube]
+name = "O(n³)"
+when = "n up to 500"
+[speeds.square]
+name = "O(n²)"
+when = "n up to 10,000"
+[speeds.linear]
+name = "O(n) or O(n log n)"
+when = "n up to 1,000,000"
+[speeds.log]
+name = "O(log n) or O(1)"
+when = "n even bigger, or the statement says so"
+
+[letters]
+n = "size of the input"
+m = "number of rows"
+k = "the number k from the statement"
+e = "number of arrows"
+v = "how many possible answers we search through"
+w = "length of a word"
+t = "how many numbers fit into target"
+c = "how many different coins"
+a = "the amount"
+
+# ---------- data ----------
+[kinds]
+array = { one = "{n} array", other = "{n} arrays" }
+string = { one = "{n} string", other = "{n} strings" }
+words = { one = "{n} list of words", other = "{n} lists of words" }
+grid = { one = "{n} grid", other = "{n} grids" }
+pairs = { one = "{n} list of pairs", other = "{n} lists of pairs" }
+graph = { one = "{n} graph", other = "{n} graphs" }
+tree = { one = "{n} tree", other = "{n} trees" }
+list = { one = "{n} linked list", other = "{n} linked lists" }
+number = { one = "{n} number", other = "{n} numbers" }
+queries = { one = "queries", other = "queries" }
+
+[means]
+array = "They ask for a piece in a row: think of a window or sums from the start. They ask for a pair: pointers or a hash map."
+string = "It is an array of letters, everything works the same way."
+words = "You often need one form for similar words, so that they can go into a hash map."
+grid = "If you walk from cell to cell, it is a graph whose neighbors stand side by side. If the order of cells is known in advance, it is just two loops."
+pairs = "A pair is a start and an end: then sort. Or it says who depends on whom: then it is a graph."
+graph = "Decide how to walk it: breadth first for the shortest path, depth first for all of them."
+tree = "Almost always recursion. Level by level: a queue."
+list = "There are no indices, so you use pointers. Different speeds let them meet in a cycle."
+number = "Next to an array it is a threshold. Without an array it is the size, and the answer is built up from smaller numbers."
+queries = "Many questions about the same data. Prepare the data once, then answer at once."
+
+# ---------- subproblems: short = the tile, when = how to notice ----------
+[subs.whole]
+name = "No, one pass is enough"
+short = "No"
+when = "Every item is dealt with as soon as you see it."
+[subs.stages]
+name = "Yes, into stages one after another"
+short = "Stages"
+when = "The input is awkward. First bring it to a form, then solve an easy problem."
+[subs.same]
+name = "Yes, into smaller problems of the same kind"
+short = "Same, smaller"
+when = "The answer for n is built from the answers for less. Common words: ways, fewest, subsequence, all subsets, tree."
+[subs.half]
+name = "Yes, one half is thrown away"
+short = "Half"
+when = "One check tells which half holds the answer. Common words: sorted, O(log n), least … such that."
+
+# ---------- cache ----------
+[caches.few]
+name = "No, a couple of variables will do"
+short = "Not needed"
+when = "The next step only looks at the last state."
+[caches.seen]
+name = "Yes, a hash map of what you have seen"
+short = "Hash map"
+when = "For every item we ask whether the one it needs was there, and how many times."
+[caches.ready]
+name = "Yes, sums prepared in advance"
+short = "Sums"
+when = "The total of a piece is asked for many times, and the pieces overlap."
+[caches.answers]
+name = "Yes, the answers of smaller problems"
+short = "Answers"
+when = "Different ways lead to one and the same smaller problem."
+[caches.wait]
+name = "Not a cache but a line of those who wait"
+short = "Waiting line"
+when = "An item cannot be answered yet, so it waits in a stack, a queue or a heap."
+[caches.path]
+name = "Not a cache but the current path"
+short = "Path"
+when = "We only remember where we stand now. Once we step back, we forget."
+
+# ---------- what exactly the solution remembers ----------
+[keeps]
+3 = "How many times each letter is in the window."
+560 = "How many times each sum from the start has come up."
+209 = "Only the sum of the window. What is inside does not matter."
+300 = "For every item, the length of the best chain that ends in it."
+1 = "Every number and the place where it stood."
+167 = "Two pointers."
+15 = "The current x and two pointers."
+11 = "Two pointers and the best area."
+20 = "The opened brackets that are not closed yet."
+22 = "The string we are building now."
+739 = "The days that still wait for warmth."
+84 = "The bars that have not met a lower one on their right."
+704 = "The borders lo and hi."
+128 = "A set of all numbers, to ask about x + 1 at once."
+875 = "The borders of the speed, lo and hi."
+1011 = "The borders of the capacity, lo and hi."
+56 = "The last merged interval."
+435 = "The end of the last interval we kept."
+1235 = "The best profit after each job."
+253 = "How many meetings run now and the most there ever were."
+994 = "A queue of the oranges that went rotten in this minute."
+743 = "A heap of nodes: who gets the signal first."
+200 = "A queue of the cells of the current island, and marks on the visited ones."
+102 = "A queue of the nodes of one level."
+104 = "Only the path from the root to the current node, recursion holds it."
+543 = "The path from the root and the best answer so far."
+207 = "How many courses still block each one, and a queue of the ready ones."
+797 = "The path from node 0 to the current node."
+78 = "The subset we are building now."
+39 = "The set of numbers we are building now."
+322 = "For every sum, the fewest coins."
+70 = "The number of ways to reach each step."
+198 = "The best loot after each house."
+516 = "The answer for every piece from left to right."
+125 = "Two pointers."
+215 = "A heap of the k largest."
+378 = "The borders of the value, lo and hi."
+347 = "A heap of the k most frequent."
+217 = "All numbers we have already seen."
+49 = "Groups: the letters in order and the words that have them."
+239 = "The places of the items that can still become the maximum."
+992 = "How many times each number is in the window."
+904 = "How many fruits of each type are in the window."
+238 = "The product of everything on the left and of everything on the right."
+303 = "The sum from the start to each place."
+307 = "Sums of pieces that can be corrected in O(log n)."
+146 = "The cache itself: a hash map that remembers who was touched last."
+295 = "Two heaps: the smaller half of the numbers and the larger one."
+141 = "Two pointers of different speed."
+206 = "The previous node."
+138 = "For every old node, its copy."
+54 = "Four borders that close in."
+48 = "Nothing: cells swap places."
+289 = "The old board while we write the new one."
+567 = "How many of each letter are in the window and how many in p."
+
+# ---------- what parts it is split into ----------
+[smaller]
+560 = "First the sums from the start. Then it is almost Two Sum: look for an earlier sum x − k."
+300 = "The best chain that ends here is one of the earlier ones plus one."
+15 = "First sort. Then for every x solve Two Sum II with the target −x."
+22 = "One bracket is placed, and what is left is the same string, one place shorter."
+128 = "First put everything into a set. Then from every beginning walk while the next number exists."
+704 = "Look at the middle and throw away half of the array."
+875 = "Guess a speed, check it and throw away half of the speeds."
+1011 = "Guess a capacity, check it and throw away half of the options."
+56 = "First sort by start. Then one pass: compare with the last one."
+435 = "First sort by start. Then one pass: of two that overlap, remove the one that ends later."
+1235 = "First sort by end. Then either skip each job, or take it and add the best answer before its start."
+253 = "First turn the intervals into events +1 and −1. Then one pass with a running sum."
+994 = "First see a graph in the grid. Then walk it layer by layer, a layer is a minute."
+743 = "First write down who is linked with whom. Then take the closest one from the heap."
+200 = "Find a new cell of land, then walk its whole island. And so for every cell."
+207 = "First write down who blocks whom. Then go through those nobody blocks any more."
+104 = "The depth of a tree is the larger depth of its two subtrees plus one."
+543 = "Every subtree returns its depth, and the path through a node is the sum of two depths."
+797 = "One step is made, and what is left is the same problem from the next node."
+78 = "One item is taken, and what is left is the same problem for those on its right."
+39 = "One number is taken, and what is left is the same problem with a smaller target."
+322 = "The last coin is known: the answer for a sum is the answer for the sum minus the coin, plus one."
+70 = "You came to the last step from one of the two before it. Add their answers."
+198 = "Skip the house: the answer for the houses before it. Take it: the answer without the neighbor plus this house."
+516 = "The ends are equal: plus two and the piece inside. They differ: the better of two pieces without one end."
+125 = "First keep only letters and digits. Then compare the ends."
+378 = "Guess a value, count the numbers not above it and throw away half."
+347 = "First count how many times each number comes up. Then these are the k largest."
+49 = "First bring every word to one form: its letters in order. Then put it into a hash map."
+992 = "Exactly k is “at most k” minus “at most k − 1”. Solve Fruit Into Baskets twice."
+238 = "The product on the left times the product on the right."
+303 = "First count the sums from the start once. Then every query is one subtraction."
+307 = "Any sum is put together from a few ready pieces, no more than log n of them."
+295 = "Split the numbers into a smaller and a larger half. The median is on the border."
+138 = "First copy the nodes. Then link the copies."
+48 = "First mirror along the diagonal. Then reverse every row."
