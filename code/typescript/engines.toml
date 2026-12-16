@@ -107,3 +107,730 @@ function <<name>>(<<args>>): <<gives>> {
   <<body>>
 }
 '''
+
+# ---------- hash map ----------
+[hash]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<body>>
+}
+'''
+body = '''
+<<shape.start>>
+<<record.start>>
+for (const [i, x] of <<shape.walk>>.entries()) {
+  <<record.look>>
+  <<record.keep>>
+}
+<<record.end>>
+'''
+
+[hash.shape.as-is]
+start = "const memory = new Map();"
+walk = "<<items>>"
+
+[hash.shape.prefix]
+start = '''
+const memory = new Map([[0, 1]]);
+let sum = 0;
+'''
+walk = "<<items>>.map((v) => (sum += v))"
+
+[hash.shape.blank]
+start = "const memory = new Map();"
+walk = "<<items>>"
+
+[hash.ask.rest]
+key = "<<target>> - x"
+
+[hash.ask.same]
+key = "x"
+
+[hash.ask.earlier]
+key = "x - <<limit>>"
+
+[hash.ask.sign]
+key = '[...x].sort().join("")'
+
+[hash.ask.blank]
+key = "wanted(x)"
+
+[hash.record.pair]
+look = "if (memory.has(<<ask.key>>)) return [memory.get(<<ask.key>>), i];"
+keep = "memory.set(x, i);"
+end = "return [];"
+
+[hash.record.any]
+look = "if (memory.has(<<ask.key>>)) return true;"
+keep = "memory.set(x, i);"
+end = "return false;"
+
+[hash.record.count]
+start = "let answer = 0;"
+look = "answer += memory.get(<<ask.key>>) ?? 0;"
+keep = "memory.set(x, (memory.get(x) ?? 0) + 1);"
+end = "return answer;"
+
+[hash.record.groups]
+keep = '''
+const key = <<ask.key>>;
+if (!memory.has(key)) memory.set(key, []);
+memory.get(key).push(x);
+'''
+end = "return [...memory.values()];"
+
+[hash.record.blank]
+look = "use(memory, <<ask.key>>);"
+keep = "remember(memory, x);"
+
+# ---------- monotonic stack ----------
+[stack]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<body>>
+}
+'''
+body = '''
+<<record.start>>
+const waiting: number[] = [];
+for (const [i, x] of <<record.walk>>.entries()) {
+  while (waiting.length && <<items>>[waiting.at(-1)!] <<wait.sign>> x) {
+    const j = waiting.pop()!;
+    <<record.write>>
+  }
+  waiting.push(i);
+}
+<<record.end>>
+'''
+
+[stack.wait.greater]
+sign = "<"
+
+[stack.wait.smaller]
+sign = ">="
+
+[stack.wait.blank]
+sign = "<"
+
+[stack.record.distance]
+start = "const answer = <<items>>.map(() => 0);"
+walk = "<<items>>"
+write = "answer[j] = i - j;"
+end = "return answer;"
+
+[stack.record.area]
+start = "let best = 0;"
+walk = "[...<<items>>, 0]"
+write = '''
+const left = waiting.length ? waiting.at(-1)! + 1 : 0;
+best = Math.max(best, <<items>>[j] * (i - left));
+'''
+end = "return best;"
+
+[stack.record.blank]
+walk = "<<items>>"
+write = "writeDown(j, i);"
+
+# ---------- intervals ----------
+[intervals]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<body>>
+}
+'''
+body = '''
+<<items>>.sort((a, b) => a[0] - b[0]);
+<<overlap.start>>
+let last = -Infinity;
+for (const [start, end] of <<items>>) {
+  if (start <<touch.sign>> last) {
+    <<overlap.clash>>
+  } else {
+    last = end;
+    <<overlap.fresh>>
+  }
+}
+<<overlap.end>>
+'''
+
+[intervals.touch.together]
+sign = "<="
+
+[intervals.touch.apart]
+sign = "<"
+
+[intervals.touch.blank]
+sign = "<"
+
+[intervals.overlap.merge]
+start = "const kept: number[][] = [];"
+clash = "last = kept.at(-1)![1] = Math.max(last, end);"
+fresh = "kept.push([start, end]);"
+end = "return kept;"
+
+[intervals.overlap.remove]
+start = "let removed = 0;"
+clash = '''
+last = Math.min(last, end);
+removed++;
+'''
+end = "return removed;"
+
+[intervals.overlap.blank]
+clash = "clash(start, end);"
+
+# ---------- two pointers ----------
+[two-pointers]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<shape.prepare>>
+  <<record.start>>
+  <<walk.frame>>
+  <<record.end>>
+}
+'''
+body = '''
+while (l < r) {
+  <<move.look>>
+  <<record.write>>
+  <<move.step>>
+}
+'''
+
+[two-pointers.shape.as-is]
+
+[two-pointers.shape.sorted]
+prepare = "<<items>>.sort((a, b) => a - b);"
+
+[two-pointers.shape.canon]
+prepare = '<<items>> = <<items>>.toLowerCase().replace(/[^a-z0-9]/g, "");'
+
+[two-pointers.shape.blank]
+
+[two-pointers.walk.once]
+frame = '''
+let l = 0, r = <<items>>.length - 1;
+<<body>>
+'''
+
+[two-pointers.walk.inside]
+frame = '''
+for (const [i, x] of <<items>>.entries()) {
+  let l = i + 1, r = <<items>>.length - 1;
+  <<body>>
+}
+'''
+extra = "x + "
+
+[two-pointers.walk.blank]
+frame = '''
+let l = 0, r = <<items>>.length - 1;
+<<body>>
+'''
+
+[two-pointers.move.sum]
+look = "const total = <<walk.extra>><<items>>[l] + <<items>>[r];"
+step = '''
+if (total < <<target>>) l++;
+else r--;
+'''
+
+[two-pointers.move.lower]
+step = '''
+if (<<items>>[l] < <<items>>[r]) l++;
+else r--;
+'''
+
+[two-pointers.move.both]
+step = '''
+l++;
+r--;
+'''
+
+[two-pointers.move.blank]
+step = '''
+if (leftIsHopeless(l, r)) l++;
+else r--;
+'''
+
+[two-pointers.record.pair]
+write = "if (total === <<target>>) return [l + 1, r + 1];"
+end = "return [];"
+
+[two-pointers.record.all]
+start = "const found = new Map<string, number[]>();"
+write = '''
+if (total === <<target>>) {
+  const three = [x, <<items>>[l], <<items>>[r]];
+  found.set(three.join(), three);
+}
+'''
+end = "return [...found.values()];"
+
+[two-pointers.record.best]
+start = "let best = 0;"
+write = "best = Math.max(best, (r - l) * Math.min(<<items>>[l], <<items>>[r]));"
+end = "return best;"
+
+[two-pointers.record.verdict]
+write = "if (<<items>>[l] !== <<items>>[r]) return false;"
+end = "return true;"
+
+[two-pointers.record.blank]
+write = "writeDown(l, r);"
+
+# ---------- binary search ----------
+[binary-search]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<ok.helper>>
+  <<body>>
+}
+'''
+body = '''
+let lo = <<range.low>>, hi = <<range.high>>;
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  if (<<ok.test>>) hi = mid;
+  else lo = mid + 1;
+}
+<<record.end>>
+'''
+
+[binary-search.range.places]
+low = "0"
+high = "<<items>>.length - 1"
+
+[binary-search.range.rates]
+low = "1"
+high = "Math.max(...<<items>>)"
+
+[binary-search.range.loads]
+low = "Math.max(...<<items>>)"
+high = "<<items>>.reduce((sum, x) => sum + x)"
+
+[binary-search.range.corners]
+low = "<<items>>[0][0]"
+high = "<<items>>.at(-1)!.at(-1)!"
+
+[binary-search.range.blank]
+low = "smallest"
+high = "largest"
+
+[binary-search.ok.reached]
+test = "<<items>>[mid] >= <<target>>"
+
+[binary-search.ok.pieces]
+test = "<<items>>.reduce((sum, x) => sum + Math.ceil(x / mid), 0) <= <<limit>>"
+
+[binary-search.ok.parts]
+helper = '''
+function parts(most: number): number {
+  let used = 1, load = 0;
+  for (const x of <<items>>) {
+    if (load + x > most) {
+      used++;
+      load = 0;
+    }
+    load += x;
+  }
+  return used;
+}
+'''
+test = "parts(mid) <= <<limit>>"
+
+[binary-search.ok.rank]
+test = "<<items>>.flat().filter((x) => x <= mid).length >= <<limit>>"
+
+[binary-search.ok.blank]
+test = "ok(mid)"
+
+[binary-search.record.edge]
+end = "return lo;"
+
+[binary-search.record.found]
+end = "return <<items>>[lo] === <<target>> ? lo : -1;"
+
+[binary-search.record.blank]
+end = "return lo;"
+
+# ---------- traversal with a queue ----------
+[bfs]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<next.prepare>>
+  <<record.start>>
+  <<begin.frame>>
+  <<record.end>>
+}
+'''
+body = '''
+while (queue.length) {
+  <<record.layer>>
+  const next: typeof queue = [];
+  for (const node of queue) {
+    <<next.unpack>>
+    for (const nb of <<next.of>>) {
+      <<enter.mark>>
+    }
+  }
+  queue = next;
+}
+'''
+
+[bfs.next.children]
+of = "[node.left, node.right]"
+
+[bfs.next.cells]
+prepare = '''
+const cells = new Map<string, number>();
+<<items>>.forEach((row, r) => row.forEach((v, c) => cells.set(`${r},${c}`, v)));
+'''
+unpack = 'const [r, c] = node.split(",").map(Number);'
+of = "[[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].map(String)"
+
+[bfs.next.arrows]
+prepare = '''
+const opens = new Map<number, number[]>(), unmet = new Map<number, number>();
+for (const [after, before] of <<items>>) {
+  if (!opens.has(before)) opens.set(before, []);
+  opens.get(before)!.push(after);
+  unmet.set(after, (unmet.get(after) ?? 0) + 1);
+}
+'''
+of = "opens.get(node) ?? []"
+
+[bfs.next.blank]
+of = "neighbors(node)"
+
+[bfs.enter.exists]
+mark = "if (nb) next.push(nb);"
+
+[bfs.enter.unseen]
+mark = '''
+if (cells.get(nb) === 1) {
+  cells.set(nb, 2);
+  next.push(nb);
+}
+'''
+
+[bfs.enter.ready]
+mark = '''
+unmet.set(nb, unmet.get(nb)! - 1);
+if (unmet.get(nb) === 0) next.push(nb);
+'''
+
+[bfs.enter.blank]
+mark = "if (isNew(nb)) next.push(nb);"
+
+[bfs.begin.root]
+frame = '''
+let queue = <<items>> ? [<<items>>] : [];
+<<body>>
+'''
+
+[bfs.begin.marked]
+frame = '''
+let queue = [...cells.keys()].filter((cell) => cells.get(cell) === 2);
+<<body>>
+'''
+
+[bfs.begin.free]
+frame = '''
+let queue = [...Array(<<limit>>).keys()].filter((node) => !unmet.get(node));
+<<body>>
+'''
+
+[bfs.begin.each]
+frame = '''
+for (const start of cells.keys()) {
+  if (cells.get(start) === 1) {
+    <<record.group>>
+    cells.set(start, 2);
+    let queue = [start];
+    <<body>>
+  }
+}
+'''
+
+[bfs.begin.blank]
+frame = '''
+let queue = [...sources];
+<<body>>
+'''
+
+[bfs.record.layers]
+start = "const layers: number[][] = [];"
+layer = "layers.push(queue.map((node) => node.val));"
+end = "return layers;"
+
+[bfs.record.steps]
+start = "let steps = -1;"
+layer = "steps++;"
+end = "return [...cells.values()].includes(1) ? -1 : Math.max(steps, 0);"
+
+[bfs.record.groups]
+start = "let groups = 0;"
+group = "groups++;"
+end = "return groups;"
+
+[bfs.record.taken]
+start = "let taken = 0;"
+layer = "taken += queue.length;"
+end = "return taken === <<limit>>;"
+
+[bfs.record.blank]
+layer = "writeDown(queue);"
+
+# ---------- depth first on a tree ----------
+[dfs]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<record.start>>
+  <<body>>
+  <<record.end>>
+}
+'''
+body = '''
+function solve(node: TreeNode | null): number {
+  if (!node) return 0;
+  const left = solve(node.left), right = solve(node.right);
+  <<record.write>>
+  return 1 + Math.max(left, right);
+}
+'''
+
+[dfs.record.root]
+end = "return solve(<<items>>);"
+
+[dfs.record.through]
+start = "let best = 0;"
+write = "best = Math.max(best, left + right);"
+end = '''
+solve(<<items>>);
+return best;
+'''
+
+[dfs.record.blank]
+write = "writeDown(left, right);"
+end = "return solve(<<items>>);"
+
+# ---------- backtracking ----------
+[backtracking]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  const result: <<gives>> = [];
+  <<choices.path>>
+
+  <<body>>
+
+  explore(0);
+  return result;
+}
+'''
+body = '''
+function explore(at: number): void {
+  <<record.write>>
+  for (<<choices.each>>) {
+    <<choices.pick>>
+    <<prune.skip>>
+    path.push(x);
+    explore(<<choices.next>>);
+    path.pop();
+  }
+}
+'''
+
+[backtracking.choices.later]
+path = "const path: number[] = [];"
+each = "let i = at; i < <<items>>.length; i++"
+pick = "const x = <<items>>[i];"
+next = "i + 1"
+
+[backtracking.choices.again]
+path = "const path: number[] = [];"
+each = "let i = at; i < <<items>>.length; i++"
+pick = "const x = <<items>>[i];"
+next = "i"
+
+[backtracking.choices.arrows]
+path = "const path = [0];"
+each = "const x of <<items>>[at]"
+next = "x"
+
+[backtracking.choices.brackets]
+path = "const path: string[] = [];"
+each = 'const x of "()"'
+next = "at + 1"
+
+[backtracking.choices.blank]
+path = "const path = [];"
+each = "const x of choices(at)"
+next = "after(x)"
+
+[backtracking.prune.none]
+
+[backtracking.prune.over]
+skip = "if (path.reduce((a, b) => a + b, x) > <<target>>) continue;"
+
+[backtracking.prune.balance]
+skip = '''
+const opened = path.filter((c) => c === "(").length, closed = path.length - opened;
+if (x === "(" ? opened === <<limit>> : closed === opened) continue;
+'''
+
+[backtracking.prune.blank]
+
+[backtracking.record.every]
+write = "result.push([...path]);"
+
+[backtracking.record.sum]
+write = "if (path.reduce((a, b) => a + b, 0) === <<target>>) result.push([...path]);"
+
+[backtracking.record.last]
+write = "if (at === <<items>>.length - 1) result.push([...path]);"
+
+[backtracking.record.full]
+write = '''
+if (at === 2 * <<limit>>) {
+  result.push(path.join(""));
+  return;
+}
+'''
+
+[backtracking.record.blank]
+write = "if (complete(path)) result.push([...path]);"
+
+# ---------- dynamic programming over one number ----------
+[dp]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<shape.prepare>>
+  <<choices.helper>>
+  <<body>>
+}
+'''
+body = '''
+const best = [<<combine.zero>>];
+for (let i = 1; i <= <<choices.size>>; i++) {
+  const options = <<choices.options>>;
+  best.push(<<combine.how>>);
+}
+<<record.end>>
+'''
+
+[dp.shape.as-is]
+
+[dp.shape.sorted]
+prepare = '''
+const jobs = start.map((from, i) => [end[i], from, profit[i]]);
+jobs.sort((a, b) => a[0] - b[0]);
+'''
+
+[dp.shape.blank]
+
+[dp.choices.steps]
+size = "<<size>>"
+options = "<<steps>>.filter((step) => step <= i).map((step) => best[i - step]<<combine.price>>)"
+
+[dp.choices.apart]
+size = "<<items>>.length"
+options = "[best[i - 1], best[Math.max(i - 2, 0)] + <<items>>[i - 1]]"
+
+[dp.choices.compatible]
+size = "jobs.length"
+options = "[best[i - 1], best[endedBy(jobs[i - 1][1])] + jobs[i - 1][2]]"
+helper = '''
+function endedBy(time: number): number {
+  let lo = 0, hi = jobs.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (jobs[mid][0] > time) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+'''
+
+[dp.choices.earlier]
+size = "<<items>>.length"
+options = "best.filter((_, j) => !j || <<items>>[j - 1] < <<items>>[i - 1]).map((b) => b + 1)"
+
+[dp.choices.blank]
+size = "n"
+options = "choices(i).map((smaller) => best[smaller])"
+
+[dp.combine.ways]
+zero = "1"
+how = "options.reduce((a, b) => a + b, 0)"
+
+[dp.combine.fewest]
+zero = "0"
+how = "Math.min(...options)"
+price = " + 1"
+
+[dp.combine.most]
+zero = "0"
+how = "Math.max(...options)"
+
+[dp.combine.blank]
+zero = "base"
+how = "combine(options)"
+
+[dp.record.last]
+end = "return best.at(-1)!;"
+
+[dp.record.reached]
+end = "return best.at(-1)! < Infinity ? best.at(-1)! : -1;"
+
+[dp.record.any]
+end = "return Math.max(...best);"
+
+[dp.record.blank]
+end = "return best.at(-1)!;"
+
+# ---------- heap of k best ----------
+[heap]
+code = '''
+function <<name>>(<<args>>): <<gives>> {
+  <<body>>
+}
+'''
+body = '''
+<<shape.prepare>>
+const best = new PriorityQueue<number>((a, b) => <<shape.order>>);
+for (const x of <<shape.each>>) {
+  best.enqueue(x);
+  if (best.size() > <<limit>>) best.dequeue();
+}
+<<record.end>>
+'''
+
+[heap.shape.as-is]
+order = "a - b"
+each = "<<items>>"
+
+[heap.shape.counts]
+prepare = '''
+const counts = new Map<number, number>();
+for (const x of <<items>>) counts.set(x, (counts.get(x) ?? 0) + 1);
+'''
+order = "counts.get(a)! - counts.get(b)!"
+each = "counts.keys()"
+
+[heap.shape.blank]
+order = "key(a) - key(b)"
+each = "<<items>>"
+
+[heap.record.kth]
+end = "return best.front()!;"
+
+[heap.record.all]
+end = '''
+const result: <<gives>> = [];
+while (!best.isEmpty()) result.push(best.dequeue()!);
+return result;
+'''
+
+[heap.record.blank]
+end = "return best;"

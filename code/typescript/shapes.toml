@@ -1,0 +1,84 @@
+# How to bring the input of a problem to the form it needs, the twin of code/python/shapes.toml.
+# The last line is the value, so it has no semicolon. Arguments are called as in kb/tests.toml.
+# JavaScript compares lists by address, so a cell is the text "row,column" when it has to be a key.
+
+15 = "[...nums].sort((a, b) => a - b)"
+49 = '''new Map(words.map((word) => [word, [...word].sort().join("")]))'''
+56 = "[...intervals].sort((a, b) => a[0] - b[0])"
+125 = '''[...s.toLowerCase().replace(/[^a-z0-9]/g, "")]'''
+128 = "new Set(nums)"
+200 = '''
+const cells = new Map<string, number>();
+grid.forEach((row, r) => row.forEach((v, c) => cells.set(`${r},${c}`, v)));
+cells
+'''
+238 = '''
+const product = (list: number[]) => list.reduce((a, b) => a * b, 1);
+nums.map((_, i) => [product(nums.slice(0, i)), product(nums.slice(i + 1))])
+'''
+303 = '''
+let sum = 0;
+[0, ...nums.map((x) => (sum += x))]
+'''
+347 = '''
+const counts = new Map<number, number>();
+for (const x of nums) counts.set(x, (counts.get(x) ?? 0) + 1);
+counts
+'''
+378 = '''
+const fits = (value: number) => matrix.flat().filter((x) => x <= value).length >= k;
+const low = matrix[0][0], high = matrix.at(-1)!.at(-1)!;
+Array.from({ length: high - low + 1 }, (_, i) => fits(low + i))
+'''
+435 = "[...intervals].sort((a, b) => a[0] - b[0])"
+560 = '''
+let sum = 0;
+[0, ...nums.map((x) => (sum += x))]
+'''
+994 = '''
+const cells = new Map<string, number>();
+grid.forEach((row, r) => row.forEach((v, c) => cells.set(`${r},${c}`, v)));
+cells
+'''
+1235 = "start.map((from, i) => [end[i], from, profit[i]]).sort((a, b) => a[0] - b[0])"
+
+207 = '''
+const opens = new Map<number, number[]>();
+for (const [after, before] of prerequisites) {
+  if (!opens.has(before)) opens.set(before, []);
+  opens.get(before)!.push(after);
+}
+opens
+'''
+253 = '''
+const events = intervals.flatMap(([start, end]) => [[start, 1], [end, -1]]);
+events.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+'''
+743 = '''
+const roads = new Map<number, number[][]>();
+for (const [from, to, time] of times) {
+  if (!roads.has(from)) roads.set(from, []);
+  roads.get(from)!.push([to, time]);
+}
+roads
+'''
+875 = '''
+const fits = (speed: number) => piles.reduce((sum, pile) => sum + Math.ceil(pile / speed), 0) <= h;
+Array.from({ length: Math.max(...piles) }, (_, i) => fits(i + 1))
+'''
+1011 = '''
+function fits(most: number): boolean {
+  let used = 1, load = 0;
+  for (const weight of weights) {
+    if (load + weight > most) {
+      used++;
+      load = 0;
+    }
+    load += weight;
+  }
+  return used <= days;
+}
+
+const low = Math.max(...weights), high = weights.reduce((sum, weight) => sum + weight);
+Array.from({ length: high - low + 1 }, (_, i) => fits(low + i))
+'''
