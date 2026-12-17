@@ -409,7 +409,7 @@ function drawPlayer() {
   if (!box.firstChild) {
     box.innerHTML = `<div class="tabs" role="tablist">${runs.map((r, i) => `<button role="tab" data-r="${i}" class="${r.anti ? "bad" : ""}">${esc(r.anti ? txt("player.breaking", { name: aname(r.anti) }) : txt("player.works"))}</button>`).join("")}</div>
       <div class="stage"></div><p class="say" aria-live="polite"></p><div class="state"></div>
-      <div class="ctl"><button class="btn" data-go="start" aria-label="${esc(txt("player.start"))}">⏮</button><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" id="scrub" aria-label="${esc(txt("player.step"))}"></div>`;
+      <div class="ctl"><button class="btn" data-go="start" aria-label="${esc(txt("player.start"))}">⏮︎</button><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" id="scrub" aria-label="${esc(txt("player.step"))}"></div>`;
     box.addEventListener("click", (e) => {
       const t = e.target.closest("[data-r]"), g = e.target.closest("[data-go]");
       if (t) { stop(); B.run = +t.dataset.r; B.f = 0; drawPlayer(); }
@@ -1169,7 +1169,7 @@ function drawConcept(box) {
 document.addEventListener("toggle", (e) => {
   if ("how" in (e.target.dataset ?? {})) O.how = e.target.open;
   if ("more" in (e.target.dataset ?? {})) O.more = e.target.open;
-  if ("kept" in (e.target.dataset ?? {}) && e.target.open !== O.kept) { O.kept = e.target.open; drawOne(); $("o-axis").querySelector("[data-kept] summary")?.focus({ preventScroll: true }); }
+  if ("kept" in (e.target.dataset ?? {}) && e.target.open !== O.kept) { O.kept = e.target.open; drawOne(); $("v-one").querySelector("[data-kept] summary")?.focus({ preventScroll: true }); }
   if ("tips" in (e.target.dataset ?? {}) && e.target.open !== U.tips) {       // one switch for every axis and for the player
     store.set("tips", (U.tips = e.target.open) ? 1 : "");
     drawOne();
@@ -1197,7 +1197,8 @@ function drawPick(c) {
   const rest = A.list.filter((k) => !steps.includes(k) && k !== "syntax" && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
   $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
   $("o-axis").innerHTML = lookAt(c, axis);
-  for (const box of $("o-axis").querySelectorAll("[data-concept][open]")) drawConcept(box);
+  $("o-ideas").innerHTML = axis === "code" && !c.own ? sharesOf(c.n, axis).join("") : "";                     // what the code stands on, each with a small run
+  for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
   $("o-next").innerHTML = nextButtons(c);
 }
 $("o-tiles").addEventListener("click", (e) => {

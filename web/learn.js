@@ -29,9 +29,9 @@ const piecesOf = (n) => (seenPieces[U.prog + n] ??= Object.entries(D.code[U.prog
 const walkSteps = (n) => STEPS.filter((step) => (step !== "loops" || A.facts[n].loops) && (step !== "syntax" || piecesOf(n).length));
 const sharedOf = (n, step) => ({
   syntax: () => piecesOf(n).map((id) => "syntax-" + id),
-  pattern: () => ["how-pattern", "p-" + MAIN[n], ...conceptsOf([n]).map((id) => "concept-" + id)],
+  pattern: () => ["how-pattern", "p-" + MAIN[n]],
   struct: () => ["how-struct", ...A.facts[n].struct.map((kind) => "struct-" + kind)],
-  code: () => (D.recipes[n] ? ["frame-" + D.recipes[n].engine] : []),
+  code: () => [...(D.recipes[n] ? ["frame-" + D.recipes[n].engine] : []), ...conceptsOf([n]).map((id) => "concept-" + id)],
 }[step] ?? (() => ["how-" + step]))();
 const itemsOf = (n, step) => [...sharedOf(n, step), ...(step === "syntax" ? [] : [`${n}-${step}`])];
 const openIn = (n, step) => itemsOf(n, step).filter((id) => !knows(knownNow()[id]));
@@ -69,7 +69,7 @@ function drawKept() {
 document.addEventListener("click", (e) => {
   const keep = e.target.closest("[data-keep]"), link = e.target.closest("[data-link]");
   if (keep) {
-    const id = keep.dataset.keep, home = keep.closest("#o-axis, #o-key");
+    const id = keep.dataset.keep, home = keep.closest("#o-axis, #o-key, #o-ideas");
     mark([id], keep.getAttribute("aria-pressed") !== "true");
     if (!home) return drawKept();
     const all = () => [...home.querySelectorAll(".share [data-keep]")], at = all().indexOf(keep);
