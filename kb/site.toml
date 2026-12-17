@@ -1,6 +1,6 @@
 # Where the page lives, and the Cloudflare Web Analytics token (empty: no counter).
 # The token is public: it stands in the page of every visitor.
-url = "https://algo.routinerun.com"
+url = "https://learn.routinerun.com/algorithms"
 analytics = ""
 # The server that keeps one progress for every device of a person, by a sync code: github.com/routinerun/learn-sync
 sync = "https://sync.routinerun.com"

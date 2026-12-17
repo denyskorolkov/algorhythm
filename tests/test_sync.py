@@ -62,7 +62,7 @@ const out = {};
   }
   const code = newCode();
   out.codes = { typed: readCode(" k7qm-2xra 9dfe "), ol: readCode("O1IL-0000-0000"), short: readCode("K7QM"), u: readCode("UUUU-UUUU-UUUU"), shown: showCode("K7QM2XRA9DFE"), fresh: readCode(code) === code && code.length === 12 };
-  out.qr = ["A", "https://algo.routinerun.com/#sync-K7QM2XRA9DFE", "y".repeat(106)].map((t) => { const g = qrGrid(t); return { size: g.length, corner: g[0].slice(0, 7).map(Number).join(""), same: JSON.stringify(qrGrid(t)) === JSON.stringify(g) }; });
+  out.qr = ["A", "https://learn.routinerun.com/algorithms/#sync-K7QM2XRA9DFE", "y".repeat(106)].map((t) => { const g = qrGrid(t); return { size: g.length, corner: g[0].slice(0, 7).map(Number).join(""), same: JSON.stringify(qrGrid(t)) === JSON.stringify(g) }; });
   try { qrGrid("z".repeat(107)); out.long = "drawn"; } catch { out.long = "refused"; }
   console.log(JSON.stringify(out));
 })();
