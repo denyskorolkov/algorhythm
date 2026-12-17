@@ -11,7 +11,7 @@ import json
 import re
 import shutil
 
-from . import axes, concepts, detect, kb, moves, outline, path, shapes, traces, walks
+from . import axes, concepts, detect, kb, moves, outline, path, shapes, terms, traces, walks
 
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
@@ -24,7 +24,7 @@ def data(root=kb.ROOT):
         "anti": kb.antimarkers(), "problems": kb.problems(), "pairs": kb.pairs(), "tests": kb.tests(),
         "engines": kb.engines(), "recipes": kb.recipes(), "exceptions": kb.exceptions(),
         "shapes": kb.shapes(), "views": shapes.views(), "ladder": {lc: {k: row[k] for k in ("steps", "tried")} for lc, row in kb.ladder().items()}, "freedom": kb.freedom(), "blanks": kb.blanks(),
-        "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()}, "axes": axes.build(), "path": path.build(), "moves": moves.build(), "concepts": concepts.build(), "walks": {lc: {k: walk[k] for k in ("code", "marks", "climb", "runs", "uses")} for lc, walk in walks.build().items()},
+        "outline": {lc: {"rows": rows, "shape": outline.shape(rows)} for lc, rows in outline.build().items()}, "axes": axes.build(), "path": path.build(), "moves": moves.build(), "concepts": concepts.build(), "terms": terms.build(), "walks": {lc: {k: walk[k] for k in ("code", "marks", "climb", "runs", "uses")} for lc, walk in walks.build().items()},
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"), "sites": kb.sites(),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),

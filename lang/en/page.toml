@@ -241,6 +241,22 @@ clean = "Nothing is forgotten."
 spread = "The rest of what was waiting is spread over the next days."
 more = "More, {n} left"
 
+[terms]
+title = "Terms"
+here = "Terms, if you like: {n} of {all} known"
+intro = "The words said at an interview, and what the basic operations cost. They are optional: a problem is passed without them."
+
+[talk]
+title = "As at an interview"
+note = "Answer aloud first, then open the answer."
+pattern = "Which pattern is it, and why is it faster than brute force?"
+invariant = "What stays true after every step?"
+struct = "Why this data structure?"
+time = "What is the complexity, and what do you keep in memory?"
+keeps = "In memory:"
+edge = "On which small inputs would you test it?"
+swap = "And if the statement changes: {edits}?"
+
 [speeds]
 title = "Estimating complexity"
 limit = "Limit of n"
@@ -510,6 +526,7 @@ markers = { one = "{n} marker", other = "{n} markers" }
 anti = { one = "{n} antimarker", other = "{n} antimarkers" }
 problems = { one = "{n} problem", other = "{n} problems" }
 
+method = "Borrows ideas from the Routine Run method: one step at a time, what you know folds into one line, your head is for decisions, not for remembering steps."
 [walk]
 start = "The start: there is only the input."
 full1 = "It holds the most here, on the input"

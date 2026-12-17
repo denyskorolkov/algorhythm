@@ -17,7 +17,9 @@ const U = {
   prog: known(progs, store.get("prog", "")),
   art: known(D.sets, store.get("art", "")),
   tips: !!store.get("tips", ""),                                 // the words of explanation are put away until asked for
-  whole: !!store.get("whole", ""),                               // the player shows all the code, not three lines
+  whole: !!store.get("whole", ""),
+  terms: !!store.get("terms", ""),                               // the optional sections stay as the reader left them
+  talk: !!store.get("talk", ""),                               // the player shows all the code, not three lines
 };
 
 /* ---------- light or dark: as the system says, until the reader picks ---------- */
@@ -1192,6 +1194,7 @@ document.addEventListener("toggle", (e) => {
     O.flips[id] = e.target.open;
     if (id.startsWith("frame-")) { drawOne(); $("o-key").querySelector("summary").focus({ preventScroll: true }); }         // its grey lines come and go
   }
+  for (const extra of ["terms", "talk"]) if (extra in (e.target.dataset ?? {})) store.set(extra, (U[extra] = e.target.open) ? 1 : "");
   if ("tips" in (e.target.dataset ?? {}) && e.target.open !== U.tips) {       // one switch for every axis and for the player
     store.set("tips", (U.tips = e.target.open) ? 1 : "");
     drawOne();
@@ -1219,7 +1222,7 @@ function drawPick(c) {
   const rest = A.list.filter((k) => !steps.includes(k) && k !== "syntax" && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
   $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
   $("o-axis").innerHTML = lookAt(c, axis);
-  $("o-ideas").innerHTML = axis === "code" && !c.own ? `<div class="shares">${sharedBlocks(c.n, axis)}</div>` : "";                     // what the code stands on, each with a small run
+  $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
   $("o-next").innerHTML = nextButtons(c);
 }
@@ -1259,6 +1262,7 @@ function drawSyntax() {
     pick("p", txt("syntax.pattern"), [option("", txt("syntax.pattern"), Y.p), ...Object.keys(P).map((p) => option(p, pname(p), Y.p))])}${
     pick("level", txt("syntax.level"), [option("", txt("syntax.level"), Y.level), ...Object.entries(LEVELS()).map(([v, name]) => option(v, name, Y.level))])}${
     pick("n", txt("syntax.one"), [option(0, txt("syntax.one"), Y.n), ...ALL.map((n) => option(n, `${n}. ${byLc[n].title}`, Y.n))])}</div>`;
+  drawTerms(list);
   const codes = list.map((n) => [n, shownCode(n)]);
   const found = Object.keys(pieces).map((id) => { const re = new RegExp(pieces[id].re); return [id, codes.map(([n, lines]) => [n, lines.find((line) => re.test(line))]).filter(([, line]) => line)]; }).filter(([, at]) => at.length);
   // One problem has few pieces, so they stand taken apart at once.
@@ -1266,6 +1270,11 @@ function drawSyntax() {
   const card = ([id, at]) => `<article id="syntax-${id}"${knows(knownNow()["syntax-" + id]) ? ' class="known"' : ""}><h3>${esc(X.syntax.pieces[id].name)}</h3><p>${esc(X.syntax.pieces[id].what)}</p><pre>${esc(pieces[id].code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(pieces[id].gives.trim())}</pre>${partsOf(id, one)}${tools("syntax-" + id)}${one ? `<code class="seen">${esc(at[0][1].trim())}</code>` : `<p class="small soft">${esc(txt("syntax.where"))} ${at.slice(0, 8).map(([n]) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}${at.length > 8 ? " …" : ""}</p>`}</article>`;
   $("y-list").innerHTML = !found.length ? `<p class="note">${esc(scope === "passed" && !mine.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>`
     : `<p class="small soft">${esc(txt("syntax.found", { n: found.length, all: Object.keys(pieces).length, m: list.length }))}</p>` + Object.keys(X.syntax.groups).map((g) => [g, found.filter(([id]) => pieces[id].group === g)]).filter(([, rows]) => rows.length).map(([g, rows]) => `<h2>${esc(X.syntax.groups[g])}</h2><div class="pieces">${rows.map(card).join("")}</div>`).join("");
+}
+// The terms of the problems in the same choice, by the step where they stand.
+function drawTerms(list) {
+  const found = Object.keys(D.terms).filter((t) => D.terms[t].lcs.some((n) => list.includes(n)));
+  $("y-terms").innerHTML = !found.length ? "" : `<h2 id="terms-top">${esc(txt("terms.title"))}</h2><p style="max-width:40em">${esc(txt("terms.intro"))}</p>${STEPS.map((step) => [step, found.filter((t) => D.terms[t].step === step)]).filter(([, rows]) => rows.length).map(([step, rows]) => `<h3>${esc(AX()[step].name)}</h3><div class="pieces">${rows.map((t) => `<article id="term-${t}"${knows(knownNow()["term-" + t]) ? ' class="known"' : ""}><h3>${esc(X.terms[t].name)}${D.terms[t].cost ? ` <code>${esc(D.terms[t].cost)}</code>` : ""}</h3><p>${esc(X.terms[t].what)}</p>${tools("term-" + t)}<p class="small soft">${esc(txt("syntax.where"))} ${D.terms[t].lcs.filter((n) => list.includes(n)).slice(0, 8).map((n) => `<a href="#${n}-${step}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p></article>`).join("")}</div>`).join("")}`;
 }
 $("y-pick").addEventListener("change", (e) => {
   const key = e.target.dataset.y;
@@ -1512,7 +1521,7 @@ function goTo() {
   if (h === "one") h = String(O.lc);
   let view = kind === "check" ? "check" : h;
   if (h === "own") { view = "one"; setOne({ own: true, axis: "pattern", knob: "", swap: "", on: null }); }
-  const was = O.lc, here = $("v-one").classList.contains("on"), place = spotOf(h), piece = h.startsWith("syntax-") && h.slice(7) in X.syntax.pieces;
+  const was = O.lc, here = $("v-one").classList.contains("on"), place = spotOf(h), piece = (h.startsWith("syntax-") && h.slice(7) in X.syntax.pieces) || (h.startsWith("term-") && h.slice(5) in D.terms);
   if (place) { view = "one"; setOne({ own: false, on: null, ...(place.lc === O.lc ? {} : { lc: place.lc }), ...place }); store.set("one", O.lc); }
   if (h.startsWith("p-") && P[h.slice(2)]) { view = "pattern"; B.p = B.at = h.slice(2); }
   const solve = h.startsWith("solve-"), n = h.slice(h.indexOf("-") + 1);
@@ -1523,7 +1532,7 @@ function goTo() {
   if (h.startsWith("syntax-") && byLc[n]) { view = "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: +n }); }
   if (piece) {
     view = "syntax"; Object.assign(Y, { scope: "all", p: "", level: "", n: 0 });
-    if (!D.code[U.prog].syntax[h.slice(7)]) choose("prog", progs.find((p) => D.code[p].syntax[h.slice(7)]));
+    if (h.startsWith("syntax-") && !D.code[U.prog].syntax[h.slice(7)]) choose("prog", progs.find((p) => D.code[p].syntax[h.slice(7)]));
   }
   if (h === "progress") view = "learn";
   if (!$("v-" + view)) view = "learn";

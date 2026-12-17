@@ -1,0 +1,146 @@
+# Terms an interviewer says. Which problems have them is in kb/terms.toml.
+# name = the term as it is said at an interview, what = what it means, in one or two sentences.
+
+[invariant]
+name = "Invariant"
+what = "What stays true after every step of the loop. Say it, and the code is easy to defend."
+
+[brute-force]
+name = "Brute force"
+what = "Try every option. Name it first at an interview, give its complexity, then improve on it."
+
+[complement]
+name = "Complement"
+what = "The value that is missing to reach the goal: target − x. You look it up instead of looking for a pair."
+
+[two-pointers]
+name = "Two pointers"
+what = "Two indexes walk the same array, often from both ends. A condition decides which one moves."
+
+[sliding-window]
+name = "Sliding window"
+what = "A piece of the array between left and right. The right end grows, the left end catches up when the rule breaks."
+
+[prefix-sum]
+name = "Prefix sum"
+what = "The sum of everything up to i. The sum of a piece is the difference of two prefixes."
+
+[monotonic-stack]
+name = "Monotonic stack"
+what = "A stack whose values only grow or only fall. Who is popped has just met their answer."
+
+[search-space]
+name = "Search space"
+what = "The range of possible answers. Binary search halves it with every question."
+
+[frontier]
+name = "Frontier"
+what = "The nodes reached but not yet explored. In BFS it is the queue, one level at a time."
+
+[topological-order]
+name = "Topological order"
+what = "An order where every node comes after all it depends on. It exists only without a cycle."
+
+[in-degree]
+name = "In-degree"
+what = "How many arrows come into a node: how many things it still waits for. Zero means it is ready."
+
+[backtracking]
+name = "Backtracking"
+what = "Choose, go deeper, then take the choice back and try the next one."
+
+[pruning]
+name = "Pruning"
+what = "Stop a branch as soon as it cannot lead to an answer, so the search does not go there."
+
+[state-transition]
+name = "State and transition"
+what = "State: what an answer depends on. Transition: how the answer for a state comes from smaller ones."
+
+[overlap]
+name = "Overlapping intervals"
+what = "Two intervals overlap when one starts before the other ends. Sort by start to see it in one pass."
+
+[fast-slow]
+name = "Fast and slow pointers"
+what = "One pointer moves one step, the other two. In a cycle the fast one catches up with the slow one."
+
+[top-k]
+name = "Top K"
+what = "Keep only the K best in a heap of size K. The worst of them sits on top and is the first to go."
+
+[lifo]
+name = "LIFO"
+what = "Last in, first out: a stack. The one put last is taken first."
+
+[fifo]
+name = "FIFO"
+what = "First in, first out: a queue. The one that came first leaves first."
+
+[priority-queue]
+name = "Priority queue"
+what = "Always gives the smallest (or largest) element. In Python it is a heap: heapq."
+
+[adjacency-list]
+name = "Adjacency list"
+what = "For every node, the list of its neighbours. The usual way to keep a graph."
+
+[visited]
+name = "Visited set"
+what = "Who was already seen. Without it a graph walk goes round in circles."
+
+[in-place]
+name = "In-place"
+what = "The input itself is changed, no copy is made: O(1) extra memory."
+
+[base-case]
+name = "Base case"
+what = "Where the recursion stops and answers without calling itself."
+
+[memoization]
+name = "Memoization"
+what = "Top-down: the recursion keeps every answer it has counted and does not count it again."
+
+[tabulation]
+name = "Tabulation"
+what = "Bottom-up: a table is filled from the smallest states to the one asked for."
+
+[space-complexity]
+name = "Space complexity"
+what = "How much extra memory the solution takes as the input grows. The input itself is not counted."
+
+[hash-lookup]
+name = "Hash lookup"
+what = "Look up, add or remove a key in a hash map or set. O(1) on average. The same in on a list is O(n)."
+
+[append]
+name = "Append"
+what = "Add to the end of a list. Amortized O(1): the list grows in big steps, rarely."
+
+[pop-end]
+name = "Pop from the end"
+what = "Take the last element of a list: O(1). pop(0) moves everything: O(n)."
+
+[popleft]
+name = "Pop from the front"
+what = "deque.popleft() takes the first element in O(1). Use a deque for a queue, not a list."
+
+[heap-push-pop]
+name = "Heap push and pop"
+what = "Put into a heap or take its smallest element. The heap repairs itself along one path."
+
+[sorting]
+name = "Sorting"
+what = "sorted() and .sort() compare O(n log n) times. Often it is the slowest line of the solution."
+
+[bisect]
+name = "Binary search in a sorted list"
+what = "bisect finds the place for a value in a sorted list by halving it."
+
+[slice]
+name = "Slice"
+what = "nums[a:b] makes a copy, so it costs as many steps as there are elements in it."
+
+[recursion-depth]
+name = "Recursion depth"
+what = "Every call that has not returned yet waits on the call stack. The memory is the depth: O(h) for a tree of height h."

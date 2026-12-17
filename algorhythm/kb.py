@@ -107,6 +107,10 @@ def concepts():
     return {name: {"needs": [], **row} for name, row in _toml(KB / "concepts.toml").items()}
 
 
+def terms():
+    return _toml(KB / "terms.toml")
+
+
 def sites():
     """{id: {name, url, without}}: where else a problem lives"""
     return _toml(KB / "sites.toml")

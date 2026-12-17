@@ -47,7 +47,7 @@ def needed():
         out[f"page.{key}"] = None
     words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "how.0", "how.1", "how.2", "why", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
-             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "concepts": (kb.concepts(), ("name", "idea")), "sites": (kb.sites(), ("what",))}
+             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "concepts": (kb.concepts(), ("name", "idea")), "terms": (kb.terms(), ("name", "what")), "sites": (kb.sites(), ("what",))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
     out |= {f"swaps.{s['id']}": None for s in kb.swaps()}

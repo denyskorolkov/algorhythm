@@ -1,0 +1,167 @@
+# Terms an interviewer says, and the basic operations with their price. They are optional: a problem is passed without them.
+# The words live in lang/*/terms.toml.
+#
+# step      the step of a problem where the term stands
+# patterns  the main patterns of the problems that have it
+# re        how to see it in the Python of the solution. Nobody lists the problems by hand.
+#           When both are given, both must hold
+# cost      for a basic operation: what one call costs
+# Every term must meet at least one problem, algorhythm/check.py makes sure.
+
+# ---------- pattern ----------
+[invariant]
+step = "pattern"
+re = '.'
+
+[brute-force]
+step = "pattern"
+re = '.'
+
+[complement]
+step = "pattern"
+re = '\btarget - |\bneed = |- k\b'
+
+[two-pointers]
+step = "pattern"
+patterns = ["two-pointers"]
+
+[sliding-window]
+step = "pattern"
+patterns = ["window"]
+
+[prefix-sum]
+step = "pattern"
+patterns = ["prefix"]
+
+[monotonic-stack]
+step = "pattern"
+patterns = ["stack"]
+
+[search-space]
+step = "pattern"
+patterns = ["binary-search"]
+
+[frontier]
+step = "pattern"
+patterns = ["bfs"]
+
+[topological-order]
+step = "pattern"
+patterns = ["topo"]
+
+[in-degree]
+step = "pattern"
+re = '\bunmet\['
+
+[backtracking]
+step = "pattern"
+patterns = ["backtracking"]
+
+[pruning]
+step = "pattern"
+patterns = ["backtracking"]
+
+[state-transition]
+step = "pattern"
+patterns = ["dp"]
+
+[overlap]
+step = "pattern"
+patterns = ["intervals"]
+
+[fast-slow]
+step = "pattern"
+re = '\bslow\b'
+
+[top-k]
+step = "pattern"
+patterns = ["heap"]
+
+# ---------- structure ----------
+[lifo]
+step = "struct"
+re = '\.pop\(\)'
+
+[fifo]
+step = "struct"
+re = 'popleft\(\)'
+
+[priority-queue]
+step = "struct"
+re = 'heappush|heappop'
+
+[adjacency-list]
+step = "struct"
+re = 'defaultdict\(list\)|graph\['
+
+[visited]
+step = "struct"
+patterns = ["bfs", "dfs", "matrix", "topo"]
+re = '\b(?:visited|seen|done)\b|\] = 2$'
+
+# ---------- code ----------
+[in-place]
+step = "code"
+re = '\bhead\.next, |\[:\] = '
+
+[base-case]
+step = "code"
+re = '^([ \t]*)def (\w+)\(.*\n(?:\1[ \t]+\S.*\n|\n)*?\1[ \t]+(?:\S.*\W)?\2\('
+
+[memoization]
+step = "code"
+re = '@cache|lru_cache|\bmemo\b'
+
+[tabulation]
+step = "code"
+patterns = ["dp"]
+re = '\bbest = \[|\bbest\.append\(|, best = \['
+
+# ---------- complexity: basic operations ----------
+[space-complexity]
+step = "time"
+re = '.'
+
+[hash-lookup]
+step = "time"
+re = '\b(?:if|while|return|and|or) (?:not )?\w+ (?:not )?in \w+|\.get\(|= \{|defaultdict|Counter\('
+cost = "O(1)"
+
+[append]
+step = "time"
+re = '\.append\('
+cost = "O(1)"
+
+[pop-end]
+step = "time"
+re = '\.pop\(\)'
+cost = "O(1)"
+
+[popleft]
+step = "time"
+re = 'popleft\(\)'
+cost = "O(1)"
+
+[heap-push-pop]
+step = "time"
+re = 'heappush|heappop'
+cost = "O(log n)"
+
+[sorting]
+step = "time"
+re = '\.sort\(|\bsorted\('
+cost = "O(n log n)"
+
+[bisect]
+step = "time"
+re = 'bisect'
+cost = "O(log n)"
+
+[slice]
+step = "time"
+re = '\w\[-?\w*:-?\w*\]'
+cost = "O(k)"
+
+[recursion-depth]
+step = "time"
+re = '^([ \t]*)def (\w+)\(.*\n(?:\1[ \t]+\S.*\n|\n)*?\1[ \t]+(?:\S.*\W)?\2\('

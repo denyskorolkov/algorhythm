@@ -33,6 +33,21 @@ const sharedOf = (n, step) => ({
   struct: () => ["how-struct", ...A.facts[n].struct.map((kind) => "struct-" + kind)],
   code: () => [...(D.recipes[n] ? ["frame-" + D.recipes[n].engine] : []), ...conceptsOf([n]).map((id) => "concept-" + id)],
 }[step] ?? (() => ["how-" + step]))();
+// Terms and the questions of an interview are optional: they can be marked and checked, but a problem is passed without them.
+const termsOf = (n, step) => Object.keys(D.terms).filter((t) => (!step || D.terms[t].step === step) && D.terms[t].lcs.includes(+n));
+const argsText = (n, args) => D.tests[n].args.map((a, i) => `${a.split(":")[0]} = ${JSON.stringify(args[i]).replaceAll(",", ", ")}`).join(", ");
+// [kind, question, answer]: put together from what the page knows about the problem, so every problem has them in every language.
+function talkOf(n) {
+  const p = byLc[n].main, f = A.facts[n], s = f.struct[0], swap = swapsOf(n).find((x) => X.swaps[x.id]), small = D.tests[n].methods ? [] : D.ladder[n]?.steps.slice(0, 2) ?? [];
+  return [
+    ["pattern", txt("talk.pattern"), `${pname(p)}. ${X.patterns[p].why}`],
+    ["invariant", txt("talk.invariant"), X.patterns[p].invariant],
+    s !== "few" && ["struct", txt("talk.struct"), `${AX().structs[s].name}. ${AX().structs[s].when}`],
+    ["time", txt("talk.time"), `${f.time}. ${txt("talk.keeps")} ${AX().keeps[n]}`],
+    small.length && ["edge", txt("talk.edge"), small.map((x) => `${argsText(n, x.args)} → ${JSON.stringify(x.want).replaceAll(",", ", ")}`).join("; ")],
+    swap && ["swap", txt("talk.swap", { edits: swap.edits.map(([a, b]) => `«${a}» → «${b}»`).join(", ") }), `${txt(bends(swap) ? "one.turned" : "one.broken")}. ${X.swaps[swap.id]}`],
+  ].filter(Boolean);
+}
 const itemsOf = (n, step) => [...sharedOf(n, step), ...(step === "syntax" ? [] : [`${n}-${step}`])];
 const openIn = (n, step) => itemsOf(n, step).filter((id) => !knows(knownNow()[id]));
 const doneIn = (n) => walkSteps(n).filter((step) => !openIn(n, step).length);
@@ -44,7 +59,7 @@ const lostIn = (n) => !begun(n) ? [] : walkSteps(n).filter((step) => itemsOf(n, 
 const passed = (n) => walkSteps(n).every((step) => step === "syntax" || knows(knownNow()[`${n}-${step}`]));
 const listFor = (p) => (P[p] ? ownOf(p) : D.path);
 const firstOpen = (list) => list.find(openStep);
-const homeOf = (id) => { for (const n of D.path) for (const step of walkSteps(n)) if (itemsOf(n, step).includes(id)) return addressOf(n, step); return id.startsWith("how-") ? addressOf(D.path[0], id.slice(4)) : ""; };
+const homeOf = (id) => { if (id.startsWith("term-")) { const t = D.terms[id.slice(5)]; return t ? addressOf(D.path.find((n) => t.lcs.includes(n)), t.step) : ""; } if (id.startsWith("talk-")) return addressOf(+id.slice(5), "time"); for (const n of D.path) for (const step of walkSteps(n)) if (itemsOf(n, step).includes(id)) return addressOf(n, step); return id.startsWith("how-") ? addressOf(D.path[0], id.slice(4)) : ""; };
 
 const before = {};                                               // taken back by mistake and said again: the gap stays as it was
 function mark(ids, on) {
@@ -64,7 +79,7 @@ function drawKept() {
   for (const b of document.querySelectorAll("[data-keep]")) {
     const on = knows(knownNow()[b.dataset.keep]);
     b.setAttribute("aria-pressed", on); b.innerHTML = keepInner(b.dataset.keep);
-    b.closest(".pieces article, .share")?.classList.toggle("known", on);
+    b.closest(".term, .pieces article, .share")?.classList.toggle("known", on);
   }
   if ($("y-known")) $("y-known").innerHTML = syntaxCount();
 }
@@ -100,6 +115,13 @@ function sharedBlock(id, n) {
   if (id === "how-time") return block(id, txt("look.how"), `<p>${esc(AX().time.how)}</p>${speedRows(speedOf(byLc[n].text)?.row)}<p><a href="#speeds-top">${esc(txt("speeds.all"))}</a></p>`);
   return kind === "struct" ? block(id, AX().structs[name].name, `<p>${esc(AX().structs[name].when)}</p>`) : block(id, txt("look.how"), `<p>${esc(AX()[name].how)}</p>`);
 }
+// The optional sections of a step: its terms, and on the last step the questions of an interview. Closed until the reader opens them once.
+function termsBox(n, step) {
+  const list = termsOf(n, step), known = list.filter((t) => knows(knownNow()["term-" + t])).length;
+  return !list.length ? "" : `<article class="share free terms"><details data-terms${U.terms ? " open" : ""}><summary>${esc(txt("terms.here", { n: known, all: list.length }))}</summary><div class="in"><dl>${list.map((t) => `<div class="term${knows(knownNow()["term-" + t]) ? " known" : ""}"><dt>${esc(X.terms[t].name)}${D.terms[t].cost ? ` <code>${esc(D.terms[t].cost)}</code>` : ""}</dt><dd>${esc(X.terms[t].what)}</dd><p class="keeps">${keepButton("term-" + t)}</p></div>`).join("")}</dl></div></details></article>`;
+}
+const talkBox = (n) => card("talk-" + n, `<details data-talk${U.talk ? " open" : ""}><summary>${esc(txt("talk.title"))}</summary><div class="in"><p class="small soft">${esc(txt("talk.note"))}</p>${talkOf(n).map(([, q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></details>`);
+const extrasOf = (n, step) => termsBox(n, step) + (step === "time" ? talkBox(n) : "");
 const sharedBlocks = (n, step) => sharedOf(n, step).filter((id) => !id.startsWith("frame-")).map((id) => sharedBlock(id, n)).join("");
 // The frame of the code: grey lines that every problem of the family has. Once it is known, they fold, and come back when its section is opened.
 const frameId = (r) => "frame-" + r.engine;
@@ -172,7 +194,8 @@ $("path").addEventListener("click", (e) => {
 // Is there such a thing. An old record may name what is not here any more.
 function exists(id) {
   const cut = id.indexOf("-"), kind = id.slice(0, cut), name = id.slice(cut + 1);
-  const home = { p: P, m: D.moves, concept: D.concepts, struct: AX().structs, frame: D.engines, syntax: X.syntax.pieces }[kind];
+  if (kind === "talk") return D.path.includes(+name);
+  const home = { p: P, m: D.moves, concept: D.concepts, struct: AX().structs, frame: D.engines, syntax: X.syntax.pieces, term: D.terms }[kind];
   return home ? name in home : kind === "how" ? !!AX()[name]?.how : spotOf(id)?.lc === +kind && addressOf(+kind, spotOf(id).axis, spotOf(id).knob || spotOf(id).swap) === id;
 }
 // The kit that has this piece of syntax: the language of the reader, or the first one with it.
@@ -183,6 +206,8 @@ function faceOf(id) {
   const cut = id.indexOf("-"), kind = id.slice(0, cut), name = id.slice(cut + 1);
   if (kind === "p") return { name: pname(name), ask: txt("study.works"), pic: name, back: () => `<p><b>${esc(X.patterns[name].check)}</b></p>${stepsHow(name)}` };
   if (kind === "m") return { name: X.moves[name].name, ask: txt("check.idea"), back: () => `<p>${esc(X.moves[name].idea)}</p><p><b>${esc(txt("moves.when"))}</b> ${esc(X.moves[name].when)}</p><pre>${D.moves[name].slice(0, 3).map(([, line]) => esc(line)).join("\n")}</pre>` };
+  if (kind === "term") return { name: X.terms[name].name, ask: txt("check.idea"), back: () => `<p>${esc(X.terms[name].what)}</p>` };
+  if (kind === "talk") return { name: `${name}. ${byLc[name].title}`, ask: txt("talk.title"), back: () => talkOf(+name).filter(([k]) => k !== "edge").map(([, q, a]) => `<p><b>${esc(q)}</b> ${esc(a)}</p>`).join("") };
   if (kind === "concept") return { name: X.concepts[name].name, ask: txt("check.idea"), back: () => `<p>${esc(X.concepts[name].idea)}</p>` };
   if (kind === "how") return { name: AX()[name].name, ask: txt("check.how"), back: () => `<p>${esc(AX()[name].how)}</p>` };
   if (kind === "struct") return { name: AX().structs[name].name, ask: txt("check.when"), pic: "struct-" + name, back: () => `<p>${esc(AX().structs[name].when)}</p>` };
@@ -268,6 +293,13 @@ function questionFor(id) {
     return { ...about, steps: [{ kind: "order", title: txt("check.order", { n: own.length }), right: own, options: mixUp([...own, ...mixUp(rest, seed).slice(0, 3)], seed), points: own.length }] };
   }
   if (kind === "m") return { ...about, steps: textPick(face.ask, name, Object.keys(D.moves), (v) => X.moves[v].idea, seed) };
+  if (kind === "term") return { ...about, steps: textPick(face.ask, name, Object.keys(D.terms).filter((t) => D.terms[t].step === D.terms[name].step), (v) => X.terms[v].what, seed) };
+  if (kind === "talk") {
+    // One question of the interview a day, the answers of the same question in other problems stand next to it
+    const n = +name, asks = talkOf(n).filter(([k]) => k !== "edge"), [k, q, right] = asks[today() % asks.length], answer = (m) => talkOf(m).find(([x]) => x === k)?.[2];
+    const seen = new Set([right]), others = D.path.filter((m) => m !== n && answer(m) && !seen.has(answer(m)) && seen.add(answer(m))), far = others.filter((m) => byLc[m].main !== byLc[n].main);
+    return { ...about, ask: q, n, steps: textPick(q, n, [n, ...(far.length > 2 ? far : others)], (v) => (v === n ? right : answer(v)), seed) };
+  }
   if (kind === "concept") return { ...about, steps: textPick(face.ask, name, Object.keys(D.concepts), (v) => X.concepts[v].idea, seed) };
   if (kind === "struct") return { ...about, steps: textPick(face.ask, name, Object.keys(AX().structs), (v) => AX().structs[v].when, seed) };
   if (kind === "syntax") {
