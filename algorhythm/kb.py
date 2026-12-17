@@ -127,6 +127,11 @@ def freedom():
     return _json("freedom")
 
 
+def blanks():
+    """{"python": {"3": {line: [wrong twins]}}}, counted by algorhythm/blanks.py"""
+    return _json("blanks")
+
+
 def swaps():
     """[{id, lc, edits, ...}]: words of a statement that can be replaced."""
     return _toml(KB / "swaps.toml")["swap"]

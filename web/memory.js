@@ -8,12 +8,14 @@ const dayOf = (date) => Math.floor((date - date.getTimezoneOffset() * 6e4) / 864
 const knows = (row) => row?.box >= 0;
 
 // row = what was before, undefined for a new thing. good = it was recalled, or the reader has said "I know it" for the first time.
-function recall(row, good, today) {
+// pace = how quick the answer was: a fast one jumps over a gap, a slow one is right but stays on the same gap.
+const JUMP = { fast: 2, even: 1, slow: 0 };
+function recall(row, good, today, pace = "even") {
   if (!good) return { box: -1, due: today };
   if (!knows(row)) return { box: 0, due: today + REST[0] };
   if (row.due > today) return row;                               // ahead of its day: nothing is proved, the day stays
-  // Recalled after a longer break than was asked for: the next gap is not shorter than that break.
-  const waited = today - row.due + REST[row.box], box = Math.min(Math.max(row.box + 1, REST.findLastIndex((days) => days <= waited)), REST.length - 1);
+  // Recalled after a longer break than was asked for: the next gap is not shorter than that break, unless it took long.
+  const waited = today - row.due + REST[row.box], box = Math.min(Math.max(row.box + JUMP[pace], pace === "slow" ? 0 : REST.findLastIndex((days) => days <= waited)), REST.length - 1);
   return { box, due: today + REST[box] };
 }
 

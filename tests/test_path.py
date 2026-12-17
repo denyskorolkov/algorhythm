@@ -59,6 +59,13 @@ class Memory(unittest.TestCase):
         row = {"box": 2, "due": 20}
         self.assertEqual(ask("[recall(x, true, 15), recall(x, false, 15)]", row), [row, {"box": -1, "due": 15}])
 
+    def test_the_time_of_an_answer_sets_the_gap(self):
+        js = "['fast', 'even', 'slow'].map((pace) => recall({ box: 2, due: 10 }, true, 10, pace))"
+        self.assertEqual(ask(js, None), [{"box": 4, "due": 45}, {"box": 3, "due": 26}, {"box": 2, "due": 17}])
+        self.assertEqual(ask("recall({ box: 1, due: 10 }, true, 45, 'slow')", None), {"box": 1, "due": 48})          # slow: a long break proves nothing
+        self.assertEqual(ask("recall({ box: 5, due: 10 }, true, 10, 'fast')", None), {"box": 5, "due": 100})
+        self.assertEqual(ask("recall({ box: 3, due: 10 }, false, 10, 'fast')", None), {"box": -1, "due": 10})
+
     def test_what_is_recalled_after_a_long_break_waits_longer(self):
         self.assertEqual(ask("recall({ box: 1, due: 10 }, true, 45)", None), {"box": 4, "due": 80})          # 38 days without a question
         self.assertEqual(ask("recall({ box: 1, due: 10 }, true, 11)", None), {"box": 2, "due": 18})

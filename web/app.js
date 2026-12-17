@@ -1222,17 +1222,17 @@ $("o-own").addEventListener("input", (e) => { store.set("own", e.target.value); 
 /*{{learn}}*/
 
 /* ---------- syntax: the pieces of the language that the solutions use ---------- */
-const Y = { scope: "", p: "", level: "", n: 0, ...store.get("syntax", {}) };
+const Y = { scope: "", p: "", level: "", n: 0, ...store.get("syntax", {}) };     // scope: passed, all, or "" = the reader has not chosen
 const LEVELS = () => ({ easy: txt("learn.easy"), medium: txt("learn.medium"), hard: txt("learn.hard") });
 const shownCode = (n) => (D.recipes[n] ? assemble(D.code[U.prog].engines[D.recipes[n].engine], D.recipes[n].knobs, namesFor(D.engines[D.recipes[n].engine], D.recipes[n], D.tests[n], D.code[U.prog])).map(([line]) => line) : D.code[U.prog].solutions[n].trim().split("\n"));
 const partsOf = (id, open) => { const parts = Object.entries(X.syntax.pieces[id][U.prog] ?? {}); return parts.length ? `<details${open ? " open" : ""}><summary>${esc(txt("syntax.parts"))}</summary><dl>${parts.map(([part, what]) => `<div><dt><code>${esc(part)}</code></dt><dd>${esc(what)}</dd></div>`).join("")}</dl></details>` : ""; };
 const syntaxCount = () => { const ids = Object.keys(D.code[U.prog].syntax), n = ids.filter((id) => knows(knownNow()["syntax-" + id])).length; return `${fillBar(n, ids.length)}<span class="small soft">${esc(txt("know.count", { n, all: ids.length }))}</span>`; };
 function drawSyntax() {
   $("y-known").innerHTML = syntaxCount();
-  const pieces = D.code[U.prog].syntax, mine = D.path.filter(passed);
-  const list = Y.n ? [Y.n] : (Y.scope ? mine : D.path).filter((n) => (!Y.p || byLc[n].main === Y.p) && (!Y.level || byLc[n].level === Y.level));
+  const pieces = D.code[U.prog].syntax, mine = D.path.filter(passed), scope = Y.scope || (mine.length ? "passed" : "all");
+  const list = Y.n ? [Y.n] : (scope === "passed" ? mine : D.path).filter((n) => (!Y.p || byLc[n].main === Y.p) && (!Y.level || byLc[n].level === Y.level));
   const option = (v, name, now) => `<option value="${v}"${String(v) === String(now) ? " selected" : ""}>${esc(name)}</option>`, pick = (key, label, options) => `<select data-y="${key}" aria-label="${esc(label)}">${options.join("")}</select>`;
-  $("y-pick").innerHTML = `<div class="tools picks">${progPick()}${pick("scope", txt("syntax.which"), [option("", txt("syntax.all"), Y.scope), option("passed", txt("syntax.passed", { n: mine.length }), Y.scope)])}${
+  $("y-pick").innerHTML = `<div class="tools picks">${progPick()}${pick("scope", txt("syntax.which"), [option("passed", txt("syntax.passed", { n: mine.length }), scope), option("all", txt("syntax.all"), scope)])}${
     pick("p", txt("syntax.pattern"), [option("", txt("syntax.pattern"), Y.p), ...Object.keys(P).map((p) => option(p, pname(p), Y.p))])}${
     pick("level", txt("syntax.level"), [option("", txt("syntax.level"), Y.level), ...Object.entries(LEVELS()).map(([v, name]) => option(v, name, Y.level))])}${
     pick("n", txt("syntax.one"), [option(0, txt("syntax.one"), Y.n), ...ALL.map((n) => option(n, `${n}. ${byLc[n].title}`, Y.n))])}</div>`;
@@ -1241,7 +1241,7 @@ function drawSyntax() {
   // One problem has few pieces, so they stand taken apart at once.
   const one = list.length === 1;
   const card = ([id, at]) => `<article id="syntax-${id}"${knows(knownNow()["syntax-" + id]) ? ' class="known"' : ""}><h3>${esc(X.syntax.pieces[id].name)}</h3><p>${esc(X.syntax.pieces[id].what)}</p><pre>${esc(pieces[id].code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(pieces[id].gives.trim())}</pre>${partsOf(id, one)}${tools("syntax-" + id)}${one ? `<code class="seen">${esc(at[0][1].trim())}</code>` : `<p class="small soft">${esc(txt("syntax.where"))} ${at.slice(0, 8).map(([n]) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}${at.length > 8 ? " …" : ""}</p>`}</article>`;
-  $("y-list").innerHTML = !found.length ? `<p class="note">${esc(Y.scope && !mine.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>`
+  $("y-list").innerHTML = !found.length ? `<p class="note">${esc(scope === "passed" && !mine.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>`
     : `<p class="small soft">${esc(txt("syntax.found", { n: found.length, all: Object.keys(pieces).length, m: list.length }))}</p>` + Object.keys(X.syntax.groups).map((g) => [g, found.filter(([id]) => pieces[id].group === g)]).filter(([, rows]) => rows.length).map(([g, rows]) => `<h2>${esc(X.syntax.groups[g])}</h2><div class="pieces">${rows.map(card).join("")}</div>`).join("");
 }
 $("y-pick").addEventListener("change", (e) => {
@@ -1499,7 +1499,7 @@ function goTo() {
   if (view === "map" || move || basic) view = "patterns";
   if (h.startsWith("syntax-") && byLc[n]) { view = "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: +n }); }
   if (piece) {
-    view = "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: 0 });
+    view = "syntax"; Object.assign(Y, { scope: "all", p: "", level: "", n: 0 });
     if (!D.code[U.prog].syntax[h.slice(7)]) choose("prog", progs.find((p) => D.code[p].syntax[h.slice(7)]));
   }
   if (h === "progress") view = "learn";

@@ -445,3 +445,10 @@ footer{border-top:2px solid var(--ink);padding-block:20px 32px;margin-top:24px}
 
 #y-known{display:grid;gap:6px;max-width:26em;margin-top:16px}.pieces .known{opacity:1;border-color:var(--ink)}.pieces .known h3::after{content:" ✓"}
 #k-now .options{margin-top:14px}#k-now .card>h3{margin-top:18px}#k-now .note{margin-top:14px}
+/* the check: words to press, gaps in the code */
+.counts{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+#k-step{margin-top:18px}#k-step h3{margin:0 0 6px}#k-step p{margin:0}.card .words{line-height:1.9}.word{font:inherit;line-height:1.25;color:inherit;background:none;border:0;border-bottom:1px dotted var(--soft);border-radius:4px;padding:3px 1px;margin:0;cursor:pointer}
+.word.miss,.options .btn.miss{color:var(--soft);text-decoration:line-through}.options .btn.miss{border:2px dashed var(--line);background:none;box-shadow:none}.word.other{color:var(--soft)}
+.options code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.options .btn.miss:disabled{opacity:1;cursor:auto}.options .btn.miss img{opacity:.4}
+.past{margin:8px 0}.past code{overflow-wrap:anywhere}
+.gaps{font-size:13px}.gaps .ln{padding-left:14px}.gaps .ln::before{display:none}.gaps .hole{color:var(--soft)}.gaps .filled{font-weight:700}
