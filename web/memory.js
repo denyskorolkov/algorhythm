@@ -31,10 +31,17 @@ function mixed(ids, group) {
 }
 const oldest = (known) => Object.keys(known).filter((id) => knows(known[id])).sort((a, b) => known[a].due - known[b].due);
 const dueNow = (known, today) => oldest(known).filter((id) => known[id].due <= today);
+// When more is due than one check holds, it takes in turn what was learned last (on the smallest gap, it fades the fastest)
+// and what was not asked for the longest time. What is known well waits.
+function halves(due, known) {
+  const fresh = [...due].sort((a, b) => known[a].box - known[b].box || known[a].due - known[b].due), out = new Set();
+  for (let i = 0; out.size < Math.min(SIZE, due.length); i++) { out.add(fresh.find((id) => !out.has(id))); if (out.size < SIZE) out.add(due.find((id) => !out.has(id))); }
+  return [...out].filter(Boolean);
+}
 // What to ask now. A check can be taken at any moment: when nothing is due, it asks what waits for the longest time. asked = what it has just asked, that goes last.
 function sitting(known, group, today, asked = []) {
   const due = dueNow(known, today), all = oldest(known);
-  return mixed((due.length ? due : [...all.filter((id) => !asked.includes(id)), ...all.filter((id) => asked.includes(id))]).slice(0, SIZE), group);
+  return mixed(due.length ? halves(due, known) : [...all.filter((id) => !asked.includes(id)), ...all.filter((id) => asked.includes(id))].slice(0, SIZE), group);
 }
 
 // After a long break everything is due at once. The exam asks a little of everything: one thing from each group in turn.

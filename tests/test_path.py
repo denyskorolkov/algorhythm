@@ -86,6 +86,17 @@ class Memory(unittest.TestCase):
         rows["7-a"]["due"] = 5
         self.assertEqual(ask(f"sitting(x.rows, {self.GROUP}, 5, ['7-a'])", {"rows": rows}), ["7-a"])          # what is due comes before everything
 
+    def test_a_long_queue_asks_both_the_fresh_and_the_old(self):
+        """30 things known well and long overdue, 10 learned yesterday: a check takes about half of each, the best known wait."""
+        rows = {f"{n}-a": {"box": 4, "due": n} for n in range(1, 31)} | {f"{n}-a": {"box": 0, "due": 40} for n in range(31, 41)}
+        rows["1-a"]["box"] = 5
+        got = ask(f"sitting(x, {self.GROUP}, 40)", rows)
+        fresh = [i for i in got if rows[i]["box"] == 0]
+        self.assertEqual(len(got), 15)
+        self.assertIn(len(fresh), (7, 8))
+        self.assertIn("2-a", got)                                                # the oldest one is asked
+        self.assertNotIn("30-a", got)                                            # the one that waits the least is not
+
     def test_a_year_of_learning(self):
         """Five things a day and every answer is right: all get checked, no check is too long, the queue does not grow without end."""
         js = f"""(() => {{ const known = {{}}, left = x.flatMap((n) => ["pattern", "struct", "loops", "cond", "code"].map((s) => n + "-" + s)); return Array.from({{ length: 365 }}, (_, day) => {{
