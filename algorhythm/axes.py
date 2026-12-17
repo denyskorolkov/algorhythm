@@ -8,8 +8,8 @@ from functools import cache
 
 from . import kb, outline, walks
 
-STEPS = ["syntax", "pattern", "struct", "loops", "cond", "code"]    # what learning goes through in every problem, in this order
-AXES = [*(x for x in STEPS if x != "pattern"), "time", "data", "sub", "cache", "swap"]            # every axis has a picture, the pattern has its own
+STEPS = ["syntax", "pattern", "struct", "loops", "cond", "code", "time"]    # what learning goes through in every problem, in this order
+AXES = [*(x for x in STEPS if x != "pattern"), "data", "sub", "cache", "swap"]            # every axis has a picture, the pattern has its own
 STRUCTS = ["few", "dict", "set", "list", "stack", "queue", "heap", "calls"]
 KINDS = {"int[]": "array", "string": "string", "int": "number", "int[][]": "pairs", "string[]": "words",
          "tree": "tree", "list": "list", "cycle": "list", "random": "list"}
