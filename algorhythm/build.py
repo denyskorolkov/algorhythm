@@ -11,7 +11,7 @@ import json
 import re
 import shutil
 
-from . import axes, concepts, detect, kb, moves, outline, path, shapes, terms, traces, walks
+from . import axes, concepts, detect, kb, moves, outline, pages, path, shapes, terms, traces, walks
 
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
@@ -28,7 +28,7 @@ def data(root=kb.ROOT):
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"), "sites": kb.sites(),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
-        "lang": kb.languages(root), "code": kb.code(root), "sets": list(sets),
+        "lang": kb.languages(root), "site": pages.HOME, "code": kb.code(root), "sets": list(sets),
         "img": {name: "data:image/webp;base64," + base64.b64encode(file.read_bytes()).decode()
                 for name, file in sets[kb.MAIN_SET].items()},
     }
@@ -54,6 +54,7 @@ def build(root=kb.ROOT, out=OUT):
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
              "/*{{walk}}*/": (WEB / "walk.js").read_text(encoding="utf-8"),
              "/*{{learn}}*/": (WEB / "learn.js").read_text(encoding="utf-8"),
+             "<!--{{head}}-->": pages.head(everything["lang"]),
              "/*{{data}}*/null": json.dumps(everything, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
     for hole, text in parts.items():
         assert page.count(hole) == 1, hole
@@ -66,6 +67,12 @@ def build(root=kb.ROOT, out=OUT):
             (out / "img" / name).mkdir(parents=True)
             for file in pictures.values():
                 shutil.copy(file, out / "img" / name)
+    for lang in everything["lang"]:
+        if lang != kb.MAIN_LANG:
+            shutil.rmtree(out / lang, ignore_errors=True)
+    for folder in ("problems", "patterns"):
+        shutil.rmtree(out / folder, ignore_errors=True)
+    pages.build(out)
     return out / "index.html"
 
 

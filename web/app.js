@@ -519,6 +519,8 @@ function drawHow() {
     txt("limits.peeked", { first: pct(full[0]), three: pct(full[1]) }),
     txt("limits.tags"), txt("limits.bylabel"), txt("limits.retold"), txt("limits.knobs", knobNumbers()), txt("limits.engines", engineNumbers()), txt("limits.ladder"), txt("limits.english"),
   ].map((s) => `<li>${esc(s)}</li>`).join("");
+  // The plain pages of problems and patterns, in the language of the page
+  for (const [id, where] of [["all-problems", "problems/"], ["all-patterns", "patterns/"]]) $(id).href = `${D.site}/${U.lang === langs[0] ? "" : U.lang + "/"}${where}`;
   $("foot").textContent = txt("foot.base", {
     patterns: txt("foot.patterns", { n: Object.keys(P).length }), markers: txt("foot.markers", { n: all }),
     anti: txt("foot.anti", { n: D.anti.length }), problems: txt("foot.problems", { n: D.problems.length }), trained: E.trained,

@@ -45,6 +45,8 @@ def needed():
     page = "".join((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "walk.js", "learn.js"))
     for key in ["name", *re.findall(r'data-t(?:-[a-z-]+)?="([\w.-]+)"', page), *re.findall(r'\btxt\("([\w.-]+)"', page)]:
         out[f"page.{key}"] = None
+    plain = (kb.ROOT / "algorhythm" / "pages.py").read_text(encoding="utf-8")   # the plain pages for search engines
+    out |= {f"page.site.{key}": None for key in re.findall(r'(?:\bs|\[.site.\])\[.(\w+).\]', plain)}
     words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "how.0", "how.1", "how.2", "why", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
              "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "concepts": (kb.concepts(), ("name", "idea")), "terms": (kb.terms(), ("name", "what")), "sites": (kb.sites(), ("what",))}

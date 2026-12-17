@@ -1,0 +1,4 @@
+# Where the page lives, and the Cloudflare Web Analytics token (empty: no counter).
+# The token is public: it stands in the page of every visitor.
+url = "https://algo.routinerun.com"
+analytics = ""

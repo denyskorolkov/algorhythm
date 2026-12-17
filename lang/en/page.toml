@@ -241,6 +241,16 @@ clean = "Nothing is forgotten."
 spread = "The rest of what was waiting is spread over the next days."
 more = "More, {n} left"
 
+[site]
+problems = "Problems"
+statement = "The statement, in our own words"
+why = "Why this pattern"
+code = "The solution in Python"
+learn = "Learn it step by step"
+all = "55 interview problems from simple to hard, grouped by pattern. Each one is learned in the same seven steps and comes back as a question until you remember it."
+about = "Algorhythm teaches the patterns of interview problems step by step. Free, no sign-up, works offline."
+missing = "There is no such page."
+
 [terms]
 title = "Terms"
 here = "Terms, if you like: {n} of {all} known"
@@ -526,7 +536,7 @@ markers = { one = "{n} marker", other = "{n} markers" }
 anti = { one = "{n} antimarker", other = "{n} antimarkers" }
 problems = { one = "{n} problem", other = "{n} problems" }
 
-method = "Borrows ideas from the Routine Run method: one step at a time, what you know folds into one line, your head is for decisions, not for remembering steps."
+method = "Borrows ideas from the Routine Run method: one step at a time, what you know folds into one line, your head is for decisions, not for remembering steps. The Routine Run app itself is not needed: all the learning is here."
 [walk]
 start = "The start: there is only the input."
 full1 = "It holds the most here, on the input"
