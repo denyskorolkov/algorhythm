@@ -133,6 +133,8 @@ follows = "No words of its own, it follows from the other conditions."
 silent = "No words say it directly, you have to work it out."
 
 [look]
+step = "Step {n} of {all} · {name}"
+steps = "Steps: {n}"
 more = "More about this problem"
 pieces = { one = "{n} piece", other = "{n} pieces" }
 terms = { one = "{n} term", other = "{n} terms" }
@@ -249,7 +251,7 @@ statement = "The statement, in our own words"
 why = "Why this pattern"
 code = "The solution in Python"
 learn = "Learn it step by step"
-all = "55 interview problems from simple to hard, grouped by pattern. Each one is learned in the same seven steps and comes back as a question until you remember it."
+all = "55 interview problems from simple to hard, grouped by pattern. Each one is learned in the same nine steps and comes back as a question until you remember it."
 about = "Algorhythm teaches the patterns of interview problems step by step. Free, no sign-up, works offline."
 missing = "There is no such page."
 

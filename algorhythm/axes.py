@@ -8,7 +8,7 @@ from functools import cache
 
 from . import kb, outline, walks
 
-STEPS = ["syntax", "terms", "pattern", "struct", "loops", "cond", "code", "time"]    # what learning goes through in every problem, in this order
+STEPS = ["syntax", "terms", "time", "pattern", "struct", "loops", "cond", "code", "cost"]    # time = the budget the limits allow, cost = what the solution takes    # what learning goes through in every problem, in this order
 AXES = [*(x for x in STEPS if x != "pattern"), "data", "sub", "cache", "swap"]            # every axis has a picture, the pattern has its own
 STRUCTS = ["few", "dict", "set", "list", "stack", "queue", "heap", "calls"]
 KINDS = {"int[]": "array", "string": "string", "int": "number", "int[][]": "pairs", "string[]": "words",

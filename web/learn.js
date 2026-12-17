@@ -26,7 +26,7 @@ function fromOld() {
 /* what there is to know in a problem */
 const seenPieces = {};
 const piecesOf = (n) => (seenPieces[U.prog + n] ??= Object.entries(D.code[U.prog].syntax).filter(([, { re }]) => shownCode(n).some((line) => new RegExp(re).test(line))).map(([id]) => id));
-const walkSteps = (n) => STEPS.filter((step) => (step !== "loops" || A.facts[n].loops) && (step !== "syntax" || piecesOf(n).length) && (step !== "terms" || termsOf(n).length));
+const walkSteps = (n) => STEPS.filter((step) => (step !== "loops" || A.facts[n].loops) && (step !== "syntax" || piecesOf(n).length) && (step !== "terms" || termsOf(n).length) && (step !== "cost" || A.facts[n]?.time));
 const sharedOf = (n, step) => ({
   syntax: () => piecesOf(n).map((id) => "syntax-" + id),
   terms: () => termsOf(n).map((t) => "term-" + t),
@@ -121,7 +121,7 @@ function sharedBlock(id, n) {
 }
 // The optional section of the last step: the questions of an interview. Closed until the reader opens it once.
 const talkBox = (n) => card("talk-" + n, `<details data-talk${U.talk ? " open" : ""}><summary>${esc(txt("talk.title"))}</summary><div class="in"><p class="small soft">${esc(txt("talk.note"))}</p>${talkOf(n).map(([, q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></details>`);
-const extrasOf = (n, step) => (step === "time" ? talkBox(n) : "");
+const extrasOf = (n, step) => (step === "cost" ? talkBox(n) : "");
 const sharedBlocks = (n, step) => sharedOf(n, step).filter((id) => !id.startsWith("frame-")).map((id) => sharedBlock(id, n)).join("");
 // The frame of the code: grey lines that every problem of the family has. Once it is known, they fold, and come back when its section is opened.
 const frameId = (r) => "frame-" + r.engine;

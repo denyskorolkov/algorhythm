@@ -10,7 +10,7 @@ ask = "Which pattern is it?"
 how = "Write out the phrases of the statement and see which pattern each one speaks for. Then ask the winner its check question. If the answer is no, take the next one."
 
 [time]
-name = "Complexity"
+name = "Budget"
 ask = "How slow may the solution be?"
 how = "Find the limit for n and put it into the formula. About a hundred million steps fit into a second. With n = 50,000 the square is 2.5 billion, so O(n²) is too slow."
 
@@ -284,3 +284,8 @@ when = "Recursion keeps it for you: every open call remembers its own place."
 [terms]
 name = "Terms"
 ask = "Which words will the interview use for it?"
+
+[cost]
+name = "Complexity"
+ask = "What does this solution cost in time?"
+how = "Count the passes over the input and how they nest. One pass is O(n), a loop in a loop O(n²), a sort O(n log n), halving O(log n). Then hold it against the budget from the limits: the solution has to fit in it."

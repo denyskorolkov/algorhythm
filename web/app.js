@@ -967,7 +967,8 @@ function valueOf(c, axis) {
   if (axis === "syntax") return txt("look.pieces", { n: piecesOf(c.n).length });
   if (axis === "terms") return txt("look.terms", { n: termsOf(c.n).length });
   if (axis === "swap") return txt("look.swaps", { n: swapsOf(c.n).length });
-  if (axis === "time") { const t = speedOf(c.text); return c.f ? c.f.time : t ? AX().speeds[t.row].name : txt("look.unsaid"); }
+  if (axis === "time") { const t = speedOf(c.text); return t ? AX().speeds[t.row].name : txt("look.unsaid"); }
+  if (axis === "cost") return c.f ? c.f.time : txt("look.unsaid");
   if (axis === "data") { const kinds = dataOf(c); return [...new Set(kinds)].map((k) => fill(AX().kinds[k], { n: kinds.filter((x) => x === k).length })).join(", ") || txt("look.unsaid"); }
   if (!c.p) return txt("look.unsaid");
   if (axis === "pattern") return pname(c.p);
@@ -994,6 +995,7 @@ function marksOf(c, axis, knob = "") {
     pattern: () => clueMarks(c),
     syntax: () => [],
     terms: () => [],
+    cost: () => [],
     swap: () => [],                                              // the screen of the code draws its own words
     time: () => [...limitsOf(c.text), ...plain([...spansOf(A.size.log, c.text), ...spansOf(A.size.linear, c.text)])],
     data: () => (c.f ? plain(c.f.data.map(([, , words]) => [c.text.indexOf(words), c.text.indexOf(words) + words.length])) : plain(Object.values(A.data).flatMap((re) => spansOf(re, c.text)))),
@@ -1074,8 +1076,12 @@ const bodies = {
   },
   time(c) {
     const t = speedOf(c.text), says = !t ? txt("look.nolimit") : t.said ? txt("look.demand", { name: AX().speeds[t.row].name }) : txt("look.limit", { n: t.n.toLocaleString(U.lang), name: AX().speeds[t.row].name });
+    return [`<p>${esc(says)}</p>`, ""];
+  },
+  cost(c) {
+    const t = speedOf(c.text);
     const legend = c.f?.letters.filter((x) => x !== "n" || c.f.letters.length > 1).map((x) => `<b>${x}</b> ${esc(AX().letters[x])}`).join(", ");
-    return [`<p>${esc(says)}</p>${c.f ? `<p>${esc(txt("look.solution"))} <b>${esc(c.f.time)}</b>${legend ? `. <span class="small">${legend}.</span>` : "."}</p>` : ""}`, c.f ? `${c.r ? `<p>${esc(X.outline[c.e].cost)}</p>` : ""}${t && !t.said && t.row !== c.f.fast ? `<p>${esc(Object.keys(A.time).indexOf(c.f.fast) < Object.keys(A.time).indexOf(t.row) ? txt("look.listing") : txt("look.loose"))}</p>` : ""}` : ""];
+    return [`${c.f ? `<p>${esc(txt("look.solution"))} <b>${esc(c.f.time)}</b>${legend ? `. <span class="small">${legend}.</span>` : "."}</p>` : ""}`, c.f ? `${c.r ? `<p>${esc(X.outline[c.e].cost)}</p>` : ""}${t && !t.said && t.row !== c.f.fast ? `<p>${esc(Object.keys(A.time).indexOf(c.f.fast) < Object.keys(A.time).indexOf(t.row) ? txt("look.listing") : txt("look.loose"))}</p>` : ""}` : ""];
   },
   data(c) {
     const kinds = [...new Set(dataOf(c))], args = c.f && exampleOf(c.n);
@@ -1195,6 +1201,7 @@ function drawConcept(box) {
 document.addEventListener("toggle", (e) => {
   if ("how" in (e.target.dataset ?? {})) O.how = e.target.open;
   if ("more" in (e.target.dataset ?? {})) O.more = e.target.open;
+  if ("drop" in (e.target.dataset ?? {})) O.drop = e.target.open;
   const id = e.target.dataset?.block;
   if (id && e.target.open !== opens(id)) {
     O.flips[id] = e.target.open;
@@ -1236,7 +1243,10 @@ function drawPick(c) {
   // First the steps in their order, then what else can be said about the problem.
   const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
   const rest = A.list.filter((k) => !steps.includes(k) && !OWNLESS.includes(k) && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
-  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  // The steps fold into one coloured list: the step at hand on top, a dot per step under it.
+  const on = steps.includes(axis) ? axis : "", dot = (k) => `<i class="${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}${k === on ? " on" : ""}"></i>`;
+  const head = `<summary class="axis-tile ${on ? axisInk(c, on) : ""}"><span><span class="small soft">${on ? esc(txt("look.step", { n: steps.indexOf(on) + 1, all: steps.length, name: AX()[on].name })) : esc(txt("look.steps", { n: steps.length }))}</span><b>${on ? esc(valueOf(c, on)) : ""}</b></span><span class="dots" aria-hidden="true">${steps.map(dot).join("")}</span></summary>`;
+  $("o-tiles").innerHTML = `${steps.length ? `<details class="stepdrop" data-drop${O.drop ? " open" : ""}>${head}<div class="tiles walking">${steps.map(tile).join("")}</div></details>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
   $("o-axis").innerHTML = lookAt(c, axis);
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
@@ -1245,8 +1255,10 @@ function drawPick(c) {
 $("o-tiles").addEventListener("click", (e) => {
   const b = e.target.closest("[data-axis]");
   if (!b) return;
+  O.drop = false;                                                   // a step is picked: the list folds back
   setOne({ axis: b.dataset.axis, knob: "", swap: "", on: null });
-  $("o-tiles").querySelector(`[data-axis="${b.dataset.axis}"]`).focus({ preventScroll: true });
+  const t = $("o-tiles").querySelector(`[data-axis="${b.dataset.axis}"]`);
+  (t.closest("details:not([open])")?.querySelector("summary") ?? t).focus({ preventScroll: true });
 });
 // A condition opens alone and lights only its own words.
 $("o-axis").addEventListener("click", (e) => {
