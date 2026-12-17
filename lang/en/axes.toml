@@ -280,3 +280,7 @@ when = "Always hands out the smallest, and adding costs O(log n). Take it when y
 name = "Call stack"
 short = "Call stack"
 when = "Recursion keeps it for you: every open call remembers its own place."
+
+[terms]
+name = "Terms"
+ask = "Which words will the interview use for it?"

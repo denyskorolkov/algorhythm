@@ -61,7 +61,7 @@ def needed():
     out |= {f"engines.{name}.{knob}.{word}": None for name, engine in kb.engines().items()
             for knob, values in engine["knobs"].items() for word in ("name", *values)}
     table = kb.axes()
-    out |= {f"axes.{axis}.{word}": None for axis in ["pattern", *axes.AXES] for word in ("name", "ask", "how") if (axis, word) not in (("code", "how"), ("syntax", "how"))}
+    out |= {f"axes.{axis}.{word}": None for axis in ["pattern", *axes.AXES] for word in ("name", "ask", "how") if (axis, word) not in (("code", "how"), ("syntax", "how"), ("terms", "how"))}
     out |= {f"axes.speeds.{row}.{word}": None for row in table["time"] for word in ("name", "when")}
     out |= {f"axes.{home}.{row}.{word}": None for home, part in (("subs", "sub"), ("caches", "cache")) for row in table[part] for word in ("name", "short", "when")}
     out |= {f"axes.kinds.{kind}": {"n"} for kind in table["data"]} | {f"axes.means.{kind}": None for kind in table["data"]}

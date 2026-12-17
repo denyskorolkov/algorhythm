@@ -135,6 +135,7 @@ silent = "No words say it directly, you have to work it out."
 [look]
 more = "More about this problem"
 pieces = { one = "{n} piece", other = "{n} pieces" }
+terms = { one = "{n} term", other = "{n} terms" }
 swaps = { one = "{n} swap", other = "{n} swaps" }
 tips = "Hints"
 why = "Why this answer"
@@ -261,9 +262,8 @@ open = "The server code is open on GitHub: routinerun/learn-sync."
 
 [terms]
 title = "Terms"
-here = "Terms, if you like: {n} of {all} known"
-tile = "{n} of {all} known"
-intro = "The words said at an interview, and what the basic operations cost. They are optional: a problem is passed without them."
+open = "All terms"
+intro = "Words said at an interview, and the cost of basic operations. In every problem they are the second step, after syntax."
 
 [talk]
 title = "As at an interview"

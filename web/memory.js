@@ -59,12 +59,12 @@ function spread(known, lost, group, today) {
   return out;
 }
 
-// Before, a problem was passed as a whole, and next to it there were cards. Syntax had no step then, so it is not taken as known.
+// Before, a problem was passed as a whole, and next to it there were cards. Syntax and Terms had no step then, so they are not taken as known.
 // steps(lc) = the steps of a problem, items(lc, step) = what there is to know in one.
 function fromPlan(plan, cards, steps, items) {
   const out = {}, put = (id, box, due) => { if (!out[id] || out[id].box < box) out[id] = { box, due }; };
   for (const [lc, row] of Object.entries(plan)) {
-    const done = knows(row) ? steps(+lc).filter((step) => step !== "syntax") : row?.steps ?? [];
+    const done = knows(row) ? steps(+lc).filter((step) => step !== "syntax" && step !== "terms") : row?.steps ?? [];
     for (const step of done) for (const id of items(+lc, step)) put(id, Math.max(0, row.box), row.due + (knows(row) ? 0 : 1));
   }
   for (const [id, row] of Object.entries(cards)) if (knows(row)) put(id, row.box, row.due);

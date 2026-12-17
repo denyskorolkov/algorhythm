@@ -965,6 +965,7 @@ function loopsName(key) {
 function valueOf(c, axis) {
   if (axis === "code") return D.code[U.prog].name;
   if (axis === "syntax") return txt("look.pieces", { n: piecesOf(c.n).length });
+  if (axis === "terms") return txt("look.terms", { n: termsOf(c.n).length });
   if (axis === "swap") return txt("look.swaps", { n: swapsOf(c.n).length });
   if (axis === "time") { const t = speedOf(c.text); return c.f ? c.f.time : t ? AX().speeds[t.row].name : txt("look.unsaid"); }
   if (axis === "data") { const kinds = dataOf(c); return [...new Set(kinds)].map((k) => fill(AX().kinds[k], { n: kinds.filter((x) => x === k).length })).join(", ") || txt("look.unsaid"); }
@@ -992,6 +993,7 @@ function marksOf(c, axis, knob = "") {
   const all = {
     pattern: () => clueMarks(c),
     syntax: () => [],
+    terms: () => [],
     swap: () => [],                                              // the screen of the code draws its own words
     time: () => [...limitsOf(c.text), ...plain([...spansOf(A.size.log, c.text), ...spansOf(A.size.linear, c.text)])],
     data: () => (c.f ? plain(c.f.data.map(([, , words]) => [c.text.indexOf(words), c.text.indexOf(words) + words.length])) : plain(Object.values(A.data).flatMap((re) => spansOf(re, c.text)))),
@@ -1064,6 +1066,7 @@ function keptView(c) {
 const kindsOf = (c) => Object.fromEntries(c.f.data.map(([name, kind]) => [name, kind]));
 const bodies = {
   syntax: () => ["", ""],                                        // every piece stands in a block of its own
+  terms: () => ["", ""],
   pattern(c) {
     if (c.own) return [`<p><b>${esc(X.patterns[c.p].check)}</b></p>`, `<p>${esc(X.patterns[c.p].gist)}.</p>${cluesOf(c)}`];
     const why = X.recipes[c.n] && c.r ? `<b>${esc(X.patterns[c.e].check)}</b><br>${esc(X.recipes[c.n])}` : num(X.problems[c.n]);
@@ -1123,7 +1126,7 @@ function lookAt(c, axis) {
   const step = !c.own && walkSteps(c.n).includes(axis), id = `${c.n}-${axis}`, picture = axis === "pattern" ? c.p || "pens" : axis === "struct" && c.f ? "struct-" + c.f.struct[0] : axis;
   const head = (value) => `<div class="axis-head"><img src="${src(picture)}" alt=""><div><p class="small soft">${esc(AX()[axis].ask)}</p><h2>${esc(value)}</h2>${c.own ? "" : tools(id, false)}</div></div>`;
   if (lost) return head(txt("look.lost")) + `<p>${esc(txt("look.lostwhy"))}</p>`;
-  if (axis === "syntax") return `${head(valueOf(c, axis))}<div class="shares">${sharedBlocks(c.n, axis)}</div>`;
+  if (OWNLESS.includes(axis)) return `${head(valueOf(c, axis))}<div class="shares">${sharedBlocks(c.n, axis)}</div>`;
   const live = walks(c, axis) ? `<section class="walk" id="o-walk"></section>` : "";
   const hints = (inside) => `<details class="tips" data-tips${U.tips ? " open" : ""}><summary>${esc(txt("look.tips"))}</summary><div class="in">${U.tips ? inside : ""}</div></details>`, tips = (inside) => (inside ? `<article class="share free">${hints(inside)}</article>` : "");
   if (axis === "code") return head(valueOf(c, axis)) + (c.own ? "" : tips(`${c.r ? `<p>${esc(txt("one.hint"))}</p>` : ""}${c.r ? `<div id="o-legend"></div>` : legend(false, D.code[U.prog].keys[c.n])}`)) + (c.r ? `<div>${progPick()}</div>${live}` : `<div class="codehead">${progPick()}</div>${live}${c.own ? `<pre class="plain">${esc(code(c.p))}</pre>` : block(id, txt("look.code"), `<pre class="plain">${D.code[U.prog].solutions[c.n].trim().split("\n").map((line) => `<span class="ln${signs(false, byHeart(c.n, line))}">${esc(line)}\n</span>`).join("")}</pre>`)}${c.own ? "" : `<p><a class="btn" href="#solve-${c.n}">${esc(txt("look.write"))}</a></p>`}`);
@@ -1197,7 +1200,7 @@ document.addEventListener("toggle", (e) => {
     O.flips[id] = e.target.open;
     if (id.startsWith("frame-")) { drawOne(); $("o-key").querySelector("summary").focus({ preventScroll: true }); }         // its grey lines come and go
   }
-  for (const extra of ["terms", "talk"]) if (extra in (e.target.dataset ?? {})) store.set(extra, (U[extra] = e.target.open) ? 1 : "");
+  for (const extra of ["talk"]) if (extra in (e.target.dataset ?? {})) store.set(extra, (U[extra] = e.target.open) ? 1 : "");
   if ("tips" in (e.target.dataset ?? {}) && e.target.open !== U.tips) {       // one switch for every axis and for the player
     store.set("tips", (U.tips = e.target.open) ? 1 : "");
     drawOne();
@@ -1210,11 +1213,6 @@ document.addEventListener("toggle", (e) => {
 }, true);
 // Every axis has its own color, on the tile and on the words. The pattern keeps the color of its family.
 const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}`);
-// The terms of the problem are optional: a tile of their own opens the Terms tab on this problem.
-function termsTile(n) {
-  const list = termsOf(n), known = list.filter((t) => knows(knownNow()["term-" + t])).length;
-  return !list.length ? "" : `<a class="axis-tile ax-terms${known === list.length ? " kept" : ""}" href="#terms-${n}"><img src="${src("learn")}" alt=""><span><span class="small soft">${esc(txt("terms.title"))}</span><b>${esc(txt("terms.tile", { n: known, all: list.length }))}</b></span></a>`;
-}
 function drawPick(c) {
   const axis = O.axis, steps = c.own ? [] : walkSteps(c.n), done = c.own ? [] : doneIn(c.n), lost = c.own ? [] : lostIn(c.n);
   $("o-own").hidden = !O.own;
@@ -1227,8 +1225,8 @@ function drawPick(c) {
   $("o-sheet").innerHTML = marked(c.text, marksOf(c, axis, O.knob));
   // First the steps in their order, then what else can be said about the problem.
   const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
-  const rest = A.list.filter((k) => !steps.includes(k) && k !== "syntax" && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
-  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}${termsTile(c.n)}</div></details>`}`;
+  const rest = A.list.filter((k) => !steps.includes(k) && !OWNLESS.includes(k) && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
+  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
   $("o-axis").innerHTML = lookAt(c, axis);
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
