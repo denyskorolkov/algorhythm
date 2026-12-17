@@ -72,7 +72,7 @@ def page(lang, langs, where, title, about, body, words, index=True):
 <main>
 {body}
 </main>
-<footer class="soft"><p>{esc(words['site']['about'])}</p><p><a href="https://github.com/routinerun/routinerun/blob/main/method/method.md">{esc(words['foot']['method'])}</a></p><p><a href="https://github.com/routinerun/algorithms">{esc(words['foot']['github'])}</a></p></footer>
+<footer class="soft"><p>{esc(words['site']['about'])}</p><p><a href="https://learn.routinerun.com/{'' if lang == kb.MAIN_LANG else '?lang=' + lang}">{esc(words['foot']['portal'])}</a></p><p><a href="https://github.com/routinerun/routinerun/blob/main/method/method.md">{esc(words['foot']['method'])}</a></p><p><a href="https://github.com/routinerun/algorithms">{esc(words['foot']['github'])}</a></p></footer>
 </body>
 </html>
 """

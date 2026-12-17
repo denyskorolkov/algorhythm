@@ -1689,6 +1689,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-one").classList.contains("on")) drawOne();
   if ($("v-learn").classList.contains("on")) drawLearn();
   drawSync();
+  $("portal").href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-syntax").classList.contains("on")) drawSyntax();
