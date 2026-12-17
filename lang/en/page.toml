@@ -345,6 +345,13 @@ wrote = "I wrote my own code for: {list}."
 keep = "The site needs the line below to load the progress back. Do not change it."
 lost = "Forgotten, learning again"
 
+[rr]
+go = "Study on a schedule in Routine Run"
+note = "The app reminds you when to study and opens this page on the check or on learning. Everything works the same without it."
+newer = "Saving your score and one-topic sessions need Routine Run 1.7, in beta now:"
+back = "← Back to Routine Run"
+score = "Save to Routine Run: {n}%"
+
 [sync]
 title = "Sync between devices"
 note = "One progress on your phone and your laptop, with no sign-in and no email. Turn it on here and type the code on another device: from then on the progress meets by itself, wherever you study."

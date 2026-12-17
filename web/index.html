@@ -19,6 +19,7 @@
   </nav>
   <div class="seek" role="search"><input id="seek" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-placeholder="seek.hint" data-t-aria-label="seek.label" aria-controls="found"><div id="found" hidden></div></div>
 </div></header>
+<p id="rr-back" hidden><a class="wrap" href="routinerun://back" data-t="rr.back"></a></p>
 <main>
 <section id="v-one">
   <div class="wrap one">
@@ -40,13 +41,14 @@
       </div>
       <div id="o-ideas"></div>
       <div id="o-next"></div>
+      <div id="o-rr" hidden></div>
     </div>
     <div id="o-rest"></div>
   </div>
 </section>
 <section id="v-learn">
   <div class="wrap band">
-    <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><div id="today"></div></div></div>
+    <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><div id="today"></div><div class="rrbox"><a class="btn rrgo" href="#" data-t="rr.go"></a><p class="small soft" data-t="rr.note"></p><p class="small soft"><span data-t="rr.newer"></span> <a class="rrbeta" href="#" target="_blank" rel="noopener">TestFlight</a></p></div></div></div>
     <h2 style="margin-top:36px" data-t="learn.path"></h2><p class="lead" data-t="learn.pathnote"></p>
     <div id="path"></div>
     <section id="progress">

@@ -1213,6 +1213,16 @@ document.addEventListener("toggle", (e) => {
 }, true);
 // Every axis has its own color, on the tile and on the words. The pattern keeps the color of its family.
 const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}`);
+/* ---------- Routine Run: optional, it only reminds and opens this page ---------- */
+const FROM_RR = new URLSearchParams(location.search).get("from") === "routinerun";
+function drawRoutine() {
+  for (const a of document.querySelectorAll(".rrgo")) a.href = D.routine[U.lang] ?? D.routine.en;
+  for (const a of document.querySelectorAll(".rrbeta")) a.href = D.routine.beta;
+  $("rr-back").hidden = !FROM_RR;
+  const box = document.querySelector("#v-learn .rrbox");
+  $("o-rr").hidden = !Object.keys(knownNow()).length;            // under a problem only after the first thing learned
+  if (!$("o-rr").hidden && !$("o-rr").firstChild) $("o-rr").append(box.cloneNode(true));
+}
 function drawPick(c) {
   const axis = O.axis, steps = c.own ? [] : walkSteps(c.n), done = c.own ? [] : doneIn(c.n), lost = c.own ? [] : lostIn(c.n);
   $("o-own").hidden = !O.own;
@@ -1692,6 +1702,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-one").classList.contains("on")) drawOne();
   if ($("v-learn").classList.contains("on")) drawLearn();
   drawSync();
+  drawRoutine();
   for (const id of ["portal", "up"]) $(id).href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();

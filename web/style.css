@@ -383,6 +383,8 @@ footer{border-top:2px solid var(--ink);padding-block:28px 36px;margin-top:24px}
 .flinks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .flinks a{font-weight:600;text-decoration:none}.flinks a:hover,.flinks a[aria-current]{text-decoration:underline;text-underline-offset:4px}
 .fabout{margin:0;display:grid;gap:16px}
+.rrbox{margin-top:18px;max-width:40em}.rrbox p{margin:8px 0 0}#o-rr .rrbox{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+#rr-back{margin:0;background:var(--wash);border-bottom:1px solid var(--line)}#rr-back a{display:block;padding-block:10px;font-weight:600;text-decoration:none}
 .fabout dt a{font-weight:650}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}img.ic{display:block;object-fit:contain}.flinks a,.fabout dt a{display:inline-flex;align-items:center;gap:10px}.fabout dd{padding-left:30px}
 .fabout dd{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.45;max-width:36em}
