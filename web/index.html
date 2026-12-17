@@ -12,14 +12,11 @@
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="#learn">Algorhythm</a>
+  <span class="crumb"><a class="up" id="up" href="https://learn.routinerun.com/" data-t-title="foot.up">learn</a><span class="soft" aria-hidden="true">/</span><a class="logo" href="#learn">Algorhythm</a></span>
   <nav data-t-aria-label="nav.label">
     <a href="#learn" data-t="nav.learn"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#syntax" data-t="nav.syntax"></a><a href="#terms" data-t="nav.terms"></a>
   </nav>
   <div class="seek" role="search"><input id="seek" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-placeholder="seek.hint" data-t-aria-label="seek.label" aria-controls="found"><div id="found" hidden></div></div>
-  <div class="prefs">
-    <select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select><button id="theme" data-t-aria-label="nav.theme" data-t-title="nav.theme"></button>
-  </div>
 </div></header>
 <main>
 <section id="v-one">
@@ -195,7 +192,18 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap small soft"><p id="more"><span data-t="nav.more"></span> <a href="#read" data-t="nav.read"></a> <a href="#train" data-t="nav.train"></a> <a href="#how" data-t="nav.how"></a></p><div id="foot"></div><p><a id="all-problems" href="problems/" data-t="site.problems"></a> · <a id="all-patterns" href="patterns/" data-t="nav.patterns"></a></p><p><a id="portal" href="https://learn.routinerun.com/" data-t="foot.portal"></a></p><p><a href="https://github.com/routinerun/routinerun/blob/main/method/method.md" target="_blank" rel="noopener" data-t="foot.method"></a></p><p><a href="https://github.com/routinerun/algorithms" target="_blank" rel="noopener" data-t="foot.github"></a></p><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select></div></footer>
+<footer><div class="wrap">
+<div class="fcols">
+<div><h2 class="fhead" data-t="nav.more"></h2><ul class="flinks" id="more"><li><a href="#read" data-t="nav.read"></a></li><li><a href="#train" data-t="nav.train"></a></li><li><a href="#how" data-t="nav.how"></a></li><li><a id="all-problems" href="problems/" data-t="site.problems"></a></li><li><a id="all-patterns" href="patterns/" data-t="nav.patterns"></a></li></ul></div>
+<div><h2 class="fhead" data-t="foot.project"></h2><dl class="fabout">
+<div><dt><a id="portal" href="https://learn.routinerun.com/">learn.routinerun.com</a></dt><dd data-t="foot.portal"></dd></div>
+<div><dt><a href="https://github.com/routinerun/routinerun/blob/main/method/method.md" target="_blank" rel="noopener" data-t="foot.method"></a></dt><dd data-t="foot.methodnote"></dd></div>
+<div><dt><a href="https://github.com/routinerun/algorithms" target="_blank" rel="noopener" data-t="foot.github"></a></dt><dd data-t="foot.githubnote"></dd></div>
+</dl></div>
+</div>
+<p id="foot" class="small soft"></p>
+<div class="prefs fprefs"><select id="lang" data-t-aria-label="nav.lang" data-t-title="nav.lang"></select><select id="art" data-t-aria-label="nav.art" data-t-title="nav.art"></select><button id="theme" data-t-aria-label="nav.theme" data-t-title="nav.theme"></button></div>
+</div></footer>
 <div id="tip" role="status"></div>
 <script>const D=/*{{data}}*/null;</script>
 <script>/*{{detect}}*/</script>

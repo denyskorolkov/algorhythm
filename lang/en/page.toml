@@ -11,7 +11,7 @@ description = "A LeetCode pattern trainer. The page reads a problem statement, h
 terms = "Terms"
 learn = "Learn"
 syntax = "Syntax"
-more = "More:"
+more = "Pages"
 label = "Sections"
 read = "Read"
 patterns = "Patterns"
@@ -262,6 +262,7 @@ open = "The server code is open on GitHub: routinerun/learn-sync."
 [terms]
 title = "Terms"
 here = "Terms, if you like: {n} of {all} known"
+tile = "{n} of {all} known"
 intro = "The words said at an interview, and what the basic operations cost. They are optional: a problem is passed without them."
 
 [talk]
@@ -578,10 +579,14 @@ patterns = { one = "{n} pattern", other = "{n} patterns" }
 markers = { one = "{n} marker", other = "{n} markers" }
 anti = { one = "{n} antimarker", other = "{n} antimarkers" }
 problems = { one = "{n} problem", other = "{n} problems" }
+up = "All sections on learn.routinerun.com"
+project = "Project"
+portal = "The portal this section belongs to. The next sections will appear there too."
+method = "The Routine Run method"
+methodnote = "One step at a time, what you know folds into one line, your head is for decisions, not for remembering steps. The Routine Run app is one part of the method and is not needed here."
+github = "Code on GitHub"
+githubnote = "routinerun/algorithms. Code under MIT, texts and pictures under CC BY 4.0."
 
-method = "Borrows ideas from the Routine Run method: one step at a time, what you know folds into one line, your head is for decisions, not for remembering steps. The Routine Run app itself is not needed: all the learning is here."
-github = "The code is open on GitHub: routinerun/algorithms."
-portal = "A section of learn.routinerun.com: learn one step at a time and keep what you learned."
 [walk]
 start = "The start: there is only the input."
 full1 = "It holds the most here, on the input"

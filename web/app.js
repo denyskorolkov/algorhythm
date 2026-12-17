@@ -1210,6 +1210,11 @@ document.addEventListener("toggle", (e) => {
 }, true);
 // Every axis has its own color, on the tile and on the words. The pattern keeps the color of its family.
 const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}`);
+// The terms of the problem are optional: a tile of their own opens the Terms tab on this problem.
+function termsTile(n) {
+  const list = termsOf(n), known = list.filter((t) => knows(knownNow()["term-" + t])).length;
+  return !list.length ? "" : `<a class="axis-tile ax-terms${known === list.length ? " kept" : ""}" href="#terms-${n}"><img src="${src("learn")}" alt=""><span><span class="small soft">${esc(txt("terms.title"))}</span><b>${esc(txt("terms.tile", { n: known, all: list.length }))}</b></span></a>`;
+}
 function drawPick(c) {
   const axis = O.axis, steps = c.own ? [] : walkSteps(c.n), done = c.own ? [] : doneIn(c.n), lost = c.own ? [] : lostIn(c.n);
   $("o-own").hidden = !O.own;
@@ -1223,7 +1228,7 @@ function drawPick(c) {
   // First the steps in their order, then what else can be said about the problem.
   const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
   const rest = A.list.filter((k) => !steps.includes(k) && k !== "syntax" && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
-  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}${termsTile(c.n)}</div></details>`}`;
   $("o-axis").innerHTML = lookAt(c, axis);
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
@@ -1632,7 +1637,7 @@ function goTo() {
   const move = (h.startsWith("m-") && D.moves[h.slice(2)]) || h === "speeds-top" || (h.startsWith("speed-") && A.time[h.slice(6)]);
   const basic = h.startsWith("concept-") && D.concepts[h.slice(8)];
   if (view === "map" || move || basic) view = "patterns";
-  if (h.startsWith("syntax-") && byLc[n]) { view = "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: +n }); }
+  if ((h.startsWith("syntax-") || h.startsWith("terms-")) && byLc[n]) { view = h.startsWith("terms-") ? "terms" : "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: +n }); }
   if (piece) {
     view = h.startsWith("term-") ? "terms" : "syntax"; Object.assign(Y, { scope: "all", p: "", level: "", n: 0 });
     if (h.startsWith("syntax-") && !D.code[U.prog].syntax[h.slice(7)]) choose("prog", progs.find((p) => D.code[p].syntax[h.slice(7)]));
@@ -1689,7 +1694,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-one").classList.contains("on")) drawOne();
   if ($("v-learn").classList.contains("on")) drawLearn();
   drawSync();
-  $("portal").href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
+  for (const id of ["portal", "up"]) $(id).href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-syntax").classList.contains("on")) drawSyntax();

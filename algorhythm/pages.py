@@ -46,7 +46,7 @@ header b a{text-decoration:none;font-size:20px}a{color:inherit;text-underline-of
 pre{background:var(--wash);padding:14px;border-radius:10px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace}code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
 blockquote{margin:0;padding:12px 16px;border-left:4px solid var(--line);background:var(--wash);border-radius:0 10px 10px 0;white-space:pre-line}
 details{border-top:1px dashed var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}dt{font-weight:650;margin-top:10px}dd{margin:0}
-ul.list{padding-left:1.2em}footer{margin-top:40px;padding-top:14px;padding-bottom:30px;border-top:1px solid var(--line);font-size:14px}nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:30px}"""
+ul.list{padding-left:1.2em}footer{margin-top:40px;padding-top:18px;padding-bottom:30px;border-top:1px solid var(--line);font-size:14px}.fabout{margin:14px 0 0;display:grid;gap:12px}.fabout dt a{font-weight:650}.fabout dd{margin:2px 0 0;color:var(--soft)}nav.pn{display:flex;justify-content:space-between;gap:12px;margin-top:30px}"""
 
 
 def page(lang, langs, where, title, about, body, words, index=True):
@@ -72,7 +72,7 @@ def page(lang, langs, where, title, about, body, words, index=True):
 <main>
 {body}
 </main>
-<footer class="soft"><p>{esc(words['site']['about'])}</p><p><a href="https://learn.routinerun.com/{'' if lang == kb.MAIN_LANG else '?lang=' + lang}">{esc(words['foot']['portal'])}</a></p><p><a href="https://github.com/routinerun/routinerun/blob/main/method/method.md">{esc(words['foot']['method'])}</a></p><p><a href="https://github.com/routinerun/algorithms">{esc(words['foot']['github'])}</a></p></footer>
+<footer><p class="soft">{esc(words['site']['about'])}</p><dl class="fabout"><div><dt><a href="https://learn.routinerun.com/{'' if lang == kb.MAIN_LANG else '?lang=' + lang}">learn.routinerun.com</a></dt><dd>{esc(words['foot']['portal'])}</dd></div><div><dt><a href="https://github.com/routinerun/routinerun/blob/main/method/method.md">{esc(words['foot']['method'])}</a></dt><dd>{esc(words['foot']['methodnote'])}</dd></div><div><dt><a href="https://github.com/routinerun/algorithms">{esc(words['foot']['github'])}</a></dt><dd>{esc(words['foot']['githubnote'])}</dd></div></dl></footer>
 </body>
 </html>
 """
