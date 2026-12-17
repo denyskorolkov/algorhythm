@@ -8,6 +8,7 @@ title = "Algorhythm: the words that give away the algorithm"
 description = "A LeetCode pattern trainer. The page reads a problem statement, highlights the phrases that give away the algorithm, crosses out the ones that cancel it, and shows where to go instead."
 
 [nav]
+terms = "Terms"
 learn = "Learn"
 syntax = "Syntax"
 more = "More:"

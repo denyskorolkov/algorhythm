@@ -82,6 +82,7 @@ function drawKept() {
     b.closest(".term, .pieces article, .share")?.classList.toggle("known", on);
   }
   if ($("y-known")) $("y-known").innerHTML = syntaxCount();
+  if ($("m-known")) $("m-known").innerHTML = termsCount();
 }
 document.addEventListener("click", (e) => {
   const keep = e.target.closest("[data-keep]"), link = e.target.closest("[data-link]");

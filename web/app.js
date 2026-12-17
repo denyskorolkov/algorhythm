@@ -1255,16 +1255,23 @@ const LEVELS = () => ({ easy: txt("learn.easy"), medium: txt("learn.medium"), ha
 const shownCode = (n) => (D.recipes[n] ? assemble(D.code[U.prog].engines[D.recipes[n].engine], D.recipes[n].knobs, namesFor(D.engines[D.recipes[n].engine], D.recipes[n], D.tests[n], D.code[U.prog])).map(([line]) => line) : D.code[U.prog].solutions[n].trim().split("\n"));
 const partsOf = (id, open) => { const parts = Object.entries(X.syntax.pieces[id][U.prog] ?? {}); return parts.length ? `<details${open ? " open" : ""}><summary>${esc(txt("syntax.parts"))}</summary><dl>${parts.map(([part, what]) => `<div><dt><code>${esc(part)}</code></dt><dd>${esc(what)}</dd></div>`).join("")}</dl></details>` : ""; };
 const syntaxCount = () => { const ids = Object.keys(D.code[U.prog].syntax), n = ids.filter((id) => knows(knownNow()["syntax-" + id])).length; return `${fillBar(n, ids.length)}<span class="small soft">${esc(txt("know.count", { n, all: ids.length }))}</span>`; };
-function drawSyntax() {
-  $("y-known").innerHTML = syntaxCount();
-  const pieces = D.code[U.prog].syntax, mine = D.path.filter(passed), scope = Y.scope || (mine.length ? "passed" : "all");
-  const list = Y.n ? [Y.n] : (scope === "passed" ? mine : D.path).filter((n) => (!Y.p || byLc[n].main === Y.p) && (!Y.level || byLc[n].level === Y.level));
+// Syntax and terms are narrowed the same way: the problems passed or all of them, a pattern, a level, or one problem.
+function chosen() {
+  const mine = D.path.filter(passed), scope = Y.scope || (mine.length ? "passed" : "all");
+  return { mine, scope, list: Y.n ? [Y.n] : (scope === "passed" ? mine : D.path).filter((n) => (!Y.p || byLc[n].main === Y.p) && (!Y.level || byLc[n].level === Y.level)) };
+}
+function pickBar(prog) {
+  const { mine, scope } = chosen();
   const option = (v, name, now) => `<option value="${v}"${String(v) === String(now) ? " selected" : ""}>${esc(name)}</option>`, pick = (key, label, options) => `<select data-y="${key}" aria-label="${esc(label)}">${options.join("")}</select>`;
-  $("y-pick").innerHTML = `<div class="tools picks">${progPick()}${pick("scope", txt("syntax.which"), [option("passed", txt("syntax.passed", { n: mine.length }), scope), option("all", txt("syntax.all"), scope)])}${
+  return `<div class="tools picks">${prog ? progPick() : ""}${pick("scope", txt("syntax.which"), [option("passed", txt("syntax.passed", { n: mine.length }), scope), option("all", txt("syntax.all"), scope)])}${
     pick("p", txt("syntax.pattern"), [option("", txt("syntax.pattern"), Y.p), ...Object.keys(P).map((p) => option(p, pname(p), Y.p))])}${
     pick("level", txt("syntax.level"), [option("", txt("syntax.level"), Y.level), ...Object.entries(LEVELS()).map(([v, name]) => option(v, name, Y.level))])}${
     pick("n", txt("syntax.one"), [option(0, txt("syntax.one"), Y.n), ...ALL.map((n) => option(n, `${n}. ${byLc[n].title}`, Y.n))])}</div>`;
-  drawTerms(list);
+}
+function drawSyntax() {
+  $("y-known").innerHTML = syntaxCount();
+  const pieces = D.code[U.prog].syntax, { mine, scope, list } = chosen();
+  $("y-pick").innerHTML = pickBar(true);
   const codes = list.map((n) => [n, shownCode(n)]);
   const found = Object.keys(pieces).map((id) => { const re = new RegExp(pieces[id].re); return [id, codes.map(([n, lines]) => [n, lines.find((line) => re.test(line))]).filter(([, line]) => line)]; }).filter(([, at]) => at.length);
   // One problem has few pieces, so they stand taken apart at once.
@@ -1273,19 +1280,23 @@ function drawSyntax() {
   $("y-list").innerHTML = !found.length ? `<p class="note">${esc(scope === "passed" && !mine.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>`
     : `<p class="small soft">${esc(txt("syntax.found", { n: found.length, all: Object.keys(pieces).length, m: list.length }))}</p>` + Object.keys(X.syntax.groups).map((g) => [g, found.filter(([id]) => pieces[id].group === g)]).filter(([, rows]) => rows.length).map(([g, rows]) => `<h2>${esc(X.syntax.groups[g])}</h2><div class="pieces">${rows.map(card).join("")}</div>`).join("");
 }
-// The terms of the problems in the same choice, by the step where they stand.
-function drawTerms(list) {
-  const found = Object.keys(D.terms).filter((t) => D.terms[t].lcs.some((n) => list.includes(n)));
-  $("y-terms").innerHTML = !found.length ? "" : `<h2 id="terms-top">${esc(txt("terms.title"))}</h2><p style="max-width:40em">${esc(txt("terms.intro"))}</p>${STEPS.map((step) => [step, found.filter((t) => D.terms[t].step === step)]).filter(([, rows]) => rows.length).map(([step, rows]) => `<h3>${esc(AX()[step].name)}</h3><div class="pieces">${rows.map((t) => `<article id="term-${t}"${knows(knownNow()["term-" + t]) ? ' class="known"' : ""}><h3>${esc(X.terms[t].name)}${D.terms[t].cost ? ` <code>${esc(D.terms[t].cost)}</code>` : ""}</h3><p>${esc(X.terms[t].what)}</p>${tools("term-" + t)}<p class="small soft">${esc(txt("syntax.where"))} ${D.terms[t].lcs.filter((n) => list.includes(n)).slice(0, 8).map((n) => `<a href="#${n}-${step}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p></article>`).join("")}</div>`).join("")}`;
+// The terms of the chosen problems, by the step where they stand.
+const termsCount = () => { const ids = Object.keys(D.terms), n = ids.filter((t) => knows(knownNow()["term-" + t])).length; return `${fillBar(n, ids.length)}<span class="small soft">${esc(txt("know.count", { n, all: ids.length }))}</span>`; };
+function drawTerms() {
+  const ids = Object.keys(D.terms), { mine, scope, list } = chosen();
+  $("m-known").innerHTML = termsCount();
+  $("m-pick").innerHTML = pickBar(false);
+  const found = ids.filter((t) => D.terms[t].lcs.some((n) => list.includes(n)));
+  $("m-list").innerHTML = !found.length ? `<p class="note">${esc(scope === "passed" && !mine.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>` : `${STEPS.map((step) => [step, found.filter((t) => D.terms[t].step === step)]).filter(([, rows]) => rows.length).map(([step, rows]) => `<h3>${esc(AX()[step].name)}</h3><div class="pieces">${rows.map((t) => `<article id="term-${t}"${knows(knownNow()["term-" + t]) ? ' class="known"' : ""}><h3>${esc(X.terms[t].name)}${D.terms[t].cost ? ` <code>${esc(D.terms[t].cost)}</code>` : ""}</h3><p>${esc(X.terms[t].what)}</p>${tools("term-" + t)}<p class="small soft">${esc(txt("syntax.where"))} ${D.terms[t].lcs.filter((n) => list.includes(n)).slice(0, 8).map((n) => `<a href="#${n}-${step}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p></article>`).join("")}</div>`).join("")}`;
 }
-$("y-pick").addEventListener("change", (e) => {
+for (const [bar, draw] of [["y-pick", () => drawSyntax()], ["m-pick", () => drawTerms()]]) $(bar).addEventListener("change", (e) => {
   const key = e.target.dataset.y;
   if (!key) return;
   // One problem is an answer of its own, the other filters step aside.
   Object.assign(Y, key === "n" ? { scope: "", p: "", level: "", n: +e.target.value } : { n: 0, [key]: e.target.value });
   store.set("syntax", Y);
-  drawSyntax();
-  $("y-pick").querySelector(`[data-y="${key}"]`).focus({ preventScroll: true });
+  draw();
+  $(bar).querySelector(`[data-y="${key}"]`).focus({ preventScroll: true });
 });
 
 /* ---------- a page of one pattern: what repeats and what changes ---------- */
@@ -1516,7 +1527,7 @@ function goTo() {
     const n = P[lesson] ? firstOpen(ownOf(lesson)) ?? ownOf(lesson)[0] : lesson;
     h = byLc[n] ? String(n) : "learn";
     O.from = P[lesson] ? lesson : "";
-  } else if (["learn", "patterns", "syntax", "check"].includes(h)) O.from = "";
+  } else if (["learn", "patterns", "syntax", "terms", "check"].includes(h)) O.from = "";
   // Things without a page of their own open on the first step where they are met.
   if (/^(how|struct|frame)-/.test(h) && exists(h)) h = homeOf(h);
   if (h === "cards") h = "check";
@@ -1533,7 +1544,7 @@ function goTo() {
   if (view === "map" || move || basic) view = "patterns";
   if (h.startsWith("syntax-") && byLc[n]) { view = "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: +n }); }
   if (piece) {
-    view = "syntax"; Object.assign(Y, { scope: "all", p: "", level: "", n: 0 });
+    view = h.startsWith("term-") ? "terms" : "syntax"; Object.assign(Y, { scope: "all", p: "", level: "", n: 0 });
     if (h.startsWith("syntax-") && !D.code[U.prog].syntax[h.slice(7)]) choose("prog", progs.find((p) => D.code[p].syntax[h.slice(7)]));
   }
   if (h === "progress") view = "learn";
@@ -1549,6 +1560,7 @@ function goTo() {
   if (view === "patterns") { drawBoard(); B.at = ""; wires(); scrollTo(0, 0); if (move || basic) { $(h).open = true; $(h).scrollIntoView({ block: "start" }); } }
   if (view === "pattern") { drawPattern(); scrollTo(0, 0); }
   if (view === "syntax") { drawSyntax(); piece ? $(h).scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
+  if (view === "terms") { drawTerms(); piece ? $(h).scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
   if (view === "check") { startCheck(P[lesson] || byLc[lesson] ? lesson : ""); drawCheck(); scrollTo(0, 0); }
   if (view === "train") { T.lc ? drawTrainer() : nextTask(); scrollTo(0, 0); }
   if (view === "how") { curve(); scrollTo(0, 0); }
@@ -1589,6 +1601,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-syntax").classList.contains("on")) drawSyntax();
+  if ($("v-terms").classList.contains("on")) drawTerms();
   if ($("v-check").classList.contains("on")) drawCheck();
   if ($("v-pattern").classList.contains("on")) { const { run, f } = B; drawPattern(); Object.assign(B, { run, f }); $("player").innerHTML = ""; drawPlayer(); }
   curve();
