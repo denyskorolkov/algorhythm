@@ -121,6 +121,10 @@ Want to add a marker, a language or a picture set? See [CONTRIBUTING.md](CONTRIB
 - The 55 problems are retold, the solutions are ours, and so is the data in the tests. Each problem links to the original on LeetCode. This project is not affiliated with LeetCode.
 - The pictures were made with ChatGPT and Gemini.
 
-## License
+## Licences
 
-[MIT](LICENSE) for the code, the texts and the pictures.
+- Code: `algorhythm/`, `web/`, `code/`, `tests/`: [MIT](LICENSE).
+- Texts and pictures: the words of the page in `lang/`, the retold problems, the READMEs, the pictures: [CC BY 4.0](LICENSE-CONTENT). Take them, with a link to Algorhythm.
+- Data: the facts in `kb/` (markers, phrases, knobs, tests, terms): [CC0](LICENSE-DATA). The retold statements in `kb/problems.toml` are texts, under CC BY 4.0.
+
+Versions up to December 2026 were published under MIT as a whole, and stay so.
