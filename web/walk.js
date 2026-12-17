@@ -71,7 +71,7 @@ function drawBox(name, v, still, walk) {
   }
   if (role === "dict" || role === "answers") {
     const before = new Map((old?.[role] || []).map(([k, x]) => [plain(k), plain(x)]));
-    return head(sayRole(role)) + `<div class="pairs">${v[role].map(([k, x]) => `<div class="${before.get(plain(k)) === plain(x) ? "" : "new"}"><b>${esc(plain(k))}</b><span>${esc(plain(x))}</span></div>`).join("") || `<span class="soft">${esc(txt("walk.empty"))}</span>`}</div>`;
+    return `<div class="framed">${head(sayRole(role))}<div class="pairs">${v[role].map(([k, x]) => `<div class="${before.get(plain(k)) === plain(x) ? "" : "new"}"><b>${esc(plain(k))}</b><span>${esc(plain(x))}</span></div>`).join("") || `<span class="soft">${esc(txt("walk.empty"))}</span>`}</div></div>`;
   }
   const items = v[role] || v.list, before = (old?.[role] || old?.list || []).map(plain);
   if (role === "list") {
@@ -84,7 +84,7 @@ function drawBox(name, v, still, walk) {
   const whole = now[marks.holds[name]], value = (x) => (whole && Number.isInteger(x) ? `${x}: ${plain(whole.list ? whole.list[x] ?? null : [...String(whole)][x] ?? null)}` : plain(x));
   const left = before.slice();
   const tags = items.map((x) => { const i = left.indexOf(plain(x)); if (i >= 0) left.splice(i, 1); return `<span class="${i < 0 ? "new" : ""}">${esc(value(x))}</span>`; });
-  return head(sayRole(role)) + `<div class="held-in ${role}">${tags.join("") || `<i class="soft">${esc(txt("walk.empty"))}</i>`}</div>`;
+  return `<div class="framed">${head(sayRole(role))}<div class="held-in ${role}">${tags.join("") || `<i class="soft">${esc(txt("walk.empty"))}</i>`}</div></div>`;
 }
 // The run before its first line: only the input is there, and the code stands on its name.
 function startOf(walk, run) {
@@ -119,7 +119,7 @@ function drawStill(still, walk, args, light) {
   const copy = copied ? `<p class="vars"><span><code>${esc(copied)}</code> ${esc(js(args[Object.keys(walk.kinds).indexOf(copied)]))}</span></p>` : "";
   const given = copy + (tree ? drawTree(args[Object.keys(walk.kinds).indexOf(tree)], still) : "") + (now["@nodes"] && !tree ? drawChain(still) : "") + some(isArg);
   const made = some((n) => !isArg(n))
-    + (own ? `<div class="hold"><p class="small soft">${esc(briefly(txt("walk.calls")))}</p><div class="held-in calls">${calls.slice(walk.calls ? 0 : 1).map((c) => `<span>${esc(c)}</span>`).join("")}</div></div>` : "");
+    + (own ? `<div class="hold"><div class="framed"><p class="small soft">${esc(briefly(txt("walk.calls")))}</p><div class="held-in calls">${calls.slice(walk.calls ? 0 : 1).map((c) => `<span>${esc(c)}</span>`).join("")}</div></div></div>` : "");
   return light ? `<section>${made}</section>` : (given ? part(txt("walk.given"), given) : "") + part(txt("walk.made"), made);
 }
 const marksHave = (marks, name) => name in marks.at || Object.values(marks.holds).includes(name);
@@ -141,7 +141,7 @@ function walker(box, given, see) {
   const first = (i) => all.findIndex((r) => js(r.args) === js(all[i].args));
   const options = (from, to, name) => { const list = all.slice(from, to).map((r, i) => (first(from + i) < from + i ? "" : `<option value="${from + i}">${"ok" in r ? (r.ok ? "✓ " : "✗ ") : ""}${num(shortly(inside(r.args)))}</option>`)).join(""); return small.length && list ? `<optgroup label="${esc(name)}">${list}</optgroup>` : list; };
   box.innerHTML = `${all.length > 1 || see.ask ? `<select class="inputs" data-runs aria-label="${esc(txt("walk.input"))}">${options(0, small.length, txt("walk.small"))}${options(small.length, all.length, txt("walk.full"))}</select>` : ""}<p class="need small" hidden></p><div class="stage"></div><div class="step" aria-live="polite"></div>
-    <div class="ctl"><button class="btn" data-go="start" aria-label="${esc(txt("player.start"))}">⏮︎</button><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" aria-label="${esc(txt("player.step"))}"></div>
+    <div class="ctl"><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" aria-label="${esc(txt("player.step"))}"></div>
     ${see.ask ? `<details class="mine"${W.open ? " open" : ""}><summary>${esc(txt("walk.mine"))}</summary><form><label><span class="small soft">${esc(txt("walk.code"))}</span><textarea class="codebox" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label><label><span class="small soft">${esc(txt("walk.input"))}</span><input type="text" spellcheck="false" autocapitalize="off" autocomplete="off"></label><button class="btn main">${esc(txt("walk.go"))}</button><button class="btn flat" type="button" data-undo>${esc(txt("walk.undo"))}</button></form><p role="status">${esc(W.said || "")}</p></details>` : ""}`;
   const stage = box.querySelector(".stage"), step = box.querySelector(".step"), slider = box.querySelector("[type=range]"), need = box.querySelector(".need"), pick = box.querySelector("[data-runs]");
   const draw = () => {
@@ -153,8 +153,8 @@ function walker(box, given, see) {
     const verdict = !still.asked ? "" : still.asked[0] || !/^\s*for\b/.test(lines[still.line - 1]) ? `${still.asked[0] ? esc(still.asked[0]) + " → " : ""}<b>${esc(still.asked[1] ? txt("walk.yes") : txt("walk.no"))}</b>` : `<b>${esc(still.asked[1] ? txt("walk.next") : txt("walk.over"))}</b>`;
     const end = now.error ? `<b class="bad">${esc(now.error)}</b>` : `<b${now.ok === false ? ' class="bad"' : ""}>${esc(txt("player.answer", { got: "" }))}${num(js(now.got ?? null))}</b>${now.ok === false ? ` ${esc(txt("walk.want"))} ${num(js(now.want))}` : ""}`;
     step.innerHTML = `${codeAt(lines, still.line - 1, walk.whole || U.whole)}${walk.whole || see.below ? "" : `<button class="fold" data-whole>${esc(U.whole ? txt("walk.near") : txt("walk.whole"))}</button>`}<p>${still.start ? esc(txt("walk.start")) : ""}${still.gave && still.gave[1] !== null ? esc(txt("walk.gave", { name: still.gave[0], value: plain(still.gave[1]) })) + " " : ""}${verdict}${W.f === last ? ` ${end}` : ""}</p>`;
-    const [head, back, main, next] = box.querySelectorAll("[data-go]");
-    head.disabled = back.disabled = !W.f; next.disabled = W.f === last;
+    const [back, main, next] = box.querySelectorAll("[data-go]");
+    back.disabled = !W.f; next.disabled = W.f === last;
     main.textContent = W.timer ? txt("player.pause") : W.f === last ? txt("player.again") : txt("player.play");
     slider.max = last; slider.value = W.f;
     see.line?.(W.mine ? 0 : still.line);
@@ -165,7 +165,7 @@ function walker(box, given, see) {
     if (e.target.closest("[data-whole]")) { store.set("whole", (U.whole = !U.whole) ? 1 : ""); draw(); return box.querySelector("[data-whole]").focus({ preventScroll: true }); }
     if (!b) return;
     see.moved?.();
-    if (b.dataset.go === "start" || (b.dataset.go === "play" && W.f === end())) { stop(); return go(0); }      // back to the start, and wait there
+    if (b.dataset.go === "play" && W.f === end()) { stop(); return go(0); }      // back to the start, and wait there
     if (b.dataset.go !== "play") { stop(); return go(W.f + +b.dataset.go); }
     if (W.timer) { stop(); return draw(); }
     W.timer = setInterval(() => { if (!box.isConnected) return stop(); if (W.f >= end() - 1) stop(); go(W.f + 1); }, 900);

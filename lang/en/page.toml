@@ -136,6 +136,9 @@ more = "More about this problem"
 pieces = { one = "{n} piece", other = "{n} pieces" }
 swaps = { one = "{n} swap", other = "{n} swaps" }
 tips = "Hints"
+why = "Why this answer"
+here = "In this problem"
+code = "The code"
 own = "Your own statement"
 back = "Back to problems"
 empty = "Paste a statement in English. The axes answer at once."
@@ -150,7 +153,7 @@ varied = "Problems of this pattern differ here, and the statement has no words f
 lost = "Not clear"
 lostwhy = "None of our phrases are here. Try “Complexity” and “Data”, they do not depend on the pattern."
 guess = "This is a guess from the words. On unseen problems the pattern is right in {first} of cases and among the first three in {three}."
-how = "How to tell in any problem"
+how = "In any problem"
 rivals = "What else the words speak for"
 page = "Open the page of {name}"
 nolimit = "The statement gives no limit. In an interview ask first: how big is the input?"
@@ -249,12 +252,9 @@ yes = "✓ I know it"
 link = "Link"
 copied = "Copied"
 nolink = "Could not copy"
-already = { one = "You already know: {n}", other = "You already know: {n}" }
 count = "Known {n} of {all}"
 frame = "The frame of {name}"
 framenote = { one = "The grey lines are common to the family.", other = "The grey lines are the same in {n} problems. Learn them once, and they fold away." }
-unfold = "Show the frame"
-fold = "Fold the frame"
 
 [reset]
 ask = "Reset progress"
@@ -414,8 +414,7 @@ answer = "Answer: {got}"
 wrong = "Got: {got}, correct: {want}"
 play = "Play"
 pause = "Pause"
-again = "To the start"
-start = "To the start"
+again = "Reset"
 price = "price {n}"
 
 [train]

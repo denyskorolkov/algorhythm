@@ -1,5 +1,5 @@
 /* Learning goes through the problems in one order, and through the same steps in each. A step has things to know: some are the same in many problems
-   (a piece of syntax, how a pattern works, the frame of the code), one is its own. The reader says "I know it" once, and it steps aside everywhere.
+   (a piece of syntax, how a pattern works, the frame of the code), one is its own. The reader says "I know it" once, and it folds into one line everywhere.
    The check asks what is known. What was forgotten goes back to its step. Every thing is kept by its address. */
 const STEPS = D.axes.steps;
 const ownOf = (p) => D.path.filter((n) => byLc[n].main === p);
@@ -62,20 +62,20 @@ function drawKept() {
   for (const b of document.querySelectorAll("[data-keep]")) {
     const on = knows(knownNow()[b.dataset.keep]);
     b.setAttribute("aria-pressed", on); b.innerHTML = keepInner(b.dataset.keep);
-    b.closest(".pieces article")?.classList.toggle("known", on);
+    b.closest(".pieces article, .share")?.classList.toggle("known", on);
   }
   if ($("y-known")) $("y-known").innerHTML = syntaxCount();
 }
 document.addEventListener("click", (e) => {
   const keep = e.target.closest("[data-keep]"), link = e.target.closest("[data-link]");
   if (keep) {
-    const id = keep.dataset.keep, home = keep.closest("#o-axis, #o-key, #o-ideas");
-    mark([id], keep.getAttribute("aria-pressed") !== "true");
-    if (!home) return drawKept();
-    const all = () => [...home.querySelectorAll(".share [data-keep]")], at = all().indexOf(keep);
-    O.kept = !!keep.closest(".knowns");
-    drawOne();                                                   // the block steps aside, the next one takes its place
-    (all()[Math.min(Math.max(at, 0), all().length - 1)] ?? $("o-next").querySelector("button"))?.focus({ preventScroll: true });
+    const id = keep.dataset.keep, on = keep.getAttribute("aria-pressed") !== "true";
+    mark([id], on);
+    delete O.flips[id];
+    if (on && "concept-" + O.concept === id) O.concept = "";
+    if (!keep.closest("#v-one")) { if (on) keep.closest(".share")?.querySelector("details").removeAttribute("open"); return drawKept(); }
+    drawOne();                                                   // the section folds where it stands
+    $("v-one").querySelector(`[data-keep="${id}"]`)?.focus({ preventScroll: true });
   }
   if (link) navigator.clipboard.writeText(location.href.replace(/#.*/, "") + "#" + link.dataset.link).then(() => txt("know.copied"), () => txt("know.nolink")).then((said) => {
     link.textContent = said;
@@ -83,31 +83,25 @@ document.addEventListener("click", (e) => {
   });
 });
 
-/* what many problems share, on the page of one of them */
-function shareBlock(id, n) {
-  const cut = id.indexOf("-"), kind = id.slice(0, cut), name = id.slice(cut + 1), button = `<p class="keeps">${keepButton(id)}</p>`;
+/* a step is a row of sections, always in the same order. What is known folds into one line on its own place, a tap opens it again */
+const opens = (id) => O.flips[id] ?? !knows(knownNow()[id]);      // flips = what the reader opened or closed on this step
+const card = (id, inside) => `<article class="share${knows(knownNow()[id]) ? " known" : ""}">${inside}<p class="keeps">${keepButton(id)}</p></article>`;
+const block = (id, title, body) => card(id, `<details data-block="${id}"${opens(id) ? " open" : ""}><summary>${esc(title)}</summary><div class="in">${body}</div></details>`);
+function sharedBlock(id, n) {
+  const cut = id.indexOf("-"), kind = id.slice(0, cut), name = id.slice(cut + 1);
   if (kind === "concept") return conceptBox(name, [n]);
   if (kind === "syntax") {
     const { code, gives, re } = D.code[U.prog].syntax[name], line = shownCode(n).find((x) => new RegExp(re).test(x));
-    return `<article class="share"><h3>${esc(X.syntax.pieces[name].name)}</h3><code class="seen">${esc(line.trim())}</code><p>${esc(X.syntax.pieces[name].what)}</p><details><summary>${esc(txt("syntax.example"))}</summary><pre>${esc(code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(gives.trim())}</pre>${partsOf(name, true)}</details>${button}</article>`;
+    return block(id, X.syntax.pieces[name].name, `<code class="seen">${esc(line.trim())}</code><p>${esc(X.syntax.pieces[name].what)}</p><details><summary>${esc(txt("syntax.example"))}</summary><pre>${esc(code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(gives.trim())}</pre>${partsOf(name, true)}</details>`);
   }
-  const [title, body] = kind === "p" ? [`${pname(name)}: ${txt("study.works")}`, stepsHow(name)] : kind === "struct" ? [AX().structs[name].name, `<p>${esc(AX().structs[name].when)}</p>`] : [txt("look.how"), `<p>${esc(AX()[name].how)}</p>`];
-  return `<article class="share"><h3>${esc(title)}</h3>${body}${button}</article>`;
+  if (kind === "p") return block(id, txt("study.works"), `${stepsHow(name)}<p><a href="#p-${name}">${esc(txt("look.page", { name: pname(name) }))}</a></p>`);
+  return kind === "struct" ? block(id, AX().structs[name].name, `<p>${esc(AX().structs[name].when)}</p>`) : block(id, txt("look.how"), `<p>${esc(AX()[name].how)}</p>`);
 }
-// [what is still to learn, what is known and put away in one line]
-function sharesOf(n, step) {
-  const all = sharedOf(n, step).filter((id) => !id.startsWith("frame-")), fresh = all.filter((id) => !knows(knownNow()[id])), kept = all.filter((id) => !fresh.includes(id));
-  const draw = (list) => list.map((id) => shareBlock(id, n)).join("");
-  return [fresh.length ? `<div class="shares">${draw(fresh)}</div>` : "", kept.length ? `<details class="knowns" data-kept${O.kept ? " open" : ""}><summary>✓ ${esc(txt("know.already", { n: kept.length }))}</summary><div class="shares">${O.kept ? draw(kept) : ""}</div></details>` : ""];
-}
-// The frame of the code: grey lines that every problem of the family has. Once it is known, they fold.
-const frameKnown = (r) => knows(knownNow()["frame-" + r.engine]);
-function frameBlock(r) {
-  const id = "frame-" + r.engine, n = Object.values(D.recipes).filter((x) => x.engine === r.engine).length, name = txt("know.frame", { name: pname(r.engine) });
-  return frameKnown(r) ? `<p class="keeps"><button data-unfold>${esc(O.frame ? txt("know.fold") : txt("know.unfold"))}</button>${O.frame ? keepButton(id) : ""}</p>`
-    : `<article class="share"><h3>${esc(name)}</h3><p>${esc(txt("know.framenote", { n }))}</p><p class="keeps">${keepButton(id)}</p></article>`;
-}
-$("o-key").addEventListener("click", (e) => { if (e.target.closest("[data-unfold]")) { O.frame = !O.frame; drawOne(); $("o-key").querySelector("[data-unfold]").focus({ preventScroll: true }); } });
+const sharedBlocks = (n, step) => sharedOf(n, step).filter((id) => !id.startsWith("frame-")).map((id) => sharedBlock(id, n)).join("");
+// The frame of the code: grey lines that every problem of the family has. Once it is known, they fold, and come back when its section is opened.
+const frameId = (r) => "frame-" + r.engine;
+const frameFolds = (r) => knows(knownNow()[frameId(r)]) && !opens(frameId(r));
+const frameBlock = (r) => block(frameId(r), txt("know.frame", { name: pname(r.engine) }), `<p>${esc(txt("know.framenote", { n: Object.values(D.recipes).filter((x) => x.engine === r.engine).length }))}</p>`);
 
 /* from step to step */
 const listNow = () => listFor(O.from);

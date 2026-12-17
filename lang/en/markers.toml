@@ -97,7 +97,7 @@ name = "Repeats and frequencies"
 why = "“Have I seen this” is a question for memory with O(1) access."
 
 [pair]
-name = "Find a pair or a triplet"
+name = "Find elements that fit together"
 why = "Fix one, then ask the memory or the order for the other."
 
 [palindrome]
