@@ -384,7 +384,7 @@ footer{border-top:2px solid var(--ink);padding-block:28px 36px;margin-top:24px}
 .flinks a{font-weight:600;text-decoration:none}.flinks a:hover,.flinks a[aria-current]{text-decoration:underline;text-underline-offset:4px}
 .fabout{margin:0;display:grid;gap:16px}
 .fabout dt a{font-weight:650}
-.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic.fill{fill:currentColor;stroke:none}.flinks a,.fabout dt a{display:inline-flex;align-items:center;gap:10px}.fabout dd{padding-left:30px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}img.ic{display:block;object-fit:contain}.flinks a,.fabout dt a{display:inline-flex;align-items:center;gap:10px}.fabout dd{padding-left:30px}
 .fabout dd{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.45;max-width:36em}
 #foot{border-top:1px solid var(--line);margin:28px 0 0;padding-top:16px}
 @media(max-width:600px){.fcols{grid-template-columns:minmax(0,1fr)}.flinks{grid-template-columns:1fr 1fr}}
