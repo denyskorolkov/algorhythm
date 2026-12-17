@@ -37,7 +37,9 @@ const itemsOf = (n, step) => [...sharedOf(n, step), ...(step === "syntax" ? [] :
 const openIn = (n, step) => itemsOf(n, step).filter((id) => !knows(knownNow()[id]));
 const doneIn = (n) => walkSteps(n).filter((step) => !openIn(n, step).length);
 const openStep = (n) => walkSteps(n).find((step) => openIn(n, step).length);
-const lostIn = (n) => walkSteps(n).filter((step) => itemsOf(n, step).some((id) => knownNow()[id]?.box < 0));
+// What came back is shown only in a problem that was begun: a forgotten piece of advice is shared by all of them, but nothing was lost where nothing was learned.
+const begun = (n) => Object.keys(knownNow()).some((id) => id.startsWith(n + "-"));
+const lostIn = (n) => !begun(n) ? [] : walkSteps(n).filter((step) => itemsOf(n, step).some((id) => knownNow()[id]?.box < 0));
 // A problem is passed when its own steps are known. What it shares with others can come back without taking it away.
 const passed = (n) => walkSteps(n).every((step) => step === "syntax" || knows(knownNow()[`${n}-${step}`]));
 const listFor = (p) => (P[p] ? ownOf(p) : D.path);
@@ -92,7 +94,7 @@ function sharedBlock(id, n) {
   if (kind === "concept") return conceptBox(name, [n]);
   if (kind === "syntax") {
     const { code, gives, re } = D.code[U.prog].syntax[name], line = shownCode(n).find((x) => new RegExp(re).test(x));
-    return block(id, X.syntax.pieces[name].name, `<code class="seen">${esc(line.trim())}</code><p>${esc(X.syntax.pieces[name].what)}</p><details><summary>${esc(txt("syntax.example"))}</summary><pre>${esc(code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(gives.trim())}</pre>${partsOf(name, true)}</details>`);
+    return block(id, X.syntax.pieces[name].name, `<code class="seen">${esc(line.trim())}</code><p>${esc(X.syntax.pieces[name].what)}</p><details><summary>${esc(txt("syntax.example"))}</summary><pre>${esc(code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(gives.trim())}</pre>${partsOf(name, true)}</details><p><a href="#syntax-${name}">${esc(txt("syntax.open"))}</a></p>`);
   }
   if (kind === "p") return block(id, txt("study.works"), `${stepsHow(name)}<p><a href="#p-${name}">${esc(txt("look.page", { name: pname(name) }))}</a></p>`);
   return kind === "struct" ? block(id, AX().structs[name].name, `<p>${esc(AX().structs[name].when)}</p>`) : block(id, txt("look.how"), `<p>${esc(AX()[name].how)}</p>`);
@@ -111,7 +113,7 @@ function problemAfter(n) { const list = listNow(), at = list.indexOf(n); return 
 function nextButtons(c) {
   if (c.own || O.swap || !walkSteps(c.n).includes(O.axis)) return "";
   const open = openIn(c.n, O.axis), to = stepAfter(c.n, O.axis), next = to ? AX()[to].name : byLc[problemAfter(c.n)]?.title ?? txt("learn.finish"), left = to ? [] : walkSteps(c.n).filter((x) => x !== O.axis && openIn(c.n, x).length);
-  return `<p class="tools">${open.length ? `<button class="btn main" data-on="know">${esc(txt("learn.know"))}</button><button class="btn flat" data-on="skip">${esc(txt("learn.skip"))}</button>` : `<button class="btn main" data-on="skip">${esc(txt("learn.further"))}</button>`}</p>
+  return `<p class="tools">${open.length ? `<button class="btn main" data-on="know">${esc(txt("learn.know"))}</button><button class="btn flat" data-on="skip">${esc(txt("learn.skip"))}</button>` : `<button class="btn main" data-on="skip">${esc(txt("learn.further"))}</button>`}${knownIn(c.n).length ? `<a class="btn flat" href="#check-${c.n}">${esc(txt("check.mine"))}</a>` : ""}</p>
     <p class="small soft">${esc(txt("learn.then", { name: next }))}${left.length ? ` ${esc(txt("learn.left", { list: left.map((x) => AX()[x].name) }))}` : ""}</p>`;
 }
 $("o-next").addEventListener("click", (e) => {
@@ -250,11 +252,10 @@ const isTest = (line) => /^\s*(?:\} )?(?:if|elif|else if|while|for)\b/.test(line
 function codeGaps(n, fits, seed) { const some = gapsOf(n, fits, 3, seed); return some.length ? some : gapsOf(n, () => true, 3, seed); }
 const textPick = (title, right, all, text, seed) => [{ kind: "pick", title, right, options: amongFour(right, all.filter((x) => x !== right), seed).map((v) => ({ v, label: text(v), long: true })), points: 1 }];
 
-// A question about how to tell something "in any problem" is asked on a problem that was not learned yet, if its pattern is known.
-function strangerFor(axis) {
-  const fits = D.path.filter((n) => (!STEPS.includes(axis) || walkSteps(n).includes(axis)) && (axis !== "cond" || (D.recipes[n] && asksOf(n).length))), known = knownNow(), ready = fits.filter((n) => knows(known["p-" + MAIN[n]]));
-  const fresh = ready.filter((n) => !knows(known[`${n}-${axis}`])), list = fresh.length ? fresh : ready.length ? ready : fits;
-  return list[today() % list.length];
+// A question about how to tell something "in any problem" is asked on a problem where the reader has learned it. 0 when there is none yet.
+function learnedFor(axis) {
+  const fits = D.path.filter((n) => (!STEPS.includes(axis) || walkSteps(n).includes(axis)) && (axis !== "cond" || (D.recipes[n] && asksOf(n).length))), list = fits.filter((n) => knows(knownNow()[`${n}-${axis}`]));
+  return list.length ? list[today() % list.length] : 0;
 }
 // { n: the problem with its statement, name, ask, steps }
 function questionFor(id) {
@@ -272,8 +273,8 @@ function questionFor(id) {
     const kit = kitWith(name), all = Object.keys(kit), near = all.filter((x) => x !== name && kit[x].group === kit[name].group), far = all.filter((x) => x !== name && !near.includes(x));
     return { ...about, lead: X.syntax.pieces[name].what, steps: [{ kind: "pick", title: face.ask, right: name, options: amongFour(name, near.length > 2 ? near : [...near, ...mixUp(far, seed).slice(0, 3 - near.length)], seed).map((v) => ({ v, code: kit[v].code.trim() })), points: 1 }] };
   }
-  if (kind === "how") { const n = strangerFor(name); return { name: `${n}. ${byLc[n].title}`, ask: AX()[name].ask, back: face.back, n, steps: name === "cond" ? aboutKnob(n, asksOf(n)[today() % asksOf(n).length]) : aboutAxis(n, name, seed) }; }
-  if (kind === "frame") { const n = D.path.find((x) => D.recipes[x]?.engine === name), grey = sharedLines(n); return { ...about, steps: codeGaps(n, (_, i) => grey[i], seed) }; }
+  if (kind === "how") { const n = learnedFor(name); if (!n) return { ...about, steps: textPick(face.ask, name, Object.keys(AX()).filter((x) => AX()[x].how && x !== "swap"), (v) => AX()[v].how, seed) }; return { name: `${n}. ${byLc[n].title}`, ask: AX()[name].ask, back: face.back, n, steps: name === "cond" ? aboutKnob(n, asksOf(n)[today() % asksOf(n).length]) : aboutAxis(n, name, seed) }; }
+  if (kind === "frame") { const family = D.path.filter((x) => D.recipes[x]?.engine === name), n = family.find((x) => knows(knownNow()[x + "-code"])) ?? family[0], grey = sharedLines(n); return { ...about, steps: codeGaps(n, (_, i) => grey[i], seed) }; }
   const { lc: n, axis, knob } = spotOf(id), grey = D.recipes[n] ? sharedLines(n) : [];
   if (axis === "cond") return { ...about, n, steps: knobs(n, knob ? [knob] : D.recipes[n] ? asksOf(n) : []) };
   if (axis === "code") return { ...about, n, steps: codeGaps(n, (_, i) => !grey[i], seed) };
@@ -295,13 +296,15 @@ function tick() {
 }
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-const Q = { p: "", list: [], i: 0, exam: false, done: [], q: null, step: 0, hits: 0, misses: 0, time: 0, over: null, found: [], wrong: [], other: [] };      // the check that is going on
+const Q = { p: "", list: [], i: 0, exam: false, done: [], q: null, step: 0, hits: 0, misses: 0, time: 0, over: null, found: [], wrong: [], other: [], asked: [], skipped: 0 };      // the check that is going on. asked = since the page was opened
 const groupOf = (id) => id.slice(0, id.indexOf("-"));             // the number of a problem, or the kind of a thing
-function startCheck(p = "", early = false) {
+const knownIn = (n) => Object.keys(knownNow()).filter((id) => knows(knownNow()[id]) && exists(id) && (groupOf(id) === String(n) || (!id.startsWith("how-") && walkSteps(n).some((step) => itemsOf(n, step).includes(id)))));
+// p = a pattern or the number of a problem. Without it: what is due, and when nothing is, what was not asked for the longest time.
+function startCheck(p = "") {
   const known = Object.fromEntries(Object.entries(knownNow()).filter(([id]) => exists(id))), away = !p && longAway(known, store.get("seen", 0), today());
-  const mine = p && Object.fromEntries(Object.entries(known).filter(([id]) => id === "p-" + p || ownOf(p).includes(+groupOf(id))));
-  const list = p ? mixed(oldest(mine).slice(0, SIZE), groupOf) : away ? exam(known, groupOf, today()) : early || dueNow(known, today()).length ? sitting(known, groupOf, today()) : [];
-  Object.assign(Q, { p, list, i: 0, exam: away, done: [] });
+  const own = byLc[p] ? knownIn(+p) : [], mine = p && Object.fromEntries(Object.entries(known).filter(([id]) => own.includes(id) || id === "p-" + p || ownOf(p).includes(+groupOf(id))));
+  const list = p ? mixed(oldest(mine).slice(0, SIZE), groupOf) : away ? exam(known, groupOf, today()) : sitting(known, groupOf, today(), Q.asked);
+  Object.assign(Q, { p, list, i: 0, exam: away, done: [], skipped: 0 });
   openQuestion();
 }
 function openQuestion() {
@@ -312,9 +315,8 @@ function drawCheck() {
   if (Q.q && !Q.over && Q.words !== U.lang + U.prog) openQuestion();         // another language of the page or of the code: the same question again
   if (Q.q && !Q.over) tick();
   const known = knownNow(), all = oldest(known).filter(exists), due = all.filter((id) => known[id].due <= today());
-  $("k-title").textContent = Q.exam ? txt("check.exam") : Q.p ? `${txt("check.title")}: ${pname(Q.p)}` : txt("check.title");
-  $("k-now").innerHTML = Q.q ? questionView() : Q.done.length ? scoreOf(due.length) : !all.length ? `<p>${esc(txt("check.none"))}</p><p class="tools"><a class="btn main" href="#learn">${esc(txt("learn.title"))}</a></p>`
-    : `<p>${esc(txt("check.rest", { when: inDays(known[all[0]].due - today()) }))}</p><p class="tools"><button class="btn" data-early>${esc(txt("check.early"))}</button></p>`;
+  $("k-title").textContent = Q.exam ? txt("check.exam") : Q.p ? `${txt("check.title")}: ${P[Q.p] ? pname(Q.p) : byLc[Q.p].title}` : txt("check.title");
+  $("k-now").innerHTML = Q.q ? questionView() : Q.done.length || Q.skipped ? scoreOf(due.length) : `<p>${esc(txt("check.none"))}</p><p class="tools"><a class="btn main" href="#learn">${esc(txt("learn.title"))}</a></p>`;
   $("k-all").hidden = !all.length || !!Q.q;
   $("k-list").innerHTML = Q.q ? "" : all.map((x) => { const f = faceOf(x); return `<li><a href="#${x}"><b>${esc(f.name)}</b><span class="small soft">${esc(f.ask)}</span></a><span class="small soft">${esc(inDays(known[x].due - today()))}</span></li>`; }).join("");
 }
@@ -352,13 +354,13 @@ const pastView = (q) => q.steps.slice(0, Q.step).filter((s) => s.kind === "pick"
 function questionView() {
   const q = Q.q, id = Q.list[Q.i], at = txt("check.at", { n: Q.i + 1, all: Q.list.length }), row = knownNow()[id];
   const words = !Q.over && q.steps[Q.step].kind === "words", step = Q.over ? "" : `<div id="k-step">${stepView(q.steps[Q.step])}</div>`;                  // what to look for stands above the statement
-  const end = Q.over && `<div class="note" role="status"><p><b>${esc(Q.over.good ? txt("check.good", { share: share(), time: clock(Q.time) }) : txt("check.lost", { share: share(), need: PASS }))}</b></p>${Q.over.good ? `<p>${esc(`${{ fast: txt("check.fast"), even: txt("check.even"), slow: txt("check.slow") }[Q.over.pace]} ${txt("check.next", { when: inDays(row.due - today()) })}`)}</p>` : `${q.steps[0].kind === "gap" ? "" : `<div class="back">${q.back()}</div>`}`}</div><p class="tools"><button class="btn main" data-next>${esc(txt("learn.further"))}</button></p>`;
-  return `${dashes(Q.list.length, Q.i, at)}<p class="small soft counts"><span>${esc(at)}</span><span>${Q.hits + Q.misses ? esc(txt("check.share", { n: share() })) : ""}</span><span id="k-time">${clock(Q.time)}</span></p><article class="card"><p class="small soft">${esc(q.name)}</p><h2>${esc(q.ask)}</h2>${q.lead ? `<p>${esc(q.lead)}</p>` : ""}${q.pic ? `<img class="cardpic" src="${src(q.pic)}" alt="">` : ""}${words ? pastView(q) + step : ""}${q.n ? statement(q) : ""}${words ? "" : pastView(q) + codeWithGaps(q) + (end || step)}</article>`;
+  const end = Q.over && `<div class="note" role="status"><p><b>${esc(Q.over.good ? txt("check.good", { share: share(), time: clock(Q.time) }) : txt("check.lost", { share: share(), need: PASS }))}</b></p>${Q.over.good ? `<p>${esc(`${Q.over.ahead ? txt("check.ahead") : { fast: txt("check.fast"), even: txt("check.even"), slow: txt("check.slow") }[Q.over.pace]} ${txt("check.next", { when: inDays(row.due - today()) })}`)}</p>` : `${q.steps[0].kind === "gap" ? "" : `<div class="back">${q.back()}</div>`}`}</div><p class="tools"><button class="btn main" data-next>${esc(txt("learn.further"))}</button></p>`;
+  return `${dashes(Q.list.length, Q.i, at)}<p class="small soft counts"><span>${esc(at)}</span><span>${Q.hits + Q.misses ? esc(txt("check.share", { n: share() })) : ""}</span><span id="k-time">${clock(Q.time)}</span></p><article class="card"><p class="small soft">${esc(q.name)}</p><h2>${esc(q.ask)}</h2>${q.lead ? `<p>${esc(q.lead)}</p>` : ""}${q.pic ? `<img class="cardpic" src="${src(q.pic)}" alt="">` : ""}${words ? pastView(q) + step : ""}${q.n ? statement(q) : ""}${words ? "" : pastView(q) + codeWithGaps(q) + (end || step)}</article>${Q.over ? "" : `<p class="tools"><button class="btn flat" data-skip>${esc(txt("check.skip"))}</button></p>`}`;
 }
 function scoreOf(left) {
   const good = Q.done.filter(([, ok]) => ok).length, lost = Q.done.filter(([, ok]) => !ok).map(([id]) => id);
-  return `<h2>${esc(txt("check.score", { n: good, all: Q.done.length }))}</h2>${lost.length ? `<p>${esc(txt("check.back"))}</p><ul class="lost">${lost.map((id) => { const f = faceOf(id); return `<li><a href="#${homeOf(id) || id}">${esc(f.name)}</a> <span class="small soft">${esc(f.ask)}</span></li>`; }).join("")}</ul>` : `<p>${esc(txt("check.clean"))}</p>`}${Q.exam ? `<p class="small soft">${esc(txt("check.spread"))}</p>` : ""}
-    <p class="tools"><a class="btn main" href="#learn">${esc(txt("learn.title"))}</a>${left ? `<button class="btn" data-more>${esc(txt("check.more", { n: left }))}</button>` : ""}</p>`;
+  return `<h2>${esc(Q.done.length ? txt("check.score", { n: good, all: Q.done.length }) : txt("check.skipped", { n: Q.skipped }))}</h2>${Q.skipped ? `<p>${esc(`${Q.done.length ? txt("check.skipped", { n: Q.skipped }) + ". " : ""}${txt("check.later")}`)}</p>` : ""}${!Q.done.length ? "" : lost.length ? `<p>${esc(txt("check.back"))}</p><ul class="lost">${lost.map((id) => { const f = faceOf(id); return `<li><a href="#${homeOf(id) || id}">${esc(f.name)}</a> <span class="small soft">${esc(f.ask)}</span></li>`; }).join("")}</ul>` : `<p>${esc(txt("check.clean"))}</p>`}${Q.exam ? `<p class="small soft">${esc(txt("check.spread"))}</p>` : ""}
+    <p class="tools"><a class="btn main" href="#learn">${esc(txt("learn.title"))}</a>${oldest(knownNow()).some(exists) ? `<button class="btn" data-more>${esc(left ? txt("check.more", { n: left }) : txt("check.again"))}</button>` : ""}</p>`;
 }
 
 /* a press */
@@ -383,10 +385,10 @@ function press(done) {
   if (!done) return;
   Object.assign(Q, { step: Q.step + 1, found: [], wrong: [], other: [] });
   if (Q.step < Q.q.steps.length) return;
-  const id = Q.list[Q.i], good = share() >= PASS, pace = paceOf(Q.q, Q.time);
+  const id = Q.list[Q.i], good = share() >= PASS, pace = paceOf(Q.q, Q.time), ahead = knownNow()[id]?.due > today();
   keepKnown({ ...knownNow(), [id]: recall(knownNow()[id], good, today(), pace) }, !Q.exam);
-  Q.done.push([id, good]);
-  Q.over = { good, pace };
+  Q.done.push([id, good]); Q.asked.push(id);
+  Q.over = { good, pace, ahead };
 }
 function nextQuestion() {
   Q.i++;
@@ -395,8 +397,9 @@ function nextQuestion() {
 }
 $("k-now").addEventListener("click", (e) => {
   const on = (name) => e.target.closest(`[data-${name}]`), step = Q.q?.steps[Q.step], was = Q.step;
-  if (on("early") || on("more")) startCheck("", true);
+  if (on("more")) startCheck();
   else if (on("next")) nextQuestion();
+  else if (on("skip")) { Q.skipped++; Q.asked.push(Q.list[Q.i]); nextQuestion(); }                // neither known nor forgotten: the record stays as it was
   else if (on("word")) press(pressWord(step, +on("word").dataset.word));
   else if (on("pick")) press(pressOption(step, +on("pick").dataset.pick));
   else return;

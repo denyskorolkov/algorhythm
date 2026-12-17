@@ -76,6 +76,16 @@ class Memory(unittest.TestCase):
         self.assertEqual(ask(js, rows), [["2-a", "3-a"], ["2-a"], ["2-a", "3-a"]])          # on day 4 nothing is due: it was asked for ahead of time
         self.assertEqual(ask(f"sitting(x, {self.GROUP}, 5)", {}), [])
 
+    def test_a_check_can_be_taken_again_at_once(self):
+        """Nothing is due, and the reader wants more: first what was not asked yet, then everything from the start."""
+        rows = {f"{n}-a": {"box": 0, "due": 9 + n} for n in range(1, 21)}
+        first = ask(f"sitting(x, {self.GROUP}, 5)", rows)
+        again = ask(f"sitting(x.rows, {self.GROUP}, 5, x.first)", {"rows": rows, "first": first})
+        self.assertEqual(len(first), 15)
+        self.assertEqual(set(rows) - set(first) - set(again), set())
+        rows["7-a"]["due"] = 5
+        self.assertEqual(ask(f"sitting(x.rows, {self.GROUP}, 5, ['7-a'])", {"rows": rows}), ["7-a"])          # what is due comes before everything
+
     def test_a_year_of_learning(self):
         """Five things a day and every answer is right: all get checked, no check is too long, the queue does not grow without end."""
         js = f"""(() => {{ const known = {{}}, left = x.flatMap((n) => ["pattern", "struct", "loops", "cond", "code"].map((s) => n + "-" + s)); return Array.from({{ length: 365 }}, (_, day) => {{

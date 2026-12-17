@@ -1525,7 +1525,7 @@ function goTo() {
   if (view === "patterns") { drawBoard(); B.at = ""; wires(); scrollTo(0, 0); if (move || basic) { $(h).open = true; $(h).scrollIntoView({ block: "start" }); } }
   if (view === "pattern") { drawPattern(); scrollTo(0, 0); }
   if (view === "syntax") { drawSyntax(); piece ? $(h).scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
-  if (view === "check") { startCheck(P[lesson] ? lesson : ""); drawCheck(); scrollTo(0, 0); }
+  if (view === "check") { startCheck(P[lesson] || byLc[lesson] ? lesson : ""); drawCheck(); scrollTo(0, 0); }
   if (view === "train") { T.lc ? drawTrainer() : nextTask(); scrollTo(0, 0); }
   if (view === "how") { curve(); scrollTo(0, 0); }
   if (view === "read" && h !== "read") solve ? $("solve").scrollIntoView({ block: "start" }) : scrollTo(0, 0);

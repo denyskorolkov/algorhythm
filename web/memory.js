@@ -31,10 +31,10 @@ function mixed(ids, group) {
 }
 const oldest = (known) => Object.keys(known).filter((id) => knows(known[id])).sort((a, b) => known[a].due - known[b].due);
 const dueNow = (known, today) => oldest(known).filter((id) => known[id].due <= today);
-// What to ask today. When nothing is due and the reader wants to be asked anyway: what was not asked for the longest time.
-function sitting(known, group, today) {
-  const due = dueNow(known, today);
-  return mixed((due.length ? due : oldest(known)).slice(0, SIZE), group);
+// What to ask now. A check can be taken at any moment: when nothing is due, it asks what waits for the longest time. asked = what it has just asked, that goes last.
+function sitting(known, group, today, asked = []) {
+  const due = dueNow(known, today), all = oldest(known);
+  return mixed((due.length ? due : [...all.filter((id) => !asked.includes(id)), ...all.filter((id) => asked.includes(id))]).slice(0, SIZE), group);
 }
 
 // After a long break everything is due at once. The exam asks a little of everything: one thing from each group in turn.
