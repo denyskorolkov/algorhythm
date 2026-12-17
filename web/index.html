@@ -10,9 +10,9 @@
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="#one">Algorhythm</a>
+  <a class="logo" href="#learn">Algorhythm</a>
   <nav data-t-aria-label="nav.label">
-    <a href="#one" data-t="nav.one"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#learn" data-t="nav.learn"></a><a href="#syntax" data-t="nav.syntax"></a>
+    <a href="#learn" data-t="nav.learn"></a><a href="#patterns" data-t="nav.patterns"></a><a href="#syntax" data-t="nav.syntax"></a>
   </nav>
   <div class="seek" role="search"><input id="seek" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-t-placeholder="seek.hint" data-t-aria-label="seek.label" aria-controls="found"><div id="found" hidden></div></div>
   <div class="prefs">
@@ -23,8 +23,7 @@
 <section id="v-one">
   <div class="wrap one">
     <div>
-      <div id="o-lesson"></div>
-      <div class="tools" id="o-pick"><select id="o-problem" data-t-aria-label="one.problem"></select><button class="btn" id="o-other" data-t="card.next"></button><button class="btn flat" id="o-mine"></button></div>
+      <div class="tools" id="o-pick"><select id="o-problem" data-t-aria-label="one.problem"></select><button class="btn flat" id="o-mine"></button></div>
       <textarea id="o-own" data-t-placeholder="read.paste" data-t-aria-label="read.ownlabel" hidden></textarea>
       <div class="sheet" id="o-sheet"></div>
       <p class="small soft" id="o-sites"></p>
@@ -33,7 +32,6 @@
     <div id="o-say" aria-live="polite"></div>
     <div class="right">
       <div id="o-axis"></div>
-      <div id="o-card"></div>
       <div id="o-box">
         <pre class="lines" id="o-code"></pre>
         <div id="o-key"></div>
@@ -50,10 +48,6 @@
     <div class="phead"><img id="learnpic" data-t-alt="learn.title"><div><h1 data-t="learn.title"></h1><p style="margin-top:10px;max-width:40em" data-t="learn.intro"></p><div id="today"></div></div></div>
     <h2 style="margin-top:36px" data-t="learn.path"></h2><p class="lead" data-t="learn.pathnote"></p>
     <div id="path"></div>
-    <h2 style="margin-top:36px" data-t="check.title"></h2><p class="lead" data-t="check.intro"></p>
-    <div id="check"></div>
-    <h2 style="margin-top:36px" data-t="cards.title"></h2><p class="lead" data-t="cards.intro"></p>
-    <div id="mem"></div>
     <section id="progress">
       <h2 data-t="copy.title"></h2><p class="lead" data-t="copy.note"></p>
       <p class="small soft" id="c-last"></p>
@@ -66,8 +60,6 @@
       </details>
       <div id="c-say" role="status"></div>
     </section>
-    <h2 style="margin-top:36px" data-t="learn.bypattern"></h2>
-    <div class="lessons" id="bypattern"></div>
   </div>
 </section>
 <section id="v-read">
@@ -107,17 +99,18 @@
   </div>
   <div class="wrap band ax-code" id="concepts"></div>
 </section>
-<section id="v-cards">
+<section id="v-check">
   <div class="wrap band cards ax-code">
     <p><a href="#learn" data-t="learn.title"></a></p>
-    <h1 data-t="cards.title"></h1>
+    <h1 id="k-title"></h1>
     <div id="k-now"></div>
-    <details class="whole" id="k-all"><summary><b data-t="cards.all"></b></summary><ul id="k-list"></ul></details>
+    <details class="whole" id="k-all"><summary><b data-t="check.all"></b></summary><ul id="k-list"></ul></details>
   </div>
 </section>
 <section id="v-syntax">
   <div class="wrap band">
     <h1 data-t="syntax.title"></h1><p style="margin-top:10px;max-width:40em" data-t="syntax.intro"></p>
+    <p id="y-known"></p>
     <div id="y-pick"></div>
     <div id="y-list"></div>
   </div>

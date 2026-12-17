@@ -53,7 +53,7 @@ def build(root=kb.ROOT, out=OUT):
              "/*{{run}}*/": (WEB / "run.js").read_text(encoding="utf-8"),
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
              "/*{{walk}}*/": (WEB / "walk.js").read_text(encoding="utf-8"),
-             "/*{{cards}}*/": (WEB / "cards.js").read_text(encoding="utf-8"),
+             "/*{{learn}}*/": (WEB / "learn.js").read_text(encoding="utf-8"),
              "/*{{data}}*/null": json.dumps(everything, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
     for hole, text in parts.items():
         assert page.count(hole) == 1, hole

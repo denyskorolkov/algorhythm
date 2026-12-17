@@ -1,5 +1,9 @@
 # The axes of the analyzer. name = the tile, ask = the question of the axis, how = how to answer it from the statement.
 
+[syntax]
+name = "Syntax"
+ask = "Which pieces of the language does it need?"
+
 [pattern]
 name = "Pattern"
 ask = "Which pattern is it?"

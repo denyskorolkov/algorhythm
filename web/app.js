@@ -300,7 +300,7 @@ $("why").addEventListener("click", (e) => { const a = e.target.closest("[data-ru
 const B = { p: "window", at: "", v: 0, run: 0, next: 0, f: 0, timer: 0 };   // at: whose arrows are shown, v: the problem of the variations, next: the run to open with the next pattern
 const fams = D.families;
 const drawBoard = () => { $("board").innerHTML = fams.map((f) => `<div class="fam ${INK[f]}"><h3>${esc(X.families[f].name)}</h3>${Object.keys(P).filter((p) => P[p].family === f)
-  .map((p) => `<button class="tile" data-p="${p}" data-to="${esc(txt("patterns.here"))}">${pic(p)}<span>${esc(pname(p))}</span></button>`).join("")}</div>`).join("")
+  .map((p) => `<button class="tile" data-p="${p}" data-to="${esc(txt("patterns.here"))}">${pic(p)}<span>${esc(pname(p))}</span>${((at) => `${fillBar(...at)}<span class="small soft">${at.join(" / ")}</span>`)(progressOf(p))}</button>`).join("")}</div>`).join("")
   + `<svg class="wires" aria-hidden="true"><defs><marker id="tip1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9" style="fill:none;stroke:var(--ink);stroke-width:2"/></marker></defs><g></g></svg>`; };
 for (const event of ["pointerover", "focusin"]) $("board").addEventListener(event, (e) => { const t = e.target.closest("[data-p]"); if (t && t.dataset.p !== B.at) { B.at = t.dataset.p; wires(); } });
 $("board").addEventListener("click", (e) => { const t = e.target.closest("[data-p]"); if (t) { location.hash = "p-" + t.dataset.p; } });
@@ -409,11 +409,12 @@ function drawPlayer() {
   if (!box.firstChild) {
     box.innerHTML = `<div class="tabs" role="tablist">${runs.map((r, i) => `<button role="tab" data-r="${i}" class="${r.anti ? "bad" : ""}">${esc(r.anti ? txt("player.breaking", { name: aname(r.anti) }) : txt("player.works"))}</button>`).join("")}</div>
       <div class="stage"></div><p class="say" aria-live="polite"></p><div class="state"></div>
-      <div class="ctl"><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" id="scrub" aria-label="${esc(txt("player.step"))}"></div>`;
+      <div class="ctl"><button class="btn" data-go="start" aria-label="${esc(txt("player.start"))}">⏮</button><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" id="scrub" aria-label="${esc(txt("player.step"))}"></div>`;
     box.addEventListener("click", (e) => {
       const t = e.target.closest("[data-r]"), g = e.target.closest("[data-go]");
       if (t) { stop(); B.run = +t.dataset.r; B.f = 0; drawPlayer(); }
-      if (g && g.dataset.go === "play") { B.timer ? stop() : play(); drawPlayer(); }
+      if (g && (g.dataset.go === "start" || (g.dataset.go === "play" && B.f === D.runs[B.p][B.run].frames.length - 1))) { stop(); B.f = 0; drawPlayer(); }      // back to the start, and wait there
+      else if (g && g.dataset.go === "play") { B.timer ? stop() : play(); drawPlayer(); }
       else if (g) { stop(); B.f += +g.dataset.go; drawPlayer(); }
     });
     $("scrub").addEventListener("input", (e) => { stop(); B.f = +e.target.value; drawPlayer(); });
@@ -427,8 +428,8 @@ function drawPlayer() {
   st.className = "state " + (f.ok ? "ok" : "no");
   st.innerHTML = `<span>${num([f.ok ? txt("player.ok") : txt("player.broken"),
     ...(last ? [run.anti ? txt("player.wrong", { got: tell(run, run.got), want: tell(run, run.want) }) : txt("player.answer", { got: tell(run, run.got) })] : [])].join(". "))}</span>`;
-  const [back, pl, fwd] = box.querySelectorAll("[data-go]");
-  back.disabled = B.f === 0; fwd.disabled = last; pl.disabled = run.frames.length === 1;
+  const [first, back, pl, fwd] = box.querySelectorAll("[data-go]");
+  first.disabled = back.disabled = B.f === 0; fwd.disabled = last; pl.disabled = run.frames.length === 1;
   pl.textContent = B.timer ? txt("player.pause") : last ? txt("player.again") : txt("player.play");
   $("scrub").max = run.frames.length - 1;
   $("scrub").value = B.f;
@@ -436,7 +437,6 @@ function drawPlayer() {
 function stop() { clearInterval(B.timer); B.timer = 0; }
 function play() {
   const n = D.runs[B.p][B.run].frames.length;
-  if (B.f === n - 1) B.f = 0;
   B.timer = setInterval(() => { if (B.f >= n - 1) stop(); else B.f++; if (B.f >= n - 1) stop(); drawPlayer(); }, 1900);
 }
 
@@ -679,7 +679,7 @@ function drawResult() {
 const SWAPS = Object.fromEntries(D.swaps.map((s) => [s.id, s]));
 const ONE = Object.keys(D.engines).flatMap((e) => [...new Set(D.swaps.map((s) => s.lc))].filter((n) => D.recipes[n].engine === e).sort((a, b) => a - b));
 const ALL = D.problems.map((x) => x.lc).sort((a, b) => a - b);
-const O = { lc: known(ALL, store.get("one", 0), 209), swap: "", on: null, stage: "", done: null, runner: {}, got: {}, last: "", all: false, open: false, axis: "pattern", knob: "", own: false, text: store.get("own", ""), learn: null, hint: false, helped: 0 };
+const O = { lc: known(ALL, store.get("one", 0), 209), swap: "", on: null, stage: "", done: null, runner: {}, open: false, axis: "pattern", knob: "", own: false, text: store.get("own", ""), from: "", kept: false, frame: false, more: false };
 const bends = (swap) => !!(swap.knobs || swap.names);                       // the code follows the word, otherwise it breaks
 const overlap = (x, y) => x.a < y.b && y.a < x.b;
 // The edits of a swap as places: where they stand in the old text, and where in the new one.
@@ -704,7 +704,7 @@ const byHeart = (home, line) => !!D.code[U.prog].keys[home]?.some((part) => line
 // Two marks, in front of a line of code and next to a condition: "only here" and "learn by heart". Each is explained once, under the code.
 const signs = (only, heart) => `${only ? " only" : ""}${heart ? " heart" : ""}`;
 const badges = (only, heart) => `${only ? `<i class="tag only">${esc(txt("marks.only"))}</i>` : ""}${heart ? `<i class="tag heart">${esc(txt("marks.heart"))}</i>` : ""}`;
-const legend = (only, heart, frame) => `<p class="legend small">${only ? `<span class="only">${esc(txt("marks.onlynote"))}</span>` : ""}${heart ? `<span class="heart">${esc(txt("marks.heartnote"))}</span>` : ""}${frame ? `<span class="quiet">${esc(frame)}</span>` : ""}</p>`;
+const legend = (only, heart) => `<p class="legend small">${only ? `<span class="only">${esc(txt("marks.onlynote"))}</span>` : ""}${heart ? `<span class="heart">${esc(txt("marks.heartnote"))}</span>` : ""}</p>`;
 
 // Everything the screen shows now.
 function screen(n = O.lc, swap = SWAPS[O.swap]) {
@@ -743,11 +743,11 @@ function compare(was, now) {
   return out;
 }
 function drawOne() {
-  const c = subject(), asking = lessonAsks();
-  if (!asking) O.open = ["code", "swap"].includes(O.axis) && !!c.r;
-  drawPick(c, asking);
+  const c = subject();
+  O.open = ["code", "swap"].includes(O.axis) && !!c.r;
+  drawPick(c);
   $("o-box").hidden = !O.open || !c.r;
-  const live = () => { if (!asking && walks(c, O.axis)) drawWalk(c, O.axis); };
+  const live = () => { if (walks(c, O.axis)) drawWalk(c); };
   if (!O.open || !c.r) { $("o-say").innerHTML = $("o-rest").innerHTML = ""; return live(); }
   const s = screen(), { r, swap, text } = s;
   const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
@@ -763,15 +763,18 @@ function drawOne() {
 
   const code = codeOf(r), lines = swap && !breaks ? compare(codeOf(s.base), code) : code.map((l) => ["", ...l]);
   const any = {};
-  $("o-code").innerHTML = lines.map(([sign, line, , all]) => {
+  // The frame that is already known folds into dots, so only the lines of this problem are left. If it has none of its own, nothing folds.
+  const common = ([sign, , , all]) => sign !== "-" && owners(r, all)[0] === "shared", fold = !swap && !O.frame && frameKnown(r) && lines.some((l) => l[1] && !common(l));
+  $("o-code").innerHTML = lines.map((l, i) => {
+    const [sign, line, , all] = l, away = fold && common(l), dots = away && !(i && common(lines[i - 1])) ? `<span class="dots">⋯\n</span>` : "";
     const who = owners(sign === "-" ? s.base : r, all), bad = line && breaks && who.includes(swap.holds);
     const own = line && sign !== "-" && who[0] !== "shared", only = own && who.some((k) => alone(r, k)), heart = line && sign !== "-" && byHeart(r.engine, line);
     any.only ||= only; any.heart ||= heart;
-    return `<span class="ln${signs(only, heart)}${sign === "-" ? " gone" : line && (sign || who.some(on)) ? " on" : ""}${bad ? " bad" : ""}${who[0] === "shared" ? " quiet" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who.join(" ")}"`}>${esc(line)}\n</span>`;
+    return `${dots}<span class="ln${away ? " away" : ""}${signs(only, heart)}${sign === "-" ? " gone" : line && (sign || who.some(on)) ? " on" : ""}${bad ? " bad" : ""}${who[0] === "shared" ? " quiet" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who.join(" ")}"`}>${esc(line)}\n</span>`;
   }).join("");
   live();                                                        // after the code: the player lights its line there
-  $("o-key").innerHTML = `<p class="small"><a href="#syntax-${O.lc}">${esc(txt("syntax.link"))}</a></p>`;
-  if ($("o-legend")) $("o-legend").innerHTML = legend(any.only, any.heart, txt("marks.frame", { name: pname(r.engine), n: Object.values(D.recipes).filter((x) => x.engine === r.engine).length }));
+  $("o-key").innerHTML = swap ? "" : frameBlock(r);
+  if ($("o-legend")) $("o-legend").innerHTML = legend(any.only, any.heart);
   drawSaid(s);
   drawOneRun();
 }
@@ -839,7 +842,8 @@ async function runOne() {
 }
 function setOne(change) {
   if (O.stage) O.runner[U.prog].stop();
-  if (change.lc) Object.assign(O, { got: {}, last: "", all: false, open: false, hint: false, helped: 0, knob: "", swap: "", on: null });
+  if (change.lc) Object.assign(O, { open: false, knob: "", swap: "", on: null, frame: false });
+  if (change.lc || change.axis) O.kept = false;
   Object.assign(O, { done: null }, change);
   drawOne();
   showAddress();
@@ -937,6 +941,7 @@ function loopsName(key) {
 // The answer of an axis in two or three words: a number or a pattern.
 function valueOf(c, axis) {
   if (axis === "code") return D.code[U.prog].name;
+  if (axis === "syntax") return txt("look.pieces", { n: piecesOf(c.n).length });
   if (axis === "swap") return txt("look.swaps", { n: swapsOf(c.n).length });
   if (axis === "time") { const t = speedOf(c.text); return c.f ? c.f.time : t ? AX().speeds[t.row].name : txt("look.unsaid"); }
   if (axis === "data") { const kinds = dataOf(c); return [...new Set(kinds)].map((k) => fill(AX().kinds[k], { n: kinds.filter((x) => x === k).length })).join(", ") || txt("look.unsaid"); }
@@ -962,6 +967,7 @@ function marksOf(c, axis, knob = "") {
   const plain = (list) => list.map(([a, b]) => ({ a, b, cls: "" }));
   const all = {
     pattern: () => clueMarks(c),
+    syntax: () => [],
     swap: () => [],                                              // the screen of the code draws its own words
     time: () => [...limitsOf(c.text), ...plain([...spansOf(A.size.log, c.text), ...spansOf(A.size.linear, c.text)])],
     data: () => (c.f ? plain(c.f.data.map(([, , words]) => [c.text.indexOf(words), c.text.indexOf(words) + words.length])) : plain(Object.values(A.data).flatMap((re) => spansOf(re, c.text)))),
@@ -1026,7 +1032,14 @@ function knobBody(n, knob) {
   return listOf(Object.keys(D.engines[r.engine].knobs[knob]).map((v) => ({ on: v === r.knobs[knob], name: kvalue(r.engine, knob, v, names), lcs: ONE.filter((m) => D.recipes[m].engine === r.engine && D.recipes[m].knobs[knob] === v).sort((a, b) => a - b), now: n })));
 }
 // [what is always seen, what waits in the hints]
+// What the solution holds when it holds the most: a picture of the memory, without the code.
+function keptView(c) {
+  const { code, marks, runs } = D.walks[c.n];
+  return runs.length ? drawFull({ code, marks, kinds: kindsOf(c), calls: !!D.tests[c.n].class }, runs[0]) : "";
+}
+const kindsOf = (c) => Object.fromEntries(c.f.data.map(([name, kind]) => [name, kind]));
 const bodies = {
+  syntax: () => ["", ""],                                        // every piece stands in a block of its own
   pattern(c) {
     if (c.own) return [`<p><b>${esc(X.patterns[c.p].check)}</b></p>`, `<p>${esc(X.patterns[c.p].gist)}.</p>${cluesOf(c)}`];
     const why = X.recipes[c.n] && c.r ? `<b>${esc(X.patterns[c.e].check)}</b> ${esc(X.recipes[c.n])}` : num(X.problems[c.n]);
@@ -1064,9 +1077,9 @@ const bodies = {
   cache(c) {
     if (!c.f) return ["", ""];
     const { code, uses } = D.walks[c.n], lines = code.split("\n"), row = (name, list) => (list.length ? `<div><dt>${esc(name)}</dt><dd>${[...new Set(list.map((n) => lines[n - 1].trim()))].slice(0, 3).map((line) => `<code>${esc(line)}</code>`).join("")}</dd></div>` : "");
-    return [`<p class="big">${num(AX().keeps[c.n])}</p>` + (c.f.struct[0] === "few" ? "" : `<dl class="uses">${row(txt("marks.put"), uses.put)}${row(txt("marks.ask"), uses.ask)}${row(txt("marks.drop"), uses.drop)}</dl>`), ""];
+    return [`<p class="big">${num(AX().keeps[c.n])}</p>${keptView(c)}` + (c.f.struct[0] === "few" ? "" : `<dl class="uses">${row(txt("marks.put"), uses.put)}${row(txt("marks.ask"), uses.ask)}${row(txt("marks.drop"), uses.drop)}</dl>`), ""];
   },
-  struct: (c) => ["", c.f ? listOf(c.f.struct.map((k) => ({ on: true, name: AX().structs[k].name, sub: AX().structs[k].when }))) : ""],
+  struct: (c) => [c.f ? `<p class="big">${num(AX().keeps[c.n])}</p>${keptView(c)}` : "", ""],
 };
 // What else the answer could be. A known problem shows only its own answer; the full choice helps where nobody knows it yet: your own statement.
 function tableOf(c, axis) {
@@ -1083,30 +1096,31 @@ const bigOf = (c, axis) => (axis === "sub" || axis === "cache" ? AX()[SORTS[axis
 function lookAt(c, axis) {
   if (c.own && !c.text.trim()) return `<p class="soft">${esc(txt("look.empty"))}</p>`;
   const words = said(c, marksOf(c, axis, O.knob)), lost = !c.p && axis !== "time" && axis !== "data";
-  const head = (value) => `<div class="axis-head"><img src="${src(axis === "pattern" && c.p ? c.p : axis === "pattern" ? "pens" : axis)}" alt=""><div><p class="small soft">${esc(AX()[axis].ask)}</p><h2>${esc(value)}</h2></div></div>${c.own ? "" : tools(`${c.n}-${axis}`)}`;
+  const step = !c.own && walkSteps(c.n).includes(axis), id = `${c.n}-${axis}`, picture = axis === "pattern" ? c.p || "pens" : axis === "struct" && c.f ? "struct-" + c.f.struct[0] : axis;
+  const head = (value) => `<div class="axis-head"><img src="${src(picture)}" alt=""><div><p class="small soft">${esc(AX()[axis].ask)}</p><h2>${esc(value)}</h2></div></div>${c.own ? "" : tools(id, axis !== "syntax" && (!step || knows(knownNow()[id])))}`;
   if (lost) return head(txt("look.lost")) + `<p>${esc(txt("look.lostwhy"))}</p>`;
+  const [fresh, kept] = step ? sharesOf(c.n, axis) : ["", ""];
+  if (axis === "syntax") return head(valueOf(c, axis)) + fresh + kept;
   const live = walks(c, axis) ? `<section class="walk" id="o-walk"></section>` : "";
   const tips = (inside) => (inside ? `<details class="tips" data-tips${U.tips ? " open" : ""}><summary>${esc(txt("look.tips"))}</summary>${U.tips ? inside : ""}</details>` : "");
-  if (axis === "code") return head(valueOf(c, axis)) + (c.own ? "" : tips(`${c.r && !O.learn ? `<p>${esc(txt("one.hint"))}</p>` : ""}${c.r ? `<div id="o-legend"></div>` : legend(false, D.code[U.prog].keys[c.n], "")}`)) + (c.r ? `<div>${progPick()}</div>${live}` : `<div class="codehead">${progPick()}</div>${live}<pre class="plain">${c.own ? esc(code(c.p)) : D.code[U.prog].solutions[c.n].trim().split("\n").map((line) => `<span class="ln${signs(false, byHeart(c.n, line))}">${esc(line)}\n</span>`).join("")}</pre>${c.own ? "" : `<p class="small"><a href="#syntax-${c.n}">${esc(txt("syntax.link"))}</a></p>`}${c.own ? "" : `<p><a class="btn" href="#solve-${c.n}">${esc(txt("look.write"))}</a></p>`}`);
+  if (axis === "code") return head(valueOf(c, axis)) + (c.own ? "" : tips(`${c.r ? `<p>${esc(txt("one.hint"))}</p>` : ""}${c.r ? `<div id="o-legend"></div>` : legend(false, D.code[U.prog].keys[c.n])}`)) + (c.r ? `<div>${progPick()}</div>${live}` : `<div class="codehead">${progPick()}</div>${live}<pre class="plain">${c.own ? esc(code(c.p)) : D.code[U.prog].solutions[c.n].trim().split("\n").map((line) => `<span class="ln${signs(false, byHeart(c.n, line))}">${esc(line)}\n</span>`).join("")}</pre>${c.own ? "" : `<p><a class="btn" href="#solve-${c.n}">${esc(txt("look.write"))}</a></p>`}`);
   if (axis === "swap") return head(valueOf(c, axis)) + tips(`<p>${esc(AX().swap.how)}</p>`) + `<div>${progPick()}</div>`;
-  const hint = `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : (axis === "sub" || axis === "cache") && !kindOf(c, axis) ? txt("look.varied") : txt("look.silent"))}</p>`, [shown, kept] = bodies[axis](c);
+  const hint = `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : (axis === "sub" || axis === "cache") && !kindOf(c, axis) ? txt("look.varied") : txt("look.silent"))}</p>`, [shown, hidden] = bodies[axis](c);
   return `${head(bigOf(c, axis))}${c.own ? `<p class="small soft">${esc(txt("look.guess", { first: pct(full[0]), three: pct(full[1]) }))}</p>` : ""}
-    ${tips(`${hint}${kept}<h3>${esc(txt("look.how"))}</h3><p>${esc(AX()[axis].how)}</p>${O.learn ? "" : tableOf(c, axis)}`)}
-    ${live}${shown}${axis === "pattern" ? `<details class="whole"${O.how ? " open" : ""} data-how><summary><b>${esc(txt("study.works"))}</b></summary>${stepsHow(c.p)}</details>
-    <p><a class="btn main" href="#p-${c.p}">${esc(txt("look.page", { name: pname(c.p) }))}</a></p>${c.n && !c.own ? conceptList([c.n]) : ""}${c.n && !c.own && movesOf([c.n]).length ? `<section class="how"><h3>${esc(txt("moves.here"))}</h3>${moveLinks([c.n])}</section>` : ""}` : ""}`;
+    ${fresh}${shown}${tips(`${hint}${hidden}${step ? "" : `<h3>${esc(txt("look.how"))}</h3><p>${esc(AX()[axis].how)}</p>`}${tableOf(c, axis)}`)}${kept}${
+    axis === "pattern" ? `${c.own ? `<details class="whole"${O.how ? " open" : ""} data-how><summary><b>${esc(txt("study.works"))}</b></summary>${stepsHow(c.p)}</details>` : ""}
+    <p><a href="#p-${c.p}">${esc(txt("look.page", { name: pname(c.p) }))}</a></p>${!c.own && movesOf([c.n]).length ? `<section class="how"><h3>${esc(txt("moves.here"))}</h3>${moveLinks([c.n])}</section>` : ""}` : ""}`;
 }
-// The whole player stands with the code. One more tab shows only what the solution keeps: the cache, or the structure when there is no cache.
-// It is always the Python solution: only Python can be stopped on every line.
+// The player stands with the code and nowhere else. It is always the Python solution: only Python can be stopped on every line.
 const TRACER = Object.keys(D.code).find((name) => D.code[name].trace);
-const keptOn = ({ cache, struct }) => (cache !== "few" ? "cache" : struct[0] !== "few" ? "struct" : "");
-const walks = (c, axis) => c.f && !c.own && !O.swap && ["code", keptOn(c.f)].includes(axis) && D.walks[c.n].runs.length > 0;
+const walks = (c, axis) => c.f && !c.own && !O.swap && axis === "code" && D.walks[c.n].runs.length > 0;
 const runnerOf = (name) => (O.runner[name] ??= makeRunner(D.code[name].engine, D.code[name].run + "\n" + D.code[name].trace));
-function drawWalk(c, axis) {
-  const { code, marks, runs } = D.walks[c.n], kinds = Object.fromEntries(c.f.data.map(([name, kind]) => [name, kind])), keep = O.walk?.n === c.n ? O.walk : (clearInterval(O.walk?.timer), O.walk = { n: c.n, f: 0 });
+function drawWalk(c) {
+  const { code, marks, runs } = D.walks[c.n], kinds = kindsOf(c), keep = O.walk?.n === c.n ? O.walk : (clearInterval(O.walk?.timer), O.walk = { n: c.n, f: 0 });
   const spec = D.tests[c.n], lines = code.split("\n");
   // The line that has just run lights up in the code.
   const line = (at) => {
-    if (axis === "code" && U.prog === TRACER) {
+    if (U.prog === TRACER) {
       const list = [...(c.r ? $("o-code") : $("o-axis").querySelector("pre.plain")).querySelectorAll(".ln")];
       list.forEach((el, i) => el.classList.toggle("now", i === at - 1));
     }
@@ -1134,16 +1148,17 @@ function drawWalk(c, axis) {
     return `${esc(fresh.length ? txt("walk.fresh") : txt("walk.exact"))} ${text(fresh.length ? fresh : climb[i].lines)}`;
   };
   const draft = (text) => (text === undefined ? store.get("edit." + c.n, "") : store.set("edit." + c.n, text));
-  walker($("o-walk"), { code, marks, kinds, climb: D.walks[c.n].climb, runs, calls: !!spec.class }, { keep, light: axis !== "code", line, ask, need, draft, moved: unpick, below: axis === "code" && U.prog === TRACER });
+  walker($("o-walk"), { code, marks, kinds, climb: D.walks[c.n].climb, runs, calls: !!spec.class }, { keep, line, ask, need, draft, moved: unpick, below: U.prog === TRACER });
 }
 // Concepts: what to understand before the problem, each with the smallest run. One is open at a time.
 const conceptsOf = (list) => Object.keys(D.concepts).filter((id) => D.concepts[id].lcs.some((n) => list.includes(n)));
+const conceptBox = (id, list, named) => {
+  const { needs, lcs } = D.concepts[id], rest = lcs.filter((n) => !list.includes(n)).slice(0, 6);
+  return `<details name="concept"${named ? ` id="concept-${id}"` : ""} class="share" data-concept="${id}"${O.concept === id ? " open" : ""}><summary><b>${esc(X.concepts[id].name)}</b></summary><p>${esc(X.concepts[id].idea)}</p><section class="walk"></section>${needs.length ? `<p class="small soft">${esc(txt("basics.needs", { list: needs.map((x) => X.concepts[x].name) }))}</p>` : ""}${rest.length ? `<p class="small soft">${esc(txt("basics.also"))} ${rest.map((n) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p>` : ""}${tools("concept-" + id)}</details>`;
+};
 const conceptList = (list, named) => {
   const ids = conceptsOf(list);
-  return ids.length ? `<section class="how"><h3>${esc(txt("basics.title"))}</h3><div class="basics">${ids.map((id) => {
-    const { needs, lcs } = D.concepts[id], rest = lcs.filter((n) => !list.includes(n)).slice(0, 6);
-    return `<details name="concept"${named ? ` id="concept-${id}"` : ""} data-concept="${id}"${O.concept === id ? " open" : ""}><summary><b>${esc(X.concepts[id].name)}</b></summary><p class="small soft">${esc(X.concepts[id].idea)}</p>${tools("concept-" + id)}<section class="walk"></section>${needs.length ? `<p class="small soft">${esc(txt("basics.needs", { list: needs.map((x) => X.concepts[x].name) }))}</p>` : ""}${rest.length ? `<p class="small soft">${esc(txt("basics.also"))} ${rest.map((n) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p>` : ""}</details>`;
-  }).join("")}</div></section>` : "";
+  return ids.length ? `<section class="how"><h3>${esc(txt("basics.title"))}</h3><div class="basics">${ids.map((id) => conceptBox(id, list, named)).join("")}</div></section>` : "";
 };
 const C = {};                                                    // where every small run has stopped
 function drawConcept(box) {
@@ -1153,6 +1168,8 @@ function drawConcept(box) {
 // A toggle does not bubble, so it is caught on the way down.
 document.addEventListener("toggle", (e) => {
   if ("how" in (e.target.dataset ?? {})) O.how = e.target.open;
+  if ("more" in (e.target.dataset ?? {})) O.more = e.target.open;
+  if ("kept" in (e.target.dataset ?? {}) && e.target.open !== O.kept) { O.kept = e.target.open; drawOne(); $("o-axis").querySelector("[data-kept] summary")?.focus({ preventScroll: true }); }
   if ("tips" in (e.target.dataset ?? {}) && e.target.open !== U.tips) {       // one switch for every axis and for the player
     store.set("tips", (U.tips = e.target.open) ? 1 : "");
     drawOne();
@@ -1165,25 +1182,23 @@ document.addEventListener("toggle", (e) => {
 }, true);
 // Every axis has its own color, on the tile and on the words. The pattern keeps the color of its family.
 const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}`);
-function drawPick(c, asking) {
-  const L = O.learn, axis = asking ? "" : O.axis, done = c.own ? [] : doneIn(c.n);
-  $("o-pick").hidden = !!L;
-  $("o-own").hidden = !O.own || !!L;
+function drawPick(c) {
+  const axis = O.axis, steps = c.own ? [] : walkSteps(c.n), done = c.own ? [] : doneIn(c.n), lost = c.own ? [] : lostIn(c.n);
+  $("o-own").hidden = !O.own;
   $("o-mine").textContent = O.own ? txt("look.back") : txt("look.own");
+  $("o-mine").hidden = !O.own;
   $("o-problem").hidden = O.own;
-  $("o-other").hidden = O.own;
   $("o-problem").innerHTML = ALL.map((n) => `<option value="${n}"${n === O.lc ? " selected" : ""}>${n}. ${esc(byLc[n].title)}</option>`).join("");
-  $("o-lesson").innerHTML = L ? lessonHead() : "";
-  $("v-one").firstElementChild.className = `wrap one ${asking ? cardInk(c) : axisInk(c, axis)}`;
-  // Other sites show the answer, so a check has no links to them.
-  $("o-sites").innerHTML = c.own || asking ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" title="${esc(X.sites[id].what)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a></span>`).join("");
-  $("o-sheet").innerHTML = asking ? cardSheet(c) : marked(c.text, marksOf(c, axis, O.knob));
-  $("o-tiles").classList.toggle("walking", !!L?.walk);
-  $("o-tiles").innerHTML = asking ? "" : L ? walkTabs(c) : (c.own ? "" : stateOf(c.n)) + `<div class="tiles">` + A.list.filter((k) => k !== "swap" || (!c.own && swapsOf(c.n).length)).map((k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k)}" alt=""><span><span class="small soft">${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`).join("") + "</div>";
-  $("o-axis").innerHTML = asking ? "" : lookAt(c, axis);
-  $("o-card").innerHTML = asking ? cardOf(c) : "";
-  $("o-next").innerHTML = L ? lessonNext(asking) : "";
-  drawKept();
+  $("v-one").firstElementChild.className = `wrap one ${axisInk(c, axis)}`;
+  $("o-sites").innerHTML = c.own ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" title="${esc(X.sites[id].what)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a></span>`).join("");
+  $("o-sheet").innerHTML = marked(c.text, marksOf(c, axis, O.knob));
+  // First the steps in their order, then what else can be said about the problem.
+  const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
+  const rest = A.list.filter((k) => !steps.includes(k) && k !== "syntax" && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
+  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  $("o-axis").innerHTML = lookAt(c, axis);
+  for (const box of $("o-axis").querySelectorAll("[data-concept][open]")) drawConcept(box);
+  $("o-next").innerHTML = nextButtons(c);
 }
 $("o-tiles").addEventListener("click", (e) => {
   const b = e.target.closest("[data-axis]");
@@ -1199,247 +1214,22 @@ $("o-axis").addEventListener("click", (e) => {
   setOne({ knob: O.knob === box.dataset.knob ? "" : box.dataset.knob });
   $("o-axis").querySelector(`[data-knob="${box.dataset.knob}"] summary`).focus({ preventScroll: true });
 });
-$("o-mine").addEventListener("click", () => { setOne({ own: !O.own, axis: ["code", "swap"].includes(O.axis) ? "pattern" : O.axis, knob: "", swap: "", on: null }); if (O.own) $("o-own").focus(); });
+$("o-mine").addEventListener("click", () => { location.hash = "learn"; });
 $("o-own").value = O.text;
 $("o-own").addEventListener("input", (e) => { store.set("own", e.target.value); setOne({ text: e.target.value }); });
-$("o-other").addEventListener("click", () => { location.hash = addressOf(D.path[(D.path.indexOf(O.lc) + 1) % D.path.length], calm()); });
 
-/* ---------- learning shows every problem step by step and keeps the place. A check asks, and what you forgot comes back sooner ---------- */
-const ownOf = (p) => D.path.filter((n) => byLc[n].main === p);
-const MAIN = Object.fromEntries(D.path.map((n) => [n, byLc[n].main]));
-const today = () => dayOf(new Date());
-function planNow() {
-  const old = store.get("learned", []);                          // before the plan there was only a list of what was done
-  if (!store.get("plan", null) && old.length) store.set("plan", Object.fromEntries(old.filter((n) => byLc[n]).map((n) => [n, { box: 0, due: today() }])));
-  const plan = store.get("plan", {}), place = store.get("place", null);
-  if (place) {                                                   // the step used to be kept apart from the plan
-    for (const { lc, axis } of Object.values(place)) if (byLc[lc] && !plan[lc] && walkSteps(lc).indexOf(axis) > 0) plan[lc] = { box: -1, due: today(), steps: walkSteps(lc).slice(0, walkSteps(lc).indexOf(axis)) };
-    store.set("plan", plan);
-    store.set("place", null);
-  }
-  return plan;
-}
-const lessonAsks = () => !!O.learn && !O.learn.walk;
-const walkSteps = (n) => ["pattern", "struct", ...(A.facts[n].loops ? ["loops"] : []), "cond", "code"];
-const doneIn = (n, row = planNow()[n]) => (passed(row) ? walkSteps(n) : walkSteps(n).filter((x) => row?.steps?.includes(x)));
-const listFor = (p) => (p === "path" ? D.path : ownOf(p));
-const openStep = (n) => walkSteps(n).find((x) => !doneIn(n).includes(x)) ?? walkSteps(n)[0];
-function stepDone() {
-  const plan = planNow(), row = plan[O.lc];
-  if (passed(row)) return;
-  plan[O.lc] = { box: -1, due: today(), ...(row?.miss ? { miss: row.miss } : {}), steps: walkSteps(O.lc).filter((x) => x === O.axis || row?.steps?.includes(x)) };
-  store.set("plan", plan);
-}
-function startWalk(p, n) {
-  const list = listFor(p), lc = n || nextIn(list, planNow()) || list[0];
-  O.learn = { p, list, i: list.indexOf(lc), walk: true };
-  setOne({ lc, own: false, axis: openStep(lc) });
-}
-// The check goes over what is passed: what is due, or, when nothing is, what was not seen for the longest time.
-function startCheck(p) {
-  const plan = planNow(), due = sitting(D.path, plan, MAIN, today()).list, seen = D.path.filter((n) => passed(plan[n])).sort((a, b) => plan[a].due - plan[b].due).slice(0, SIZE);
-  const list = p !== "day" ? [...ownOf(p)] : due.length ? due : seen;
-  if (!list.length) { location.hash = "learn"; return; }
-  // The first check after learning asks everything, the next ones ask less.
-  O.learn = { p, list, i: 0, kind: Object.fromEntries(list.map((n) => [n, plan[n]?.box > 0 ? "again" : "new"])), graded: null };
-  setOne({ lc: list[0], own: false, axis: "pattern" });
-}
-// The step of learning that explains what a question asks.
-const stepFor = (n, axis) => (walkSteps(n).includes(axis) ? axis : { data: "struct", cache: "struct", loops: "cond" }[axis] ?? "pattern");
-// One slip is fine. More, or a wrong pattern, and the problem is not passed any more: the steps with mistakes are learned again.
-function grade() {
-  const L = O.learn, steps = stepsOf(O.lc).filter((x) => x !== "steps"), right = steps.filter((x) => O.got[x] === rightOf(O.lc, x)), slips = steps.length - right.length + O.helped;
-  const good = slips < 2 && (!steps.includes("pattern") || right.includes("pattern")), miss = [...new Set(steps.filter((x) => !right.includes(x)).map(axisOf))];
-  const plan = planNow(), row = remember(plan[O.lc], L.p !== "day" && good ? null : good, today()), lost = [...new Set(miss.map((x) => stepFor(O.lc, x)))];
-  plan[O.lc] = good ? { box: row.box, due: row.due, miss } : { ...row, miss, steps: lost.length ? walkSteps(O.lc).filter((x) => !lost.includes(x)) : [] };
-  store.set("plan", plan);
-  L.graded = { right: right.length, all: steps.length, good, days: row.due - today(), lost: walkSteps(O.lc).filter((x) => !plan[O.lc].steps?.includes(x)) };
-}
-const inDays = (n) => (n < 1 ? txt("learn.now") : n === 1 ? txt("learn.tomorrow") : txt("learn.days", { n }));
-const dashes = (all, at, label) => `<div class="steps" role="img" aria-label="${esc(label)}">${Array.from({ length: all }, (_, k) => `<i class="${k < at ? "past" : k === at ? "now" : ""}"></i>`).join("")}</div>`;
-function lessonHead() {
-  const { p, list, i, kind, walk } = O.learn, name = p === "day" ? "" : p === "path" ? txt("learn.path") : pname(p), at = txt("learn.at", { n: i + 1, all: list.length });
-  const top = `<p><a href="#learn">${esc(walk ? txt("learn.title") : txt("check.title"))}</a>${name ? ` / <b>${esc(name)}</b>` : ""}</p>`;
-  if (!walk) return `${top}${dashes(list.length, i, at)}<h2>${O.lc}. ${esc(byLc[O.lc].title)}</h2><p>${esc(kind[O.lc] === "new" ? txt("check.new") : txt("check.again"))}</p>`;
-  return `${top}<p class="small soft">${esc(at)}</p><h2>${O.lc}. ${esc(byLc[O.lc].title)}</h2>`;
-}
-// The steps of one problem: a press goes to any of them, the button under the text goes to the next one.
-function walkTabs(c) {
-  const steps = walkSteps(c.n), done = doneIn(c.n);
-  return `<div class="walksteps">${steps.map((k, i) => `<button class="${axisInk(c, k)}" data-axis="${k}" aria-pressed="${k === O.axis}"><span>${done.includes(k) ? `<i role="img" aria-label="${esc(txt("learn.passed"))}">✓</i>` : i + 1}</span>${esc(AX()[k].name)}</button>`).join("")}</div><p class="small"><a href="#${c.n}">${esc(txt("learn.axes"))}</a></p>`;
-}
-// How far this problem is: its steps, and when the check comes.
-function stateOf(n) {
-  const row = planNow()[n], steps = walkSteps(n), done = doneIn(n, row), lost = row?.miss?.length && !passed(row);
-  return `<div class="howfar"><div class="steps" aria-hidden="true">${steps.map((x) => `<i class="${done.includes(x) ? "past" : lost ? "lost" : ""}"></i>`).join("")}</div><p class="small"><span class="soft">${esc(passed(row) ? txt("learn.knows", { when: inDays(Math.max(0, row.due - today())) }) : lost ? txt("learn.lost", { list: steps.filter((x) => !done.includes(x)).map((x) => AX()[x].name) }) : txt("learn.steps", { n: done.length, all: steps.length }))}</span> <a href="#learn-${n}">${esc(passed(row) ? txt("learn.repeat") : done.length ? txt("learn.on") : txt("learn.take"))}</a></p></div>`;
-}
-const stepAfter = () => { const steps = walkSteps(O.lc), done = doneIn(O.lc), at = steps.indexOf(O.axis); return passed(planNow()[O.lc]) ? steps[at + 1] : [...steps.slice(at + 1), ...steps.slice(0, at)].find((x) => !done.includes(x)); };
-function walkNext() {
-  const to = stepAfter(), last = !nextIn(O.learn.list, planNow(), O.lc);
-  return `<p class="tools"><button class="btn main" data-go-on>${esc(to ? txt("learn.step", { name: AX()[to].name }) : last ? txt("learn.finish") : txt("learn.next"))}</button></p>${to ? "" : `<p class="small soft">${esc(txt("learn.kept"))}</p>`}`;
-}
-function walkOn() {
-  const L = O.learn, to = stepAfter();
-  stepDone();
-  if (to) { setOne({ axis: to, knob: "", swap: "", on: null }); return scrollTo(0, 0); }
-  const plan = planNow();
-  plan[O.lc] = remember(plan[O.lc], null, today());              // every step is done: tomorrow the problem comes to the check
-  store.set("plan", plan);
-  const next = nextIn(L.list, plan);
-  if (!next) location.hash = L.p === "path" ? "learn" : "p-" + L.p;
-  else if (L.p === "path") location.hash = "learn-" + next;
-  else { startWalk(L.p, next); scrollTo(0, 0); }
-}
-function lessonNext(asking) {
-  if (O.learn.walk) return walkNext();
-  const { list, i, graded: g } = O.learn;
-  if (!O.open && stepNow(subject())) return "";
-  const note = g ? `<div class="note"><p><b>${esc(txt("check.score", { n: g.right, all: g.all }))}</b> ${esc(g.good ? txt("check.returns", { when: inDays(Math.max(0, g.days)) }) : txt("check.lost", { list: g.lost.map((x) => AX()[x].name) }))}</p>${g.good ? "" : `<p><a class="btn" href="#learn-${O.lc}">${esc(txt("check.relearn"))}</a></p>`}</div>` : "";
-  return `${note}<p class="tools"><button class="btn main" data-go-on>${esc(i + 1 === list.length ? txt("learn.finish") : txt("learn.next"))}</button>${O.open ? "" : `<button class="btn flat" data-code>${esc(txt("card.code"))}</button>`}</p>`;
-}
-$("o-next").addEventListener("click", (e) => {
-  if (e.target.closest("[data-code]")) return setOne({ open: true });
-  if (!e.target.closest("[data-go-on]")) return;
-  const L = O.learn;
-  if (L.walk) return walkOn();
-  if (L.i + 1 === L.list.length) { location.hash = L.p === "day" ? "learn" : "p-" + L.p; return; }
-  L.i++;
-  L.graded = null;
-  setOne({ lc: L.list[L.i], axis: "pattern" });
-  scrollTo(0, 0);
-});
-let wholePath = false;
-function drawLearn() {
-  $("learnpic").src = src("learn");
-  const plan = planNow(), now = today(), met = D.path.filter((n) => passed(plan[n])), place = nextIn(D.path, plan), at = D.path.indexOf(place), { due } = sitting(D.path, plan, MAIN, now), level = LEVELS();
-  const step = place && doneIn(place).length ? txt("learn.stopped", { name: AX()[openStep(place)].name }) : "";
-  $("today").innerHTML = `${place ? `<p class="stop"><span class="small soft">${esc(txt("learn.at", { n: at + 1, all: D.path.length }))}${step ? `. ${esc(step)}` : ""}</span><b>${place}. ${esc(byLc[place].title)}</b></p><p class="tools"><a class="btn main" href="#learn-${place}">${esc(met.length || step ? txt("learn.on") : txt("learn.start"))}</a></p>` : `<p style="margin-top:14px"><b>${esc(txt("learn.all"))}</b></p>`}${due ? `<p class="small"><a href="#check-day">${esc(txt("check.due", { n: due }))}</a></p>` : ""}`;
-  $("check").innerHTML = due ? `<p>${esc(txt("check.due", { n: due }))}</p><p class="tools"><a class="btn" href="#check-day">${esc(txt("check.start"))}</a></p>`
-    : `<p class="soft">${esc(met.length ? txt("check.rest", { when: inDays(Math.min(...met.map((n) => plan[n].due)) - now) }) : txt("check.none"))}</p>${met.length ? `<p class="tools"><a class="btn" href="#check-day">${esc(txt("check.early"))}</a></p>` : ""}`;
-  const cards = Object.keys(cardsNow()).length, waiting = ready().length;
-  $("mem").innerHTML = `<p class="${waiting ? "" : "soft"}">${esc(!cards ? txt("cards.none") : waiting ? txt("cards.due", { n: waiting }) : txt("cards.nothing"))}</p>${cards ? `<p class="tools"><a class="btn" href="#cards">${esc(waiting ? txt("cards.start") : txt("cards.all"))}</a></p>` : ""}`;
-  drawCopy();
-  const from = Math.min(Math.max(0, at - 2), D.path.length - 8), rows = wholePath ? D.path : D.path.slice(from, from + 8);
-  $("path").innerHTML = `<p class="small soft">${esc(txt("learn.met", { n: met.length, all: D.path.length }))}</p><div class="steps whole" aria-hidden="true">${D.path.map((n) => `<i class="${n === place ? "now " : ""}${passed(plan[n]) ? "past" : plan[n]?.miss?.length ? "lost" : ""}"></i>`).join("")}</div><ol class="path">${rows.map((n) => `<li value="${D.path.indexOf(n) + 1}" class="${ink(MAIN[n])}${n === place ? " here" : passed(plan[n]) ? " past" : ""}"${n === place ? ' aria-current="step"' : ""}><span class="nth">${passed(plan[n]) ? `<span role="img" aria-label="${esc(txt("learn.passed"))}">✓</span>` : D.path.indexOf(n) + 1}</span><img src="${src(MAIN[n])}" alt=""><span><a href="#learn-${n}">${esc(byLc[n].title)}</a><span class="small soft">LeetCode ${n}, ${esc(pname(MAIN[n]))}${!passed(plan[n]) && plan[n] ? "." : ","} ${esc(passed(plan[n]) ? txt("learn.review", { when: inDays(Math.max(0, plan[n].due - now)) }) : plan[n]?.miss?.length ? txt("learn.lost", { list: walkSteps(n).filter((x) => !doneIn(n).includes(x)).map((x) => AX()[x].name) }) : doneIn(n).length ? txt("learn.steps", { n: doneIn(n).length, all: walkSteps(n).length }) : level[byLc[n].level])}</span></span></li>`).join("")}</ol>
-    <p class="tools"><button class="btn flat" data-path>${esc(wholePath ? txt("learn.less") : txt("learn.more", { n: D.path.length }))}</button>${emptyCopy(progressNow()) ? "" : ` <button class="btn flat" data-reset="ask">${esc(txt("reset.ask"))}</button>`}</p><div id="l-reset" role="status"></div>`;
-  $("bypattern").innerHTML = Object.keys(P).map((p) => { const own = ownOf(p), n = own.filter((x) => passed(plan[x])).length; return `<a class="tile ${ink(p)}" href="#learn-${p}">${pic(p)}<span>${esc(pname(p))}</span><span class="small soft">${esc(txt("learn.done", { n, all: own.length }))}</span></a>`; }).join("");
-}
-$("path").addEventListener("click", (e) => {
-  if (e.target.closest("[data-path]")) { wholePath = !wholePath; return drawLearn(); }
-  const b = e.target.closest("[data-reset]"), button = (what, name, main) => `<button class="btn${main ? " main" : ""}" data-reset="${what}">${esc(name)}</button>`;
-  if (!b) return;
-  const what = b.dataset.reset, say = (text, buttons) => { $("l-reset").innerHTML = text ? `<div class="note"><p>${esc(text)}</p><p class="tools">${buttons}</p></div>` : ""; $("l-reset").querySelector("button")?.focus({ preventScroll: true }); };
-  if (what === "ask") return say(txt("reset.sure"), button("yes", txt("reset.yes"), true) + button("no", txt("reset.no")));
-  if (what === "no") return say("");
-  if (what === "yes") {
-    beforeReset = structuredClone(progressNow());
-    putProgress({ plan: {}, cards: {}, code: {}, train: { done: {}, right: 0, total: 0, streak: 0, best: 0, mix: {} } });
-    return say(txt("reset.done"), button("undo", txt("copy.undo")));
-  }
-  putProgress(beforeReset);
-});
-let beforeReset = null;                                          // until the page is closed everything can be put back
-
-
-/* the questions of a lesson */
-// In a check on one pattern the pattern is known, so it asks what changes. The check of the day asks what to recognize, and less the second time.
-function stepsOf(n) {
-  const knobs = D.recipes[n] ? asksOf(n).map((k) => "k-" + k) : [], loops = A.facts[n].loops ? ["loops"] : [], time = speedOf(byLc[n].text) ? ["time"] : [], steps = D.recipes[n] ? ["steps"] : [];
-  if (O.learn.p !== "day") return [...loops, ...knobs, ...(knobs.length ? [] : ["sub"]), "cache", ...steps];
-  return O.learn.kind[n] === "again" ? ["pattern", ...time, ...(knobs.length ? knobs : [...loops, "cache"])] : ["pattern", ...time, "form", ...loops, "sub", "cache", ...steps];
-}
-const axisOf = (step) => (step === "form" ? "data" : step.startsWith("k-") ? "cond" : step);
-const knobIn = (step) => (step.startsWith("k-") ? step.slice(2) : "");
-const rightOf = (n, step) => ({ pattern: () => byLc[n].main, time: () => speedOf(byLc[n].text).row, form: () => formOf(n), loops: () => A.facts[n].loops.join(), sub: () => A.facts[n].sub, cache: () => A.facts[n].cache, steps: () => "seen" })[step]?.() ?? D.recipes[n].knobs[knobIn(step)];
-const turned = (list, by) => list.map((_, i) => list[(i + by) % list.length]);                        // the right answer must not always be the first
-function optionsOf(c, step) {
-  const { n, r } = c, right = rightOf(n, step), four = (all) => all.filter((v) => v === right || all.filter((x) => x !== right).slice(0, 3).includes(v));
-  if (step === "pattern") {
-    const kin = (p) => (c.e && serves[p] === c.e) || p === c.e || byLc[n].also.includes(p) || p === right;
-    const rest = [...new Set([...Object.keys(c.res.found).flatMap((k) => M[k].for), ...c.res.order])].filter((p) => !kin(p)).slice(0, 3);
-    return Object.keys(P).filter((p) => p === right || rest.includes(p)).map((p) => ({ v: p, label: pname(p), sub: X.patterns[p].check, pic: p }));
-  }
-  if (step === "time") return Object.keys(A.time).map((v) => ({ v, label: AX().speeds[v].name }));
-  if (step === "sub" || step === "cache") return four(turned(Object.keys(A[step]), n % 4)).map((v) => ({ v, label: AX()[SORTS[step]][v].name }));
-  if (step === "form") {                                        // only forms that surely do not fit: no phrase asks for them, and sorting loses the answer
-    const hinted = (name) => new RegExp(D.shapes[name].re, "i").test(c.text), order = D.freedom[n]?.order;
-    const rest = ["sorted", "arrows", "events", "cells"].filter((v) => v !== right && !hinted(v) && (v !== "sorted" || (order && order !== true)));
-    return turned([...new Set([right, "as-is", ...rest])].slice(0, 4), n % 3).map((v) => ({ v, label: X.shapes[v].name }));
-  }
-  if (step === "loops") {
-    const keys = [...new Set(ALL.filter((m) => A.facts[m].loops).map((m) => rightOf(m, "loops")))].sort(), at = Math.min(Math.max(0, keys.indexOf(right) - 1 - (n % 2)), keys.length - 4);
-    return keys.slice(at, at + 4).map((v) => ({ v, label: loopsName(v) }));
-  }
-  return Object.keys(D.engines[r.engine].knobs[knobIn(step)]).map((v) => ({ v, label: kvalue(r.engine, knobIn(step), v, namesIn(n)) }));
-}
-const shownAs = (c, step, v) => (step === "steps" ? "" : step === "pattern" ? pname(v) : step === "time" ? AX().speeds[v].name : step === "form" ? X.shapes[v].name : step === "loops" ? loopsName(v) : step === "sub" || step === "cache" ? AX()[step + "s"][v].name : kvalue(c.e, knobIn(step), v, namesIn(c.n)));
-function headOf(c, step) {
-  if (step === "form") return [txt("card.form"), txt("card.formq")];
-  if (step === "steps") return [txt("card.steps"), txt("card.stepsq")];
-  if (!knobIn(step)) return [AX()[step].name, step === "time" ? txt("card.timeq") : AX()[step].ask];
-  const asks = asksOf(c.n);
-  return [txt("card.condition", { n: asks.indexOf(knobIn(step)) + 1, all: asks.length }), kname(c.e, knobIn(step))];
-}
-function answerOf(c, step) {
-  const known = (k) => "k-" + k in O.got, knob = knobIn(step);
-  if (step === "steps") return laddersOf(c.n);
-  const words = said(c, marksOf(c, axisOf(step), knob)), hint = `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : txt("look.silent"))}</p>`;
-  const body = step === "form" ? formBody(c.n).reverse().join("") : knob ? knobBody(c.n, knob) : step === "loops" && O.learn.p !== "day" && c.r ? `${bones(c.n, known)}<p>${esc(X.outline[c.e].cost)}</p>` : bodies[step](c).join("");
-  return hint + body + (O.got[step] === rightOf(c.n, step) ? "" : `<p class="note">${esc(AX()[axisOf(step)].how)}</p>`);
-}
-// The smallest inputs, every one with what it tests. The steps were counted on the main code language.
-function laddersOf(n) {
-  const r = D.recipes[n], kit = D.code[progs[0]], seen = new Set(), code = assemble(kit.engines[r.engine], r.knobs, namesFor(D.engines[r.engine], r, D.tests[n], kit));
-  return `<div class="climb">${D.ladder[n].steps.map(({ args, want, lines }) => {
-    const fresh = lines.filter((l) => !seen.has(l)), who = [...new Set((fresh.length ? fresh : lines).flatMap((l) => owners(r, code[l - 1][2])))];
-    lines.forEach((l) => seen.add(l));
-    return `<details><summary><code>${num(callOf(args))}</code></summary><p><b>${gave(want)}</b></p><p class="small soft">${esc(txt("card.tests", { list: who.map((k) => (k === "shared" ? txt("card.frame") : kname(r.engine, k))) }))}</p></details>`;
-  }).join("")}</div>`;
-}
-const stepNow = (c) => (O.open ? "" : stepsOf(c.n).find((x) => !(x in O.got)) || "");
-const cardInk = (c) => {
-  const step = O.hint ? stepNow(c) : O.last, axis = step && step !== "steps" ? axisOf(step) : "pattern";
-  return axis !== "pattern" ? `ax-${axis}` : O.learn.p !== "day" || "pattern" in O.got ? ink(c.p) : "X";
-};
-// Before an answer the statement is bare. A hint lights the words of the question, an answer lights its own.
-const cardSheet = (c) => { const step = O.hint ? stepNow(c) : O.last; return marked(c.text, step && step !== "steps" ? marksOf(c, axisOf(step), knobIn(step)) : []); };
-function cardOf(c) {
-  const steps = stepsOf(c.n), now = stepNow(c), known = (k) => "k-" + k in O.got;
-  const done = (step) => {
-    const right = rightOf(c.n, step), picked = O.got[step], [title, ask] = headOf(c, step);
-    return `<details class="step"${step === O.last ? " open" : ""} data-step="${step}"><summary><span class="small soft">${esc(knobIn(step) ? ask : title)}</span> <b>${esc(shownAs(c, step, right))}</b></summary><div class="found">${
-      step === "steps" ? "" : `<p><b>${esc(picked === right ? txt("card.right") : txt("card.differs", { picked: shownAs(c, step, picked) }))}</b></p>`}${answerOf(c, step)}</div></details>`;
-  };
-  const ask = (step) => {
-    const [title, question] = headOf(c, step);
-    return `<section class="step now" data-step="${step}">${c.r && "loops" in O.got && O.last !== "loops" && (knobIn(step) || step === "steps") ? bones(c.n, (k) => O.learn.p === "day" || known(k), knobIn(step)) : ""}<p class="small soft">${esc(title)}</p><h3>${esc(question)}</h3>${step === "steps" ? laddersOf(c.n) + `<p><button class="btn main" data-code>${esc(txt("card.code"))}</button></p>`
-      : `<div class="options">${optionsOf(c, step).map((o) => `<button class="btn" data-pick="${o.v}">${o.pic ? `<img src="${src(o.pic)}" alt="">` : ""}<span><b>${esc(o.label)}</b>${o.sub ? `<span class="small">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>
-      <p><button class="btn flat" data-hint${O.hint ? " disabled" : ""}>${esc(txt("card.hint"))}</button></p>${O.hint ? `<p>${esc(AX()[axisOf(step)].how)}</p>${said(c, marksOf(c, axisOf(step), knobIn(step))).length ? "" : `<p>${esc(txt("look.silent"))}</p>`}` : ""}`}</section>`;
-  };
-  if (O.open) for (const x of steps) O.got[x] ??= rightOf(c.n, x);
-  const list = steps.filter((x) => x in O.got).map(done).join("");
-  return O.open ? `<details class="whole"><summary><b>${esc(txt("card.title"))}</b></summary>${list}</details>${c.r ? "" : `<pre>${esc(D.code[U.prog].solutions[c.n])}</pre>`}` : list + (now ? ask(now) : "");
-}
-$("o-card").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  if ("code" in b.dataset) { setOne({ open: true }); return scrollTo(0, 0); }
-  if ("hint" in b.dataset) return setOne({ hint: true, helped: O.helped + 1 });
-  const step = b.closest("[data-step]").dataset.step, card = $("o-card");
-  O.got[step] = b.dataset.pick;
-  if (stepsOf(O.lc).every((x) => x === "steps" || x in O.got)) grade();
-  setOne({ last: step, hint: false });
-  card.querySelector(`[data-step="${step}"]`).scrollIntoView({ block: innerWidth < 760 ? "start" : "nearest" });
-  if (!e.detail) card.querySelector(".now button, .now summary")?.focus({ preventScroll: true });   // the keyboard goes on from the next question
-});
+/* ---------- learning: steps, what is known, the check ---------- */
+/*{{learn}}*/
 
 /* ---------- syntax: the pieces of the language that the solutions use ---------- */
 const Y = { scope: "", p: "", level: "", n: 0, ...store.get("syntax", {}) };
 const LEVELS = () => ({ easy: txt("learn.easy"), medium: txt("learn.medium"), hard: txt("learn.hard") });
 const shownCode = (n) => (D.recipes[n] ? assemble(D.code[U.prog].engines[D.recipes[n].engine], D.recipes[n].knobs, namesFor(D.engines[D.recipes[n].engine], D.recipes[n], D.tests[n], D.code[U.prog])).map(([line]) => line) : D.code[U.prog].solutions[n].trim().split("\n"));
 const partsOf = (id, open) => { const parts = Object.entries(X.syntax.pieces[id][U.prog] ?? {}); return parts.length ? `<details${open ? " open" : ""}><summary>${esc(txt("syntax.parts"))}</summary><dl>${parts.map(([part, what]) => `<div><dt><code>${esc(part)}</code></dt><dd>${esc(what)}</dd></div>`).join("")}</dl></details>` : ""; };
+const syntaxCount = () => { const ids = Object.keys(D.code[U.prog].syntax), n = ids.filter((id) => knows(knownNow()["syntax-" + id])).length; return `${fillBar(n, ids.length)}<span class="small soft">${esc(txt("know.count", { n, all: ids.length }))}</span>`; };
 function drawSyntax() {
-  const pieces = D.code[U.prog].syntax, plan = planNow(), mine = D.path.filter((n) => passed(plan[n]));
+  $("y-known").innerHTML = syntaxCount();
+  const pieces = D.code[U.prog].syntax, mine = D.path.filter(passed);
   const list = Y.n ? [Y.n] : (Y.scope ? mine : D.path).filter((n) => (!Y.p || byLc[n].main === Y.p) && (!Y.level || byLc[n].level === Y.level));
   const option = (v, name, now) => `<option value="${v}"${String(v) === String(now) ? " selected" : ""}>${esc(name)}</option>`, pick = (key, label, options) => `<select data-y="${key}" aria-label="${esc(label)}">${options.join("")}</select>`;
   $("y-pick").innerHTML = `<div class="tools picks">${progPick()}${pick("scope", txt("syntax.which"), [option("", txt("syntax.all"), Y.scope), option("passed", txt("syntax.passed", { n: mine.length }), Y.scope)])}${
@@ -1450,7 +1240,7 @@ function drawSyntax() {
   const found = Object.keys(pieces).map((id) => { const re = new RegExp(pieces[id].re); return [id, codes.map(([n, lines]) => [n, lines.find((line) => re.test(line))]).filter(([, line]) => line)]; }).filter(([, at]) => at.length);
   // One problem has few pieces, so they stand taken apart at once.
   const one = list.length === 1;
-  const card = ([id, at]) => `<article id="syntax-${id}"><h3>${esc(X.syntax.pieces[id].name)}</h3><p>${esc(X.syntax.pieces[id].what)}</p><pre>${esc(pieces[id].code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(pieces[id].gives.trim())}</pre>${partsOf(id, one)}${tools("syntax-" + id)}${one ? `<code class="seen">${esc(at[0][1].trim())}</code>` : `<p class="small soft">${esc(txt("syntax.where"))} ${at.slice(0, 8).map(([n]) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}${at.length > 8 ? " …" : ""}</p>`}</article>`;
+  const card = ([id, at]) => `<article id="syntax-${id}"${knows(knownNow()["syntax-" + id]) ? ' class="known"' : ""}><h3>${esc(X.syntax.pieces[id].name)}</h3><p>${esc(X.syntax.pieces[id].what)}</p><pre>${esc(pieces[id].code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(pieces[id].gives.trim())}</pre>${partsOf(id, one)}${tools("syntax-" + id)}${one ? `<code class="seen">${esc(at[0][1].trim())}</code>` : `<p class="small soft">${esc(txt("syntax.where"))} ${at.slice(0, 8).map(([n]) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}${at.length > 8 ? " …" : ""}</p>`}</article>`;
   $("y-list").innerHTML = !found.length ? `<p class="note">${esc(Y.scope && !mine.length ? txt("syntax.nopassed") : txt("syntax.none"))}</p>`
     : `<p class="small soft">${esc(txt("syntax.found", { n: found.length, all: Object.keys(pieces).length, m: list.length }))}</p>` + Object.keys(X.syntax.groups).map((g) => [g, found.filter(([id]) => pieces[id].group === g)]).filter(([, rows]) => rows.length).map(([g, rows]) => `<h2>${esc(X.syntax.groups[g])}</h2><div class="pieces">${rows.map(card).join("")}</div>`).join("");
 }
@@ -1463,9 +1253,6 @@ $("y-pick").addEventListener("change", (e) => {
   drawSyntax();
   $("y-pick").querySelector(`[data-y="${key}"]`).focus({ preventScroll: true });
 });
-
-/* ---------- memorizing: what the reader put aside comes back until it is known ---------- */
-/*{{cards}}*/
 
 /* ---------- a page of one pattern: what repeats and what changes ---------- */
 
@@ -1503,18 +1290,19 @@ function variesOf(p) {
 function progressNow() {
   const code = {};
   try { for (const key of Object.keys(localStorage)) { const k = key.replace(/^algorhythm\./, ""); if (k !== key && CODE.test(k) && store.get(k, "")) code[k] = store.get(k, ""); } } catch {}
-  return { plan: planNow(), cards: cardsNow(), train: T.log, code };
+  return { known: knownNow(), seen: store.get("seen", 0), train: T.log, code };
 }
-const emptyCopy = ({ plan, cards, train, code }) => !Object.keys(plan).length && !Object.keys(cards).length && !train.total && !Object.keys(code).length;
+const emptyCopy = ({ known, train, code }) => !Object.keys(known).length && !train.total && !Object.keys(code).length;
 const dateOf = (day) => new Date(day * 864e5).toISOString().slice(0, 10);
 function copyText() {
-  const now = progressNow(), { plan, train, code } = now, met = D.path.filter((n) => plan[n]?.box >= 0 || plan[n]?.miss?.length), mix = Object.entries(train.mix).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const kept = Object.entries(now.cards).filter(([id]) => faceOf(id));
+  const now = progressNow(), { known, train, code } = now, mix = Object.entries(train.mix).sort((a, b) => b[1] - a[1]).slice(0, 5), names = (list) => list.map((id) => `${faceOf(id).name}: ${faceOf(id).ask}`);
   const wrote = Object.keys(code).filter((k) => k.startsWith("draft.")).map((k) => { const [, kit, n] = k.split("."); return `${n} (${D.code[kit]?.name || kit})`; });
-  return [`# ${txt("copy.head", { date: dateOf(today()) })}`, txt("copy.about"), txt("copy.ask"), `## ${txt("learn.met", { n: met.filter((n) => passed(plan[n])).length, all: D.path.length })}`,
-    met.map((n) => `- ${n}. ${byLc[n].title}: ${pname(MAIN[n])}, ${passed(plan[n]) ? txt("copy.row", { box: plan[n].box, date: dateOf(plan[n].due) }) : txt("copy.lost", { date: dateOf(plan[n].due) })}${plan[n].miss?.length ? `, ${txt("copy.miss", { list: plan[n].miss.filter((a) => AX()[a]).map((a) => AX()[a].name) })}` : ""}`).join("\n"),
+  const rows = D.path.filter((n) => doneIn(n).length || lostIn(n).length).map((n) => `- ${n}. ${byLc[n].title}: ${pname(MAIN[n])}${passed(n) ? ", " + txt("learn.passed") : ". " + txt("learn.steps", { n: doneIn(n).length, all: walkSteps(n).length })}`);
+  const lost = Object.keys(known).filter((id) => !knows(known[id]) && exists(id)), firm = oldest(known).filter((id) => known[id].box > 2 && exists(id)).length;
+  return [`# ${txt("copy.head", { date: dateOf(today()) })}`, txt("copy.about"), txt("copy.ask"), `## ${txt("learn.met", { n: D.path.filter(passed).length, all: D.path.length })}`, rows.join("\n"),
+    txt("copy.known", { n: oldest(known).filter(exists).length, firm }), lost.length ? `## ${txt("copy.lost")}\n\n${names(lost).map((x) => "- " + x).join("\n")}` : "",
     train.total ? txt("copy.train", { right: train.right, all: train.total }) + (mix.length ? " " + txt("copy.mix", { list: mix.map(([pair, n]) => `${pair.split(">").map(pname).join(" / ")} (${n})`) }) : "") : "",
-    wrote.length ? txt("copy.wrote", { list: wrote }) : "", kept.length ? `## ${txt("cards.count", { n: kept.filter(([, row]) => knownCard(row)).length, all: kept.length })}\n\n${kept.map(([id, row]) => `- ${faceOf(id).name}: ${faceOf(id).ask} (${knownCard(row) ? txt("cards.known") : dateOf(row.due)})`).join("\n")}` : "", txt("copy.keep"), JSON.stringify({ algorhythm: 1, saved: dateOf(today()), ...now })].filter(Boolean).join("\n\n") + "\n";
+    wrote.length ? txt("copy.wrote", { list: wrote }) : "", txt("copy.keep"), JSON.stringify({ algorhythm: 2, saved: dateOf(today()), ...now })].filter(Boolean).join("\n\n") + "\n";
 }
 function drawCopy() {
   const none = emptyCopy(progressNow()), last = store.get("copied", 0), ago = today() - last;
@@ -1544,21 +1332,21 @@ $("c-share").addEventListener("click", () => {
   navigator.share(navigator.canShare?.({ files }) ? { files } : { text }).then(() => copyMade(txt("copy.shared")), (e) => { if (e.name !== "AbortError") sayCopy(txt("copy.noshare")); });
 });
 let beforeCopy = null;
-function putProgress({ plan, cards, train, code }) {
-  store.set("plan", plan);
-  store.set("cards", cards);
+function putProgress({ known, seen, train, code }) {
+  keepKnown(known, false);
+  store.set("seen", seen);
   store.set("train", T.log = train);
   for (const [key, text] of Object.entries(code)) store.set(key, text);
   drawLearn();
 }
 function loadCopy(text) {
-  const theirs = readCopy(text, D.path, Object.keys(P));
+  const theirs = readCopy(text, D.path, Object.keys(P), (plan, cards) => fromPlan(plan, cards, walkSteps, itemsOf));
   if (!theirs) return sayCopy(txt("copy.bad"));
   const mine = structuredClone(progressNow()), all = joinCopy(mine, theirs);
   beforeCopy = all.took ? { ...mine, code: { ...Object.fromEntries(Object.keys(all.code).map((k) => [k, ""])), ...mine.code } } : null;
   if (all.took) putProgress(all);
   $("c-text").value = "";
-  sayCopy([all.took ? txt("copy.loaded", { n: Object.values(all.plan).filter(passed).length, all: D.path.length }) : txt("copy.same"), all.kept ? txt("copy.kept", { n: all.kept }) : ""].join(" ").trim(), !!all.took);
+  sayCopy([all.took ? txt("copy.loaded", { n: D.path.filter(passed).length, all: D.path.length }) : txt("copy.same"), all.kept ? txt("copy.kept", { n: all.kept }) : ""].join(" ").trim(), !!all.took);
 }
 $("c-go").addEventListener("click", () => loadCopy($("c-text").value));
 $("c-file").addEventListener("change", async (e) => {
@@ -1652,8 +1440,8 @@ $("found").addEventListener("click", (e) => {
     store.set("own", text);
     $("o-own").value = text;
     closeSeek();
-    location.hash = "one";
-    setTimeout(() => setOne({ own: true, text, axis: "pattern" }));
+    O.text = text;
+    location.hash === "#own" ? setOne({ own: true, text, axis: "pattern" }) : (location.hash = "own");
   } else if (e.target.closest("a")) closeSeek();
 });
 document.addEventListener("click", (e) => { if (!e.target.closest(".seek")) $("found").hidden = true; });
@@ -1668,15 +1456,17 @@ document.addEventListener("keydown", (e) => { if (e.key === "/" && !e.target.clo
 /* ---------- routing ---------- */
 // Every view of a problem has an address: the number, the tab, then the condition or the replaced word.
 function spotOf(h) {
-  const [, n, axis = "pattern", more = ""] = h.match(/^(\d+)(?:-([a-z]+)(?:-(.+))?)?$/) ?? [], lc = +n;
-  if (!ALL.includes(lc) || !A.list.includes(axis) || (axis === "swap" && !swapsOf(lc).length)) return ALL.includes(lc) ? { lc, axis: "pattern", knob: "", swap: "" } : null;
+  const [, n, axis = "", more = ""] = h.match(/^(\d+)(?:-([a-z]+)(?:-(.+))?)?$/) ?? [], lc = +n;
+  if (!ALL.includes(lc)) return null;
+  // The number alone is the problem itself: it opens where learning has stopped.
+  if (!A.list.includes(axis) || (axis === "swap" && !swapsOf(lc).length) || (STEPS.includes(axis) && !walkSteps(lc).includes(axis))) return { lc, axis: openStep(lc) ?? "pattern", knob: "", swap: "" };
   return { lc, axis, knob: axis === "cond" && D.recipes[lc] && asksOf(lc).includes(more) ? more : "", swap: axis === "swap" && swapsOf(lc).some((s) => s.id === more) ? more : "" };
 }
-const addressOf = (n, axis, more) => [n, ...(axis === "pattern" ? [] : [axis]), ...(more ? [more] : [])].join("-");
+const addressOf = (n, axis, more) => [n, axis, ...(more ? [more] : [])].join("-");
 // The address follows the reader without filling the history of the browser.
 const setHash = (h) => { if (location.hash !== "#" + h) try { history.replaceState(null, "", "#" + h); } catch {} };
 function showAddress() {
-  if (!routing && !O.learn && $("v-one").classList.contains("on")) setHash(O.own ? "one" : addressOf(O.lc, O.axis, O.knob || O.swap));
+  if (!routing && $("v-one").classList.contains("on")) setHash(O.own ? "own" : addressOf(O.lc, O.axis, O.knob || O.swap));
 }
 let routing = false;
 function route() {
@@ -1686,13 +1476,20 @@ function route() {
   drawKept();
 }
 function goTo() {
-  const h = location.hash.slice(1) || "one";
-  let view = h;
+  let h = location.hash.slice(1) || "learn";
   const [, kind, lesson] = h.match(/^(learn|check)-(.+)$/) || [];
-  if (kind === "learn" && (P[lesson] || byLc[lesson])) { view = "one"; P[lesson] ? startWalk(lesson) : startWalk("path", +lesson); }
-  else if (kind === "check" && (lesson === "day" || P[lesson])) { view = "one"; startCheck(lesson); }
-  else if (O.learn) { O.learn = null; setOne({ lc: O.lc, axis: "pattern" }); }
-  const place = spotOf(h), piece = h.startsWith("syntax-") && h.slice(7) in X.syntax.pieces;
+  if (kind === "learn") {                                         // a problem, or the first unknown one of a pattern
+    const n = P[lesson] ? firstOpen(ownOf(lesson)) ?? ownOf(lesson)[0] : lesson;
+    h = byLc[n] ? String(n) : "learn";
+    O.from = P[lesson] ? lesson : "";
+  } else if (["learn", "patterns", "syntax", "check"].includes(h)) O.from = "";
+  // Things without a page of their own open on the first step where they are met.
+  if (/^(how|struct|frame)-/.test(h) && exists(h)) h = homeOf(h);
+  if (h === "cards") h = "check";
+  if (h === "one") h = String(O.lc);
+  let view = kind === "check" ? "check" : h;
+  if (h === "own") { view = "one"; setOne({ own: true, axis: "pattern", knob: "", swap: "", on: null }); }
+  const was = O.lc, here = $("v-one").classList.contains("on"), place = spotOf(h), piece = h.startsWith("syntax-") && h.slice(7) in X.syntax.pieces;
   if (place) { view = "one"; setOne({ own: false, on: null, ...(place.lc === O.lc ? {} : { lc: place.lc }), ...place }); store.set("one", O.lc); }
   if (h.startsWith("p-") && P[h.slice(2)]) { view = "pattern"; B.p = B.at = h.slice(2); }
   const solve = h.startsWith("solve-"), n = h.slice(h.indexOf("-") + 1);
@@ -1706,18 +1503,19 @@ function goTo() {
     if (!D.code[U.prog].syntax[h.slice(7)]) choose("prog", progs.find((p) => D.code[p].syntax[h.slice(7)]));
   }
   if (h === "progress") view = "learn";
-  if (!$("v-" + view)) view = "one";
+  if (!$("v-" + view)) view = "learn";
   for (const s of document.querySelectorAll("main>section")) s.classList.toggle("on", s.id === "v-" + view);
-  const tab = kind || view === "cards" ? "learn" : view === "pattern" ? "patterns" : view;
+  const tab = kind || view === "check" || view === "one" ? "learn" : view === "pattern" ? "patterns" : view;
   for (const a of document.querySelectorAll("nav a, #more a")) a.hash === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   stop();
-  if (view === "one") { drawOne(); scrollTo(0, 0); }
+  // Another step of the same problem: on a phone the statement above was just read, so the page stands on the steps.
+  if (view === "one") { const next = here && place?.lc === was && innerWidth <= 900; drawOne(); next ? $("o-tiles").scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
   if (view === "learn") { $("c-say").innerHTML = ""; drawLearn(); h === "progress" ? $(h).scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
   if (view === "read") drawReader();
-  if (view === "patterns") { B.at = ""; wires(); scrollTo(0, 0); if (move || basic) { $(h).open = true; $(h).scrollIntoView({ block: "start" }); } }
+  if (view === "patterns") { drawBoard(); B.at = ""; wires(); scrollTo(0, 0); if (move || basic) { $(h).open = true; $(h).scrollIntoView({ block: "start" }); } }
   if (view === "pattern") { drawPattern(); scrollTo(0, 0); }
   if (view === "syntax") { drawSyntax(); piece ? $(h).scrollIntoView({ block: "start" }) : scrollTo(0, 0); }
-  if (view === "cards") { K.shown = ""; drawCards(); scrollTo(0, 0); }
+  if (view === "check") { startCheck(P[lesson] ? lesson : ""); drawCheck(); scrollTo(0, 0); }
   if (view === "train") { T.lc ? drawTrainer() : nextTask(); scrollTo(0, 0); }
   if (view === "how") { curve(); scrollTo(0, 0); }
   if (view === "read" && h !== "read") solve ? $("solve").scrollIntoView({ block: "start" }) : scrollTo(0, 0);
@@ -1756,7 +1554,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-syntax").classList.contains("on")) drawSyntax();
-  if ($("v-cards").classList.contains("on")) drawCards();
+  if ($("v-check").classList.contains("on")) drawCheck();
   if ($("v-pattern").classList.contains("on")) { const { run, f } = B; drawPattern(); Object.assign(B, { run, f }); $("player").innerHTML = ""; drawPlayer(); }
   curve();
 }

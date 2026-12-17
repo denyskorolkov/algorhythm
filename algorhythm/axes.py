@@ -8,7 +8,8 @@ from functools import cache
 
 from . import kb, outline, walks
 
-AXES = ["time", "data", "struct", "loops", "cond", "sub", "cache", "code", "swap"]                # every axis has a picture, the pattern has its own
+STEPS = ["syntax", "pattern", "struct", "loops", "cond", "code"]    # what learning goes through in every problem, in this order
+AXES = [*(x for x in STEPS if x != "pattern"), "time", "data", "sub", "cache", "swap"]            # every axis has a picture, the pattern has its own
 STRUCTS = ["few", "dict", "set", "list", "stack", "queue", "heap", "calls"]
 KINDS = {"int[]": "array", "string": "string", "int": "number", "int[][]": "pairs", "string[]": "words",
          "tree": "tree", "list": "list", "cycle": "list", "random": "list"}
@@ -46,5 +47,5 @@ def build():
         facts[lc] = {k: f[k] for k in ("time", "fast", "sub", "cache")} | {"letters": letters(f["time"]),
             "data": [[name, kind, f["data"][name]] for name, kind in inputs(lc)], "loops": shape, "struct": walks.build()[lc]["keeps"] or ["few"],
             **({"bones": rows} if rows and lc not in built and "loops" not in f else {})}
-    return {name: table[name] for name in ("time", "size", "data", "sub", "cache")} | {"facts": facts, "list": ["pattern", *AXES],
+    return {name: table[name] for name in ("time", "size", "data", "sub", "cache")} | {"facts": facts, "steps": STEPS, "list": [*STEPS, *(x for x in AXES if x not in STEPS)],
             "struct": [kind for kind in STRUCTS if any(kind in f["struct"] for f in facts.values())]}

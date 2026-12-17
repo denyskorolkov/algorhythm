@@ -42,7 +42,7 @@ def messages(value):
 def needed():
     """{key: names the code fills in, or None when nobody but the translators decides}."""
     out = {}
-    page = "".join((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "walk.js", "cards.js"))
+    page = "".join((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "walk.js", "learn.js"))
     for key in ["name", *re.findall(r'data-t(?:-[a-z-]+)?="([\w.-]+)"', page), *re.findall(r'\btxt\("([\w.-]+)"', page)]:
         out[f"page.{key}"] = None
     words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "how.0", "how.1", "how.2", "why", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
@@ -59,7 +59,7 @@ def needed():
     out |= {f"engines.{name}.{knob}.{word}": None for name, engine in kb.engines().items()
             for knob, values in engine["knobs"].items() for word in ("name", *values)}
     table = kb.axes()
-    out |= {f"axes.{axis}.{word}": None for axis in ["pattern", *axes.AXES] for word in ("name", "ask", "how") if (axis, word) != ("code", "how")}
+    out |= {f"axes.{axis}.{word}": None for axis in ["pattern", *axes.AXES] for word in ("name", "ask", "how") if (axis, word) not in (("code", "how"), ("syntax", "how"))}
     out |= {f"axes.speeds.{row}.{word}": None for row in table["time"] for word in ("name", "when")}
     out |= {f"axes.{home}.{row}.{word}": None for home, part in (("subs", "sub"), ("caches", "cache")) for row in table[part] for word in ("name", "short", "when")}
     out |= {f"axes.kinds.{kind}": {"n"} for kind in table["data"]} | {f"axes.means.{kind}": None for kind in table["data"]}
@@ -160,7 +160,7 @@ def code_problems(code=None):
 
 
 def set_problems(sets=None):
-    pictures = {*kb.patterns(), *kb.families(), *axes.AXES, "learn", "pens"}
+    pictures = {*kb.patterns(), *kb.families(), *axes.AXES, *(f"struct-{kind}" for kind in axes.STRUCTS), "learn", "pens"}
     out = []
     for name, files in (sets or kb.sets()).items():
         out += [f"{name}: no {picture}.webp" for picture in sorted(pictures - files.keys())]

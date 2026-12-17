@@ -1,79 +1,100 @@
-/* Spaced repetition. A problem is kept as {box, due}: box = which gap it is on, due = the day it comes back. Days are whole numbers.
-   box -1 = not passed: it is being learned, or a check was failed on the day `due`. Then steps = which steps of it are done. */
+/* What the reader knows. Everything that can be known has an address: a piece of syntax, a pattern, a step of a problem. It is kept as {box, due}:
+   box = which gap it is on, due = the day it is asked. box -1 = it was forgotten on the day `due` and is learned again. Days are whole numbers. */
 const REST = [1, 3, 7, 16, 35, 90];                            // days to wait, every good answer moves one to the right
-const SIZE = 7;                                                // problems in one check
+const SIZE = 15;                                               // questions in one check
+const EXAM = 30, AWAY = 14;                                    // questions in an exam, and after how many days away it comes
 
 const dayOf = (date) => Math.floor((date - date.getTimezoneOffset() * 6e4) / 864e5);
+const knows = (row) => row?.box >= 0;
 
-const passed = (row) => row?.box >= 0;
-
-// row = what was known before, undefined for a new problem. good = it was recalled, null = it was only shown.
-function remember(row, good, today) {
-  if (good === false) return { box: -1, due: today };            // the progress is taken back, the problem is learned again
-  if (row?.box < 0) row = undefined;
-  if (row && (good === null || row.due > today)) return row;   // shown again, or ahead of its day: nothing is proved, the day stays
-  const box = good === null ? 0 : row ? Math.min(row.box + 1, REST.length - 1) : 1;
-  return { box, due: today + REST[box] };
-}
-
-// A card the reader put aside. box + 1 = on how many days in a row it was recalled. A miss keeps it here today, until it is recalled.
+// row = what was before, undefined for a new thing. good = it was recalled, or the reader has said "I know it" for the first time.
 function recall(row, good, today) {
   if (!good) return { box: -1, due: today };
-  if (row.due > today) return row;
-  const box = Math.min(row.box + 1, REST.length - 1);
+  if (!knows(row)) return { box: 0, due: today + REST[0] };
+  if (row.due > today) return row;                               // ahead of its day: nothing is proved, the day stays
+  // Recalled after a longer break than was asked for: the next gap is not shorter than that break.
+  const waited = today - row.due + REST[row.box], box = Math.min(Math.max(row.box + 1, REST.findLastIndex((days) => days <= waited)), REST.length - 1);
   return { box, due: today + REST[box] };
 }
 
-// What to check today: the problems that are due, no pattern twice in a row if that can be helped. New ones are learned first, they are not asked.
-function sitting(path, plan, main, today) {
-  const due = path.filter((lc) => passed(plan[lc]) && plan[lc].due <= today).sort((a, b) => plan[a].due - plan[b].due || path.indexOf(a) - path.indexOf(b));
-  const rest = due.slice(0, SIZE), out = [];
+// The order of questions: no group twice in a row if that can be helped.
+function mixed(ids, group) {
+  const rest = [...ids], out = [];
   while (rest.length) {
-    const last = main[out[out.length - 1]], most = rest.find((lc) => main[lc] !== last && 2 * rest.filter((x) => main[x] === main[lc]).length > rest.length);   // half of the rest is one pattern: start on it now, or it will stand in a row
-    const from = most ? rest.indexOf(most) : rest.findIndex((lc) => main[lc] !== last);
+    const last = out.length ? group(out[out.length - 1]) : null, most = rest.find((x) => group(x) !== last && 2 * rest.filter((y) => group(y) === group(x)).length > rest.length);   // half of the rest is one group: start on it now, or it will stand in a row
+    const from = most ? rest.indexOf(most) : rest.findIndex((x) => group(x) !== last);
     out.push(...rest.splice(Math.max(0, from), 1));
   }
-  return { list: out, due: due.length };
+  return out;
+}
+const oldest = (known) => Object.keys(known).filter((id) => knows(known[id])).sort((a, b) => known[a].due - known[b].due);
+const dueNow = (known, today) => oldest(known).filter((id) => known[id].due <= today);
+// What to ask today. When nothing is due and the reader wants to be asked anyway: what was not asked for the longest time.
+function sitting(known, group, today) {
+  const due = dueNow(known, today);
+  return mixed((due.length ? due : oldest(known)).slice(0, SIZE), group);
 }
 
-// Where to go on in a list of problems, which goes from simple to complex: the first one that is not passed. `but` is the one that is finished right now.
-const nextIn = (list, plan, but) => list.find((lc) => !passed(plan[lc]) && lc !== but) ?? null;
+// After a long break everything is due at once. The exam asks a little of everything: one thing from each group in turn.
+const longAway = (known, seen, today) => seen > 0 && today - seen >= AWAY && dueNow(known, today).length > SIZE;
+function exam(known, group, today) {
+  const groups = {}, out = [];
+  for (const id of dueNow(known, today)) (groups[group(id)] ??= []).push(id);
+  for (let i = 0; out.length < EXAM && Object.values(groups).some((list) => list[i]); i++) out.push(...Object.values(groups).map((list) => list[i]).filter(Boolean));
+  return out.slice(0, EXAM);
+}
+// What the exam did not get to is spread over the next days. The groups with a mistake go first.
+function spread(known, lost, group, today) {
+  const late = dueNow(known, today), first = late.filter((id) => lost.includes(group(id))), out = { ...known };
+  [...first, ...late.filter((id) => !first.includes(id))].forEach((id, i) => { out[id] = { ...known[id], due: today + 1 + Math.floor(i / SIZE) }; });
+  return out;
+}
+
+// Before, a problem was passed as a whole, and next to it there were cards. Syntax had no step then, so it is not taken as known.
+// steps(lc) = the steps of a problem, items(lc, step) = what there is to know in one.
+function fromPlan(plan, cards, steps, items) {
+  const out = {}, put = (id, box, due) => { if (!out[id] || out[id].box < box) out[id] = { box, due }; };
+  for (const [lc, row] of Object.entries(plan)) {
+    const done = knows(row) ? steps(+lc).filter((step) => step !== "syntax") : row?.steps ?? [];
+    for (const step of done) for (const id of items(+lc, step)) put(id, Math.max(0, row.box), row.due + (knows(row) ? 0 : 1));
+  }
+  for (const [id, row] of Object.entries(cards)) if (knows(row)) put(id, row.box, row.due);
+  return out;
+}
 
 /* A copy of the progress: one text that a person and an assistant can read, with one line of data that the page reads back. */
 const COPY = /\{\s*"algorhythm"\s*:/;
 const CODE = /^(?:draft\.[\w-]+|tests|edit)\.(\d+)$/;                // where the code and the tests of the reader are kept
-const CARD = /^(?:[a-z]+|\d+)-[\w-]{1,80}$/;                       // the address of a thing to memorize
+const CARD = /^(?:[a-z]+|\d+)-[\w-]{1,80}$/;                       // the address of a thing to know
 const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
 
-// The data out of any text around it, or null. A copy comes from outside, so only what we know how to read gets in.
-function readCopy(text, path, patterns) {
+// The data out of any text around it, or null. A copy comes from outside, so only what we know how to read gets in. convert = fromPlan for an old copy.
+function readCopy(text, path, patterns, convert) {
   const from = text.search(COPY);
   let raw = null;
   for (let to = text.lastIndexOf("}"); from >= 0 && to > from && !raw; to = text.lastIndexOf("}", to - 1)) try { raw = JSON.parse(text.slice(from, to + 1)); } catch {}
   if (!raw) return null;
   const rows = (x, fits) => Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([k, v]) => fits(k, v)));
   const fits = (row) => !!row && (row.box === -1 || whole(row.box, REST.length - 1)) && whole(row.due, 1e5);
+  const cards = (x) => Object.fromEntries(Object.entries(rows(x, (id, row) => CARD.test(id) && fits(row))).map(([id, { box, due }]) => [id, { box, due }]));
   const t = raw.train || {}, counts = ["right", "total", "streak", "best"].every((k) => whole(t[k], 1e6));
   const plan = rows(raw.plan, (lc, row) => path.includes(+lc) && fits(row));
-  const names = (row, key) => (Array.isArray(row[key]) ? { [key]: row[key].filter((x) => typeof x === "string" && /^[a-z]+$/.test(x)).slice(0, 9) } : {});
-  for (const lc in plan) plan[lc] = { box: plan[lc].box, due: plan[lc].due, ...names(plan[lc], "miss"), ...names(plan[lc], "steps") };
-  const cards = rows(raw.cards, (id, row) => CARD.test(id) && fits(row));
-  for (const id in cards) cards[id] = { box: cards[id].box, due: cards[id].due };
+  for (const lc in plan) plan[lc] = { box: plan[lc].box, due: plan[lc].due, steps: Array.isArray(plan[lc].steps) ? plan[lc].steps.filter((x) => typeof x === "string" && /^[a-z]+$/.test(x)).slice(0, 9) : [] };
   return {
-    plan, cards,
+    known: { ...(raw.known ? {} : convert(plan, cards(raw.cards))), ...cards(raw.known) }, seen: whole(raw.seen, 1e5) ? raw.seen : 0,
     train: counts ? { right: t.right, total: t.total, streak: t.streak, best: t.best, done: rows(t.done, (lc, n) => path.includes(+lc) && whole(n, 1e6)),
       mix: rows(t.mix, (pair, n) => pair.split(">").length === 2 && pair.split(">").every((p) => patterns.includes(p)) && whole(n, 1e6)) } : null,
     code: rows(raw.code, (key, text) => CODE.test(key) && path.includes(+key.match(CODE)[1]) && typeof text === "string" && text.length < 1e5),
   };
 }
 
-// Nothing is lost: of two answers to a problem the later one stays, and code that is already here is not touched.
+// Nothing is lost: of two answers the later one stays, and code that is already here is not touched.
 function joinCopy(mine, theirs) {
-  const day = (row) => row.due - (REST[row.box] ?? 0), plan = { ...mine.plan }, cards = { ...mine.cards }, code = { ...mine.code };
+  const day = (row) => row.due - (REST[row.box] ?? 0), known = { ...mine.known }, code = { ...mine.code };
   let took = 0, kept = 0;
-  for (const [own, other] of [[plan, theirs.plan], [cards, theirs.cards]]) for (const [id, row] of Object.entries(other)) if (!own[id] || day(row) > day(own[id])) { own[id] = row; took++; }
+  for (const [id, row] of Object.entries(theirs.known)) if (!known[id] || day(row) > day(known[id])) { known[id] = row; took++; }
   for (const [key, text] of Object.entries(theirs.code)) if (!code[key]) { code[key] = text; took++; } else if (code[key] !== text) kept++;
   const train = theirs.train && theirs.train.total > mine.train.total ? theirs.train : mine.train;
-  return { plan, cards, code, train, took: took + (train !== mine.train), kept };
+  return { known, code, train, seen: Math.max(mine.seen, theirs.seen), took: took + (train !== mine.train), kept };
 }
-if (typeof module !== "undefined") module.exports = { remember, recall, sitting, nextIn, passed, dayOf, REST, readCopy, joinCopy };
+if (typeof module !== "undefined") module.exports = { recall, sitting, exam, longAway, spread, fromPlan, knows, dayOf, REST, readCopy, joinCopy };

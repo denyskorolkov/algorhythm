@@ -6,6 +6,7 @@ patterns.*  a 4 x 4 sheet on white paper, in the order of SHEET below
 families.*  four pictures in a row, in the order of FAMILIES
 axes.*      a 4 x 2 sheet, in the order of AXES
 struct.*    three containers in a row, the first one is the picture of the axis: a tile is too small for all three
+structs.*   a 3 x 3 sheet, in the order of STRUCTS: what a solution keeps its memory in, and the tools of the syntax
 pens.*      one wide picture for the Detector page
 """
 import sys
@@ -22,6 +23,9 @@ FAMILIES = ["memory", "monotone", "traverse", "reuse"]
 
 AXES = [["time", "data", "loops", "cond"],
         ["sub", "cache", "code", "learn"]]
+STRUCTS = [["struct-few", "struct-dict", "struct-set"],
+           ["struct-list", "struct-stack", "struct-queue"],
+           ["struct-heap", "struct-calls", "syntax"]]
 
 
 def ink(img):
@@ -59,12 +63,12 @@ def main(name):
     out = ROOT / "web" / "img" / name
     out.mkdir(parents=True, exist_ok=True)
     load = lambda stem: Image.open(next((ROOT / "art" / name).glob(f"{stem}.*"))).convert("RGB")
-    for part, stems in (("patterns", SHEET), ("axes", AXES)):
+    for part, stems in (("patterns", SHEET), ("axes", AXES), ("structs", STRUCTS)):
         sheet = load(part)
         mask = ink(sheet)
         for names, (top, bottom) in zip(stems, runs(mask, "y", len(stems))):
             row = mask.crop((0, top, sheet.width, bottom + 1))
-            for stem, (left, right) in zip(names, runs(row, "x", 4)):
+            for stem, (left, right) in zip(names, runs(row, "x", len(names))):
                 save(sheet, (left, top, right + 1, bottom + 1), out / f"{stem}.webp", (380, 380))
     strip = load("families")
     for stem, (left, right) in zip(FAMILIES, runs(ink(strip), "x", 4)):
