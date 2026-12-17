@@ -69,10 +69,6 @@ def read(lc):
     return rows("\n".join(line for line, *_ in code), [[k for k in engine["knobs"] if k in every] for _, _, every in code])
 
 
-def lines(lc):
-    return [line for _, _, line, _ in read(lc)]
-
-
 @cache
 def build():
     """{lc: [[depth, kind, key, knobs], …]}"""

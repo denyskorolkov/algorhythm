@@ -72,6 +72,8 @@ def main(name):
     struct = load("struct")
     left, right = runs(ink(struct), "x", 3)[0]
     save(struct, (left, 0, right + 1, struct.height), out / "struct.webp", (380, 380))
+    swap = load("swap")
+    save(swap, (0, 0, *swap.size), out / "swap.webp", (380, 380))
     pens = load("pens")
     save(pens, (0, 0, *pens.size), out / "pens.webp", (1100, 700))
 

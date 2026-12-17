@@ -8,7 +8,7 @@ from functools import cache
 
 from . import kb, outline, walks
 
-AXES = ["time", "data", "struct", "loops", "cond", "sub", "cache", "code"]                # every axis has a picture, the pattern has its own
+AXES = ["time", "data", "struct", "loops", "cond", "sub", "cache", "code", "swap"]                # every axis has a picture, the pattern has its own
 STRUCTS = ["few", "dict", "set", "list", "stack", "queue", "heap", "calls"]
 KINDS = {"int[]": "array", "string": "string", "int": "number", "int[][]": "pairs", "string[]": "words",
          "tree": "tree", "list": "list", "cycle": "list", "random": "list"}

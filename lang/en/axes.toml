@@ -44,6 +44,11 @@ how = "Ask yourself: will I count or look for the same thing a second time? If y
 name = "Code"
 ask = "What does it look like in code?"
 
+[swap]
+name = "Difference"
+ask = "What if a word changes?"
+how = "Replace a word of the statement and look at the code. Lit lines are new, crossed lines are gone. If the code breaks, it rested on that word: look for such words first in a new problem."
+
 # ---------- complexity: what the limit allows ----------
 [speeds.exp]
 name = "try everything, O(2ⁿ)"

@@ -16,6 +16,8 @@ const U = {
   lang: known(langs, asked, store.get("lang", ""), ...navigator.languages.flatMap((l) => [l, l.split("-")[0]])),
   prog: known(progs, store.get("prog", "")),
   art: known(D.sets, store.get("art", "")),
+  tips: !!store.get("tips", ""),                                 // the words of explanation are put away until asked for
+  whole: !!store.get("whole", ""),                               // the player shows all the code, not three lines
 };
 
 /* ---------- light or dark: as the system says, until the reader picks ---------- */
@@ -742,7 +744,7 @@ function compare(was, now) {
 }
 function drawOne() {
   const c = subject(), asking = lessonAsks();
-  if (!asking) O.open = O.axis === "code" && !!c.r;
+  if (!asking) O.open = ["code", "swap"].includes(O.axis) && !!c.r;
   drawPick(c, asking);
   $("o-box").hidden = !O.open || !c.r;
   const live = () => { if (!asking && walks(c, O.axis)) drawWalk(c, O.axis); };
@@ -751,7 +753,7 @@ function drawOne() {
   const breaks = swap && s.r === s.base, on = (knob) => O.on && O.on.includes(knob);
   let html = "", at = 0;
   // A changed word that gives no line still has to be seen.
-  const marks = [...s.words, ...s.fresh.filter((f) => !s.words.some((w) => overlap(w, f))).map((f) => ({ ...f, knobs: [] }))].sort((x, y) => x.a - y.a);
+  const marks = [...s.words.filter((w) => O.axis !== "swap" || w.swaps.length), ...s.fresh.filter((f) => !s.words.some((w) => overlap(w, f))).map((f) => ({ ...f, knobs: [] }))].sort((x, y) => x.a - y.a);
   for (const w of marks) {
     const now = s.fresh.some((f) => overlap(f, w)), tag = w.knobs.length ? ` tabindex="0" role="button" data-a="${w.a}" data-knobs="${w.knobs.join(" ")}"` : "";
     html += esc(text.slice(at, w.a)) + `<mark class="w${now ? " new" : ""}${w.knobs.some(on) ? " on" : ""}"${tag}>${esc(text.slice(w.a, w.b))}</mark>`;
@@ -768,15 +770,16 @@ function drawOne() {
     return `<span class="ln${signs(only, heart)}${sign === "-" ? " gone" : line && (sign || who.some(on)) ? " on" : ""}${bad ? " bad" : ""}${who[0] === "shared" ? " quiet" : ""}${line ? "" : " gap"}"${sign === "-" || !line ? "" : ` tabindex="0" role="button" data-knobs="${who.join(" ")}"`}>${esc(line)}\n</span>`;
   }).join("");
   live();                                                        // after the code: the player lights its line there
-  $("o-key").innerHTML = `<p class="small"><a href="#syntax-${O.lc}">${esc(txt("syntax.link"))}</a></p>` + legend(any.only, any.heart, txt("marks.frame", { name: pname(r.engine), n: Object.values(D.recipes).filter((x) => x.engine === r.engine).length }));
+  $("o-key").innerHTML = `<p class="small"><a href="#syntax-${O.lc}">${esc(txt("syntax.link"))}</a></p>`;
+  if ($("o-legend")) $("o-legend").innerHTML = legend(any.only, any.heart, txt("marks.frame", { name: pname(r.engine), n: Object.values(D.recipes).filter((x) => x.engine === r.engine).length }));
   drawSaid(s);
   drawOneRun();
 }
 // What is said about the word or the line that is picked.
 function drawSaid(s) {
   const { r, swap } = s, names = { ...D.engines[r.engine].names, ...r.names }, breaks = swap && s.r === s.base;
-  $("o-say").innerHTML = swap ? sayOf(s, breaks) : O.on ? "" : `<p>${esc(txt("one.start"))}</p>${buttons(s.own.slice(0, 1))}<p class="soft">${esc(txt("one.hint"))}</p>`;
-  $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap ? offer(s) : "") + (swap ? proofOf(s, breaks) + `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
+  $("o-say").innerHTML = O.axis !== "swap" ? "" : buttons(s.own, swap) + (swap ? sayOf(s, breaks) : "");
+  $("o-rest").innerHTML = (O.on || []).map((k) => `<p>${esc(reason(s, k, names))}</p>`).join("") + (O.on && !swap && O.axis === "code" ? offer(s) : "") + (swap ? proofOf(s, breaks) + `<p><button class="btn" data-swap="">${esc(txt("one.back"))}</button></p>` : "");
 }
 function unpick() {                                             // the player went on: only its own line stays lit
   if (!O.on || O.swap) return;
@@ -794,7 +797,8 @@ function reason(s, knob, names) {
   return words ? txt("one.byhand", about) : got?.how === "needs" ? txt("one.needs", about) : txt("one.silent", about);
 }
 // The other edits of a swap only repeat the first one in the limits.
-const buttons = (list) => `<div class="swaps">${list.map((x) => `<button class="btn" data-swap="${x.id}"><span>${num(x.edits[0][0])} → <b>${num(x.edits[0][1])}</b></span></button>`).join("")}</div>`;
+const swapsOf = (n) => D.swaps.filter((x) => String(x.lc) === String(n));
+const buttons = (list, on) => `<div class="swaps">${list.map((x) => `<button class="btn${x === on ? " main" : ""}" aria-pressed="${x === on}" data-swap="${x.id}"><span>${num(x.edits[0][0])} → <b>${num(x.edits[0][1])}</b></span></button>`).join("")}</div>`;
 // A word offers its own replacements, or those of its lines when it has none.
 function offer(s) {
   const list = (words) => s.own.filter((x) => words.some((w) => w.swaps.includes(x)));
@@ -844,6 +848,9 @@ for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]
   if (!el || (event === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
   e.preventDefault();
   const i = [...$(id).querySelectorAll("[data-knobs]")].indexOf(el);
+  // On the tab of swaps a word is a button of its own: it puts in what it can be replaced with, and back.
+  const swap = id === "o-sheet" && O.axis === "swap" && screen().words.find((w) => w.a === +el.dataset.a)?.swaps[0]?.id;
+  if (swap) return setOne({ swap: O.swap === swap ? "" : swap, on: null });
   const word = el.dataset.a ? +el.dataset.a : null, again = O.on?.join(" ") === el.dataset.knobs && (id === "o-code" || O.word === word);
   O.on = again ? null : el.dataset.knobs.split(" ");             // the second tap lets it go
   O.word = again ? null : word;
@@ -853,7 +860,7 @@ for (const id of ["o-sheet", "o-code"]) for (const event of ["click", "keydown"]
 for (const id of ["o-say", "o-rest"]) $(id).addEventListener("click", (e) => {
   const b = e.target.closest("[data-swap]");
   if (!b) return;
-  setOne({ swap: b.dataset.swap, on: null });
+  setOne({ axis: "swap", swap: b.dataset.swap, on: null });
   scrollTo(0, 0);
   // On a phone the line that breaks may be below the screen.
   [...$("o-code").querySelectorAll(".bad")].pop()?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -920,6 +927,7 @@ function loopsName(key) {
 // The answer of an axis in two or three words: a number or a pattern.
 function valueOf(c, axis) {
   if (axis === "code") return D.code[U.prog].name;
+  if (axis === "swap") return txt("look.swaps", { n: swapsOf(c.n).length });
   if (axis === "time") { const t = speedOf(c.text); return c.f ? c.f.time : t ? AX().speeds[t.row].name : txt("look.unsaid"); }
   if (axis === "data") { const kinds = dataOf(c); return [...new Set(kinds)].map((k) => fill(AX().kinds[k], { n: kinds.filter((x) => x === k).length })).join(", ") || txt("look.unsaid"); }
   if (!c.p) return txt("look.unsaid");
@@ -944,6 +952,7 @@ function marksOf(c, axis, knob = "") {
   const plain = (list) => list.map(([a, b]) => ({ a, b, cls: "" }));
   const all = {
     pattern: () => clueMarks(c),
+    swap: () => [],                                              // the screen of the code draws its own words
     time: () => [...limitsOf(c.text), ...plain([...spansOf(A.size.log, c.text), ...spansOf(A.size.linear, c.text)])],
     data: () => (c.f ? plain(c.f.data.map(([, , words]) => [c.text.indexOf(words), c.text.indexOf(words) + words.length])) : plain(Object.values(A.data).flatMap((re) => spansOf(re, c.text)))),
     loops: () => { const turns = new Set(c.r ? D.outline[c.n].rows.flatMap(([, kind, , who]) => (["each", "while", "fold", "self"].includes(kind) ? who : [])) : []); return [...(c.s ? c.s.words.filter((w) => w.knobs.some((k) => turns.has(k))) : []), ...clueMarks(c).filter((m) => !m.cls)]; },
@@ -999,53 +1008,55 @@ function drawInput(kind, value) {
 function formBody(n) {
   const name = formOf(n), f = D.freedom[n], view = D.views[n];
   const test = f?.order === true ? (name === "sorted" ? txt("form.free") : "") : f?.order ? txt("form.fixed", { a: inside(f.order[0]), x: js(f.order[1]), b: inside(f.order[2]), y: js(f.order[3]) }) : "";
-  return `<p>${esc(X.shapes[name].when)} ${esc(X.shapes[name].gives)}</p>${view ? `<div class="turn"><p class="small soft">${esc(txt("form.input"))}</p><pre>${num(view[0])}</pre><p class="small soft">${esc(txt("form.became"))}</p><pre class="done">${num(view[1])}</pre></div>` : ""}${test ? `<p class="small">${rich(test.replace(/-(?=\d)/g, "−"))}</p>` : ""}`;
+  return [view ? `<div class="turn"><p class="small soft">${esc(txt("form.input"))}</p><pre>${num(view[0])}</pre><p class="small soft">${esc(txt("form.became"))}</p><pre class="done">${num(view[1])}</pre></div>` : "", `<p>${esc(X.shapes[name].when)} ${esc(X.shapes[name].gives)}</p>${test ? `<p class="small">${rich(test.replace(/-(?=\d)/g, "−"))}</p>` : ""}`];
 }
 // Every value a condition can take, with the problems that take it. This is where the family repeats itself.
 function knobBody(n, knob) {
   const r = D.recipes[n], names = namesIn(n);
   return listOf(Object.keys(D.engines[r.engine].knobs[knob]).map((v) => ({ on: v === r.knobs[knob], name: kvalue(r.engine, knob, v, names), lcs: ONE.filter((m) => D.recipes[m].engine === r.engine && D.recipes[m].knobs[knob] === v).sort((a, b) => a - b), now: n })));
 }
+// [what is always seen, what waits in the hints]
 const bodies = {
   pattern(c) {
-    if (c.own) return `<p>${esc(X.patterns[c.p].gist)}. <b>${esc(X.patterns[c.p].check)}</b></p>${cluesOf(c)}`;
+    if (c.own) return [`<p><b>${esc(X.patterns[c.p].check)}</b></p>`, `<p>${esc(X.patterns[c.p].gist)}.</p>${cluesOf(c)}`];
     const why = X.recipes[c.n] && c.r ? `<b>${esc(X.patterns[c.e].check)}</b> ${esc(X.recipes[c.n])}` : num(X.problems[c.n]);
-    return `<p>${why}</p>${c.r && c.p !== c.e ? `<p>${esc(txt("card.engine", { name: pname(c.e) }))}</p>` : ""}${cluesOf(c)}`;
+    return ["", `<p>${why}</p>${c.r && c.p !== c.e ? `<p>${esc(txt("card.engine", { name: pname(c.e) }))}</p>` : ""}${cluesOf(c)}`];
   },
   time(c) {
     const t = speedOf(c.text), says = !t ? txt("look.nolimit") : t.said ? txt("look.demand", { name: AX().speeds[t.row].name }) : txt("look.limit", { n: t.n.toLocaleString(U.lang), name: AX().speeds[t.row].name });
     const legend = c.f?.letters.filter((x) => x !== "n" || c.f.letters.length > 1).map((x) => `<b>${x}</b> ${esc(AX().letters[x])}`).join(", ");
-    return `<p>${esc(says)}</p>${c.f ? `<p>${esc(txt("look.solution"))} <b>${esc(c.f.time)}</b>${legend ? `. <span class="small">${legend}.</span>` : "."} ${c.r ? esc(X.outline[c.e].cost) : ""}</p>${t && !t.said && t.row !== c.f.fast ? `<p>${esc(Object.keys(A.time).indexOf(c.f.fast) < Object.keys(A.time).indexOf(t.row) ? txt("look.listing") : txt("look.loose"))}</p>` : ""}` : ""}`;
+    return [`<p>${esc(says)}</p>${c.f ? `<p>${esc(txt("look.solution"))} <b>${esc(c.f.time)}</b>${legend ? `. <span class="small">${legend}.</span>` : "."}</p>` : ""}`, c.f ? `${c.r ? `<p>${esc(X.outline[c.e].cost)}</p>` : ""}${t && !t.said && t.row !== c.f.fast ? `<p>${esc(Object.keys(A.time).indexOf(c.f.fast) < Object.keys(A.time).indexOf(t.row) ? txt("look.listing") : txt("look.loose"))}</p>` : ""}` : ""];
   },
   data(c) {
     const kinds = [...new Set(dataOf(c))], args = c.f && exampleOf(c.n);
-    const given = c.f ? `<div class="given">${c.f.data.map(([name, kind, words], i) => `<div><p><code>${esc(name)}</code> <b>${esc(fill(AX().kinds[kind], { n: 1 }))}</b> <span class="small soft">${esc(txt("look.from", { words }))}</span></p>${args ? drawInput(kind, args[i]) : ""}</div>`).join("")}</div>` : "";
+    const given = c.f ? `<div class="given">${c.f.data.map(([name, kind, words], i) => `<div><p><code>${esc(name)}</code> <b>${esc(fill(AX().kinds[kind], { n: 1 }))}</b></p>${args ? drawInput(kind, args[i]) : ""}</div>`).join("")}</div>` : "";
     const means = `<ul class="axis">${kinds.map((k) => `<li><b>${esc(fill(AX().kinds[k], { n: 1 }))}</b><p class="small">${esc(AX().means[k])}</p></li>`).join("")}</ul>`;
-    return given + (c.f ? `<h3>${esc(txt("look.form", { name: X.shapes[formOf(c.n)].name }))}</h3>${formBody(c.n)}` : "") + `<h3>${esc(txt("look.means"))}</h3>${means}`;
+    const from = c.f ? `<ul>${c.f.data.map(([name, , words]) => `<li><code>${esc(name)}</code> ${esc(txt("look.from", { words }))}</li>`).join("")}</ul>` : "", [view, words] = c.f ? formBody(c.n) : ["", ""];
+    return [given + (c.f ? `<h3>${esc(txt("look.form", { name: X.shapes[formOf(c.n)].name }))}</h3>${view}` : ""), `${from}${words}<h3>${esc(txt("look.means"))}</h3>${means}`];
   },
   loops(c) {
-    if (c.own) return c.e ? bones(c.near.find((n) => D.recipes[n]), (k) => c.read[k]?.value === D.recipes[c.near.find((n) => D.recipes[n])].knobs[k]) + `<p>${esc(X.outline[c.e].cost)}</p>` : "";
-    if (c.r) return `${bones(c.n)}<p>${esc(X.outline[c.e].cost)}</p>`;
-    return c.f.bones ? `<ol class="bones">${c.f.bones.map(([d, kind, line]) => boneRow(d, kind, `<code>${esc(line.replace(/:$/, ""))}</code>`)).join("")}</ol>` : c.f.loops ? "" : `<p>${esc(txt("look.class"))}</p>`;
+    if (c.own) return c.e ? [bones(c.near.find((n) => D.recipes[n]), (k) => c.read[k]?.value === D.recipes[c.near.find((n) => D.recipes[n])].knobs[k]), `<p>${esc(X.outline[c.e].cost)}</p>`] : ["", ""];
+    if (c.r) return [bones(c.n), `<p>${esc(X.outline[c.e].cost)}</p>`];
+    return [c.f.bones ? `<ol class="bones">${c.f.bones.map(([d, kind, line]) => boneRow(d, kind, `<code>${esc(line.replace(/:$/, ""))}</code>`)).join("")}</ol>` : c.f.loops ? "" : `<p>${esc(txt("look.class"))}</p>`, ""];
   },
   cond(c) {
-    if (c.own) return c.e ? `<ul class="axis">${Object.entries(D.engines[c.e].knobs).map(([k, values]) => { const got = c.read[k]; return `<li${got?.how === "phrase" ? ' class="on"' : ""}><span class="small soft">${esc(kname(c.e, k))}</span><br><b>${esc(got ? kvalue(c.e, k, got.value) : txt("look.choose"))}</b><p class="small">${esc(got?.at ? txt("card.words", { words: c.text.slice(...got.at[0]) }) : got ? txt("look.usual") : Object.keys(values).map((v) => kvalue(c.e, k, v)).join("; "))}</p></li>`; }).join("")}</ul>` : "";
-    if (!c.r) return `<p>${esc(X.recipes[c.n] ?? txt("look.ownway"))}</p>`;
-    return `${bones(c.n, (k) => k !== O.knob, O.knob)}<div class="conds">${asksOf(c.n).map((k) => {
+    if (c.own) return [c.e ? `<ul class="axis">${Object.entries(D.engines[c.e].knobs).map(([k, values]) => { const got = c.read[k]; return `<li${got?.how === "phrase" ? ' class="on"' : ""}><span class="small soft">${esc(kname(c.e, k))}</span><br><b>${esc(got ? kvalue(c.e, k, got.value) : txt("look.choose"))}</b><p class="small">${esc(got?.at ? txt("card.words", { words: c.text.slice(...got.at[0]) }) : got ? txt("look.usual") : Object.keys(values).map((v) => kvalue(c.e, k, v)).join("; "))}</p></li>`; }).join("")}</ul>` : "", ""];
+    if (!c.r) return ["", `<p>${esc(X.recipes[c.n] ?? txt("look.ownway"))}</p>`];
+    return [`${bones(c.n, (k) => k !== O.knob, O.knob)}<div class="conds">${asksOf(c.n).map((k) => {
       const words = wordsOf(c, k).map((w) => c.text.slice(w.a, w.b));
       return `<details data-knob="${k}"${O.knob === k ? " open" : ""}><summary><span class="small soft">${esc(kname(c.e, k))}</span><b>${esc(kvalue(c.e, k, c.r.knobs[k], namesIn(c.n)))}</b>${badges(alone(c.r, k), codeOf(c.r).some(([line, , all]) => owners(c.r, all).includes(k) && byHeart(c.e, line)))}</summary><p>${esc(words.length ? txt("card.words", { words: words.join(" … ") }) : c.s.read[k]?.how === "needs" ? txt("card.follows") : txt("card.silent"))}</p><p class="small soft">${esc(txt("look.variants"))}</p>${knobBody(c.n, k)}</details>`;
-    }).join("")}</div>`;
+    }).join("")}</div>`, ""];
   },
   sub(c) {
     const parts = c.n && (D.recipes[c.n] || D.exceptions[c.n]).parts?.filter((x) => byLc[x]);
-    return (c.f && AX().smaller[c.n] ? `<p class="big">${num(AX().smaller[c.n])}</p>` : "") + (parts?.length ? `<p>${esc(txt("look.inside"))} ${[...new Set(parts)].map((n) => `<a href="#${n}">${n}. ${esc(byLc[n].title)}</a>`).join(", ")}</p>` : "");
+    return [(c.f && AX().smaller[c.n] ? `<p class="big">${num(AX().smaller[c.n])}</p>` : "") + (parts?.length ? `<p>${esc(txt("look.inside"))} ${[...new Set(parts)].map((n) => `<a href="#${n}">${n}. ${esc(byLc[n].title)}</a>`).join(", ")}</p>` : ""), ""];
   },
   cache(c) {
-    if (!c.f) return "";
+    if (!c.f) return ["", ""];
     const { code, uses } = D.walks[c.n], lines = code.split("\n"), row = (name, list) => (list.length ? `<div><dt>${esc(name)}</dt><dd>${[...new Set(list.map((n) => lines[n - 1].trim()))].slice(0, 3).map((line) => `<code>${esc(line)}</code>`).join("")}</dd></div>` : "");
-    return `<p class="big">${num(AX().keeps[c.n])}</p>` + (c.f.struct[0] === "few" ? "" : `<dl class="uses">${row(txt("marks.put"), uses.put)}${row(txt("marks.ask"), uses.ask)}${row(txt("marks.drop"), uses.drop)}</dl>`);
+    return [`<p class="big">${num(AX().keeps[c.n])}</p>` + (c.f.struct[0] === "few" ? "" : `<dl class="uses">${row(txt("marks.put"), uses.put)}${row(txt("marks.ask"), uses.ask)}${row(txt("marks.drop"), uses.drop)}</dl>`), ""];
   },
-  struct: (c) => (c.f ? listOf(c.f.struct.map((k) => ({ on: true, name: AX().structs[k].name, sub: AX().structs[k].when }))) : ""),
+  struct: (c) => ["", c.f ? listOf(c.f.struct.map((k) => ({ on: true, name: AX().structs[k].name, sub: AX().structs[k].when }))) : ""],
 };
 // What else the answer could be. A known problem shows only its own answer; the full choice helps where nobody knows it yet: your own statement.
 function tableOf(c, axis) {
@@ -1065,27 +1076,30 @@ function lookAt(c, axis) {
   const head = (value) => `<div class="axis-head"><img src="${src(axis === "pattern" && c.p ? c.p : axis === "pattern" ? "pens" : axis)}" alt=""><div><p class="small soft">${esc(AX()[axis].ask)}</p><h2>${esc(value)}</h2></div></div>`;
   if (lost) return head(txt("look.lost")) + `<p>${esc(txt("look.lostwhy"))}</p>`;
   const live = walks(c, axis) ? `<section class="walk" id="o-walk"></section>` : "";
-  if (axis === "code") return head(valueOf(c, axis)) + (c.r ? `<div>${progPick()}</div>${live}` : `<div class="codehead">${progPick()}</div>${live}<pre class="plain">${c.own ? esc(code(c.p)) : D.code[U.prog].solutions[c.n].trim().split("\n").map((line) => `<span class="ln${signs(false, byHeart(c.n, line))}">${esc(line)}\n</span>`).join("")}</pre>${c.own ? "" : `<p class="small"><a href="#syntax-${c.n}">${esc(txt("syntax.link"))}</a></p>` + legend(false, D.code[U.prog].keys[c.n], "")}${c.own ? "" : `<p><a class="btn" href="#solve-${c.n}">${esc(txt("look.write"))}</a></p>`}`);
-  const hint = `<p class="said">${esc(words.length ? txt("look.words", { words: quotes(words) }) : (axis === "sub" || axis === "cache") && !kindOf(c, axis) ? txt("look.varied") : txt("look.silent"))}</p>`;
-  return `${head(bigOf(c, axis))}${c.own ? `<p class="small soft">${esc(txt("look.guess", { first: pct(full[0]), three: pct(full[1]) }))}</p>` : ""}${hint}${axis === "loops" || axis === "cond" ? bodies[axis](c) + live : live + (axis === "pattern" ? `<details class="whole"${O.how ? " open" : ""} data-how><summary><b>${esc(txt("study.works"))}</b></summary>${stepsHow(c.p)}</details>` : "") + bodies[axis](c)}
-    ${axis === "pattern" ? `<p><a class="btn main" href="#p-${c.p}">${esc(txt("look.page", { name: pname(c.p) }))}</a></p>${c.n && !c.own ? conceptList([c.n]) : ""}${c.n && !c.own && movesOf([c.n]).length ? `<section class="how"><h3>${esc(txt("moves.here"))}</h3>${moveLinks([c.n])}</section>` : ""}` : ""}
-    <section class="how"><h3>${esc(txt("look.how"))}</h3><p>${esc(AX()[axis].how)}</p>${O.learn ? "" : tableOf(c, axis)}</section>`;
+  const tips = (inside) => (inside ? `<details class="tips" data-tips${U.tips ? " open" : ""}><summary>${esc(txt("look.tips"))}</summary>${U.tips ? inside : ""}</details>` : "");
+  if (axis === "code") return head(valueOf(c, axis)) + (c.own ? "" : tips(`${c.r && !O.learn ? `<p>${esc(txt("one.hint"))}</p>` : ""}${c.r ? `<div id="o-legend"></div>` : legend(false, D.code[U.prog].keys[c.n], "")}`)) + (c.r ? `<div>${progPick()}</div>${live}` : `<div class="codehead">${progPick()}</div>${live}<pre class="plain">${c.own ? esc(code(c.p)) : D.code[U.prog].solutions[c.n].trim().split("\n").map((line) => `<span class="ln${signs(false, byHeart(c.n, line))}">${esc(line)}\n</span>`).join("")}</pre>${c.own ? "" : `<p class="small"><a href="#syntax-${c.n}">${esc(txt("syntax.link"))}</a></p>`}${c.own ? "" : `<p><a class="btn" href="#solve-${c.n}">${esc(txt("look.write"))}</a></p>`}`);
+  if (axis === "swap") return head(valueOf(c, axis)) + tips(`<p>${esc(AX().swap.how)}</p>`) + `<div>${progPick()}</div>`;
+  const hint = `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : (axis === "sub" || axis === "cache") && !kindOf(c, axis) ? txt("look.varied") : txt("look.silent"))}</p>`, [shown, kept] = bodies[axis](c);
+  return `${head(bigOf(c, axis))}${c.own ? `<p class="small soft">${esc(txt("look.guess", { first: pct(full[0]), three: pct(full[1]) }))}</p>` : ""}
+    ${tips(`${hint}${kept}<h3>${esc(txt("look.how"))}</h3><p>${esc(AX()[axis].how)}</p>${O.learn ? "" : tableOf(c, axis)}`)}
+    ${live}${shown}${axis === "pattern" ? `<details class="whole"${O.how ? " open" : ""} data-how><summary><b>${esc(txt("study.works"))}</b></summary>${stepsHow(c.p)}</details>
+    <p><a class="btn main" href="#p-${c.p}">${esc(txt("look.page", { name: pname(c.p) }))}</a></p>${c.n && !c.own ? conceptList([c.n]) : ""}${c.n && !c.own && movesOf([c.n]).length ? `<section class="how"><h3>${esc(txt("moves.here"))}</h3>${moveLinks([c.n])}</section>` : ""}` : ""}`;
 }
-// The solution at work stands on the axes it explains. It is always the Python one: only Python can be stopped on every line.
+// The whole player stands with the code. One more tab shows only what the solution keeps: the cache, or the structure when there is no cache.
+// It is always the Python solution: only Python can be stopped on every line.
 const TRACER = Object.keys(D.code).find((name) => D.code[name].trace);
-const walks = (c, axis) => c.f && !c.own && !O.swap && ["pattern", "struct", "loops", "cond", "cache", "code"].includes(axis) && D.walks[c.n].runs.length > 0;
+const keptOn = ({ cache, struct }) => (cache !== "few" ? "cache" : struct[0] !== "few" ? "struct" : "");
+const walks = (c, axis) => c.f && !c.own && !O.swap && ["code", keptOn(c.f)].includes(axis) && D.walks[c.n].runs.length > 0;
 const runnerOf = (name) => (O.runner[name] ??= makeRunner(D.code[name].engine, D.code[name].run + "\n" + D.code[name].trace));
 function drawWalk(c, axis) {
   const { code, marks, runs } = D.walks[c.n], kinds = Object.fromEntries(c.f.data.map(([name, kind]) => [name, kind])), keep = O.walk?.n === c.n ? O.walk : (clearInterval(O.walk?.timer), O.walk = { n: c.n, f: 0 });
   const spec = D.tests[c.n], lines = code.split("\n");
-  // The line that has just run lights up where it stands: in the code and in the skeleton.
+  // The line that has just run lights up in the code.
   const line = (at) => {
     if (axis === "code" && U.prog === TRACER) {
       const list = [...(c.r ? $("o-code") : $("o-axis").querySelector("pre.plain")).querySelectorAll(".ln")];
       list.forEach((el, i) => el.classList.toggle("now", i === at - 1));
     }
-    const bones = [...$("o-axis").querySelectorAll(".bones li")], own = c.r ? D.outline[c.n].lines : c.f.bones?.reduce((got, [, , text]) => [...got, lines.findIndex((l, i) => l.trim() === text && !got.includes(i + 1)) + 1], []);
-    bones.forEach((el, i) => el.classList.toggle("now", own?.[i] === at));
   };
   // First the answers of all the inputs, then every run line by line. got of a ready run is the right answer.
   const ask = async (source, list, say) => {
@@ -1110,7 +1124,7 @@ function drawWalk(c, axis) {
     return `${esc(fresh.length ? txt("walk.fresh") : txt("walk.exact"))} ${text(fresh.length ? fresh : climb[i].lines)}`;
   };
   const draft = (text) => (text === undefined ? store.get("edit." + c.n, "") : store.set("edit." + c.n, text));
-  walker($("o-walk"), { code, marks, kinds, climb: D.walks[c.n].climb, runs, calls: !!spec.class }, { keep, first: axis === "struct" || axis === "cache", line, ask, need, draft, moved: unpick });
+  walker($("o-walk"), { code, marks, kinds, climb: D.walks[c.n].climb, runs, calls: !!spec.class }, { keep, light: axis !== "code", line, ask, need, draft, moved: unpick, below: axis === "code" && U.prog === TRACER });
 }
 // Concepts: what to understand before the problem, each with the smallest run. One is open at a time.
 const conceptsOf = (list) => Object.keys(D.concepts).filter((id) => D.concepts[id].lcs.some((n) => list.includes(n)));
@@ -1118,7 +1132,7 @@ const conceptList = (list) => {
   const ids = conceptsOf(list);
   return ids.length ? `<section class="how"><h3>${esc(txt("basics.title"))}</h3><div class="basics">${ids.map((id) => {
     const { needs, lcs } = D.concepts[id], rest = lcs.filter((n) => !list.includes(n)).slice(0, 6);
-    return `<details name="concept" data-concept="${id}"${O.concept === id ? " open" : ""}><summary><b>${esc(X.concepts[id].name)}</b> <span class="small soft">${esc(X.concepts[id].idea)}</span></summary><section class="walk"></section>${needs.length ? `<p class="small soft">${esc(txt("basics.needs", { list: needs.map((x) => X.concepts[x].name) }))}</p>` : ""}${rest.length ? `<p class="small soft">${esc(txt("basics.also"))} ${rest.map((n) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p>` : ""}</details>`;
+    return `<details name="concept" data-concept="${id}"${O.concept === id ? " open" : ""}><summary><b>${esc(X.concepts[id].name)}</b></summary><p class="small soft">${esc(X.concepts[id].idea)}</p><section class="walk"></section>${needs.length ? `<p class="small soft">${esc(txt("basics.needs", { list: needs.map((x) => X.concepts[x].name) }))}</p>` : ""}${rest.length ? `<p class="small soft">${esc(txt("basics.also"))} ${rest.map((n) => `<a href="#${n}" title="${esc(byLc[n].title)}">${n}</a>`).join(", ")}</p>` : ""}</details>`;
   }).join("")}</div></section>` : "";
 };
 const C = {};                                                    // where every small run has stopped
@@ -1129,6 +1143,11 @@ function drawConcept(box) {
 // A toggle does not bubble, so it is caught on the way down.
 document.addEventListener("toggle", (e) => {
   if ("how" in (e.target.dataset ?? {})) O.how = e.target.open;
+  if ("tips" in (e.target.dataset ?? {}) && e.target.open !== U.tips) {       // one switch for every axis and for the player
+    store.set("tips", (U.tips = e.target.open) ? 1 : "");
+    drawOne();
+    $("o-axis").querySelector("[data-tips] summary")?.focus({ preventScroll: true });
+  }
   if (!e.target.dataset?.concept) return;
   if (e.target.open) O.concept = e.target.dataset.concept; else if (O.concept === e.target.dataset.concept) O.concept = "";
   drawConcept(e.target);
@@ -1146,10 +1165,10 @@ function drawPick(c, asking) {
   $("o-lesson").innerHTML = L ? lessonHead() : "";
   $("v-one").firstElementChild.className = `wrap one ${asking ? cardInk(c) : axisInk(c, axis)}`;
   // Other sites show the answer, so a check has no links to them.
-  $("o-sites").innerHTML = c.own || asking ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a> ${esc(X.sites[id].what)}</span>`).join("");
+  $("o-sites").innerHTML = c.own || asking ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" title="${esc(X.sites[id].what)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a></span>`).join("");
   $("o-sheet").innerHTML = asking ? cardSheet(c) : marked(c.text, marksOf(c, axis, O.knob));
   $("o-tiles").classList.toggle("walking", !!L?.walk);
-  $("o-tiles").innerHTML = asking ? "" : L ? walkTabs(c) : A.list.map((k) => `<button class="axis-tile ${axisInk(c, k)}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k)}" alt=""><span><span class="small soft">${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`).join("");
+  $("o-tiles").innerHTML = asking ? "" : L ? walkTabs(c) : A.list.filter((k) => k !== "swap" || (!c.own && swapsOf(c.n).length)).map((k) => `<button class="axis-tile ${axisInk(c, k)}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k)}" alt=""><span><span class="small soft">${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`).join("");
   $("o-axis").innerHTML = asking ? "" : lookAt(c, axis);
   $("o-card").innerHTML = asking ? cardOf(c) : "";
   $("o-next").innerHTML = L ? lessonNext(asking) : "";
@@ -1169,7 +1188,7 @@ $("o-axis").addEventListener("click", (e) => {
   setOne({ knob: O.knob === box.dataset.knob ? "" : box.dataset.knob });
   $("o-axis").querySelector(`[data-knob="${box.dataset.knob}"] summary`).focus({ preventScroll: true });
 });
-$("o-mine").addEventListener("click", () => { setOne({ own: !O.own, axis: O.axis === "code" ? "pattern" : O.axis, knob: "", swap: "", on: null }); if (O.own) $("o-own").focus(); });
+$("o-mine").addEventListener("click", () => { setOne({ own: !O.own, axis: ["code", "swap"].includes(O.axis) ? "pattern" : O.axis, knob: "", swap: "", on: null }); if (O.own) $("o-own").focus(); });
 $("o-own").value = O.text;
 $("o-own").addEventListener("input", (e) => { store.set("own", e.target.value); setOne({ text: e.target.value }); });
 $("o-other").addEventListener("click", () => { location.hash = D.path[(D.path.indexOf(O.lc) + 1) % D.path.length]; });
@@ -1322,7 +1341,7 @@ function answerOf(c, step) {
   const known = (k) => "k-" + k in O.got, knob = knobIn(step);
   if (step === "steps") return laddersOf(c.n);
   const words = said(c, marksOf(c, axisOf(step), knob)), hint = `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : txt("look.silent"))}</p>`;
-  const body = step === "form" ? formBody(c.n) : knob ? knobBody(c.n, knob) : step === "loops" && O.learn.p !== "day" && c.r ? `${bones(c.n, known)}<p>${esc(X.outline[c.e].cost)}</p>` : bodies[step](c);
+  const body = step === "form" ? formBody(c.n).reverse().join("") : knob ? knobBody(c.n, knob) : step === "loops" && O.learn.p !== "day" && c.r ? `${bones(c.n, known)}<p>${esc(X.outline[c.e].cost)}</p>` : bodies[step](c).join("");
   return hint + body + (O.got[step] === rightOf(c.n, step) ? "" : `<p class="note">${esc(AX()[axisOf(step)].how)}</p>`);
 }
 // The smallest inputs, every one with what it tests. The steps were counted on the main code language.
@@ -1515,7 +1534,7 @@ function rowsOf() {
   const phrases = (p) => Object.keys(M).filter((k) => M[k].for.includes(p)).map(mname).join("; ");
   const named = (p) => `${pname(p)}; ${X.patterns[p].alias}`, level = LEVELS();
   const row = (kind, id, fields) => ({ kind, id, fields: fields.filter(([, text]) => text).map(([w, text]) => [w, plainly(text), text]) });
-  const axes = (n) => { const c = subject(n); return A.list.filter((k) => k !== "code" && k !== "pattern").map((k) => valueOf(c, k)).join("; "); };
+  const axes = (n) => { const c = subject(n); return A.list.filter((k) => !["code", "pattern", "swap"].includes(k)).map((k) => valueOf(c, k)).join("; "); };
   const ours = O.own;
   O.own = false;                                                                                    // subject() looks at the reader's text when it is on
   const out = [
@@ -1605,7 +1624,7 @@ function route() {
   if (kind === "learn" && (P[lesson] || byLc[lesson])) { view = "one"; P[lesson] ? startWalk(lesson) : startWalk("path", +lesson); }
   else if (kind === "check" && (lesson === "day" || P[lesson])) { view = "one"; startCheck(lesson); }
   else if (O.learn) { O.learn = null; setOne({ lc: O.lc, axis: "pattern" }); }
-  if (ALL.includes(+h)) { view = "one"; if (O.lc !== +h || O.own) setOne({ lc: +h, own: false, axis: O.axis === "code" ? "pattern" : O.axis }); store.set("one", O.lc); }
+  if (ALL.includes(+h)) { view = "one"; if (O.lc !== +h || O.own) setOne({ lc: +h, own: false, axis: ["code", "swap"].includes(O.axis) ? "pattern" : O.axis }); store.set("one", O.lc); }
   if (h.startsWith("p-") && P[h.slice(2)]) { view = "pattern"; B.p = B.at = h.slice(2); }
   const solve = h.startsWith("solve-"), n = h.slice(h.indexOf("-") + 1);
   if ((solve || h.startsWith("lc-")) && byLc[n]) { view = "read"; R.lc = +n; R.ownOn = false; R.sel = null; store.set("lc", R.lc); }

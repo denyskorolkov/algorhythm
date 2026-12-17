@@ -89,8 +89,7 @@ breaks = "The question it breaks: {question}"
 
 [one]
 problem = "Problem"
-start = "This code works. Replace a word and see what happens to it."
-hint = "Or tap any marked word or line of code."
+hint = "Tap a marked word or a line of code to see where it comes from. Tap again to let it go."
 says = "The words “{words}” give this code. {knob}: {value}."
 needs = "No words give this line, it follows from another one. {knob}: {value}."
 byhand = "No phrase on our list gives this line. It rests on the words “{words}”, we linked them by hand. {knob}: {value}."
@@ -148,6 +147,8 @@ code = "Open the code"
 next = "Next one"
 
 [look]
+swaps = { one = "{n} swap", other = "{n} swaps" }
+tips = "Hints"
 own = "Your own statement"
 back = "Back to problems"
 empty = "Paste a statement in English. The axes answer at once."
@@ -162,7 +163,7 @@ varied = "Problems of this pattern differ here, and the statement has no words f
 lost = "Not clear"
 lostwhy = "None of our phrases are here. Try “Complexity” and “Data”, they do not depend on the pattern."
 guess = "This is a guess from the words. On unseen problems the pattern is right in {first} of cases and among the first three in {three}."
-how = "How to tell"
+how = "How to tell in any problem"
 rivals = "What else the words speak for"
 page = "Open the page of {name}"
 nolimit = "The statement gives no limit. In an interview ask first: how big is the input?"
@@ -470,7 +471,7 @@ anti = { one = "{n} antimarker", other = "{n} antimarkers" }
 problems = { one = "{n} problem", other = "{n} problems" }
 
 [walk]
-# The solution line by line.
+# The solution line by line. What stands after a colon is shown only with the hints open.
 list = "a list"
 string = "a string"
 grid = "a grid"
@@ -480,7 +481,9 @@ queue = "a queue: in on the right, out on the left"
 stack = "a stack: in and out on the right"
 heap = "a heap: the smallest is first"
 answers = "ready answers: question and answer"
-calls = "Open calls, the last one is at work"
+calls = "Open calls: the last one is at work"
+whole = "All the code"
+near = "Only nearby"
 random = "random → {to}"
 empty = "empty"
 yes = "yes"
