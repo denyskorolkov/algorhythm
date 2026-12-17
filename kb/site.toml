@@ -2,3 +2,5 @@
 # The token is public: it stands in the page of every visitor.
 url = "https://algo.routinerun.com"
 analytics = ""
+# The server that keeps one progress for every device of a person, by a sync code: github.com/routinerun/learn-sync
+sync = "https://sync.routinerun.com"

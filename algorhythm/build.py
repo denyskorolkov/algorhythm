@@ -28,7 +28,7 @@ def data(root=kb.ROOT):
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"), "sites": kb.sites(),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
-        "lang": kb.languages(root), "site": pages.HOME, "code": kb.code(root), "sets": list(sets),
+        "lang": kb.languages(root), "site": pages.HOME, "sync": pages.SITE.get("sync", ""), "code": kb.code(root), "sets": list(sets),
         "img": {name: "data:image/webp;base64," + base64.b64encode(file.read_bytes()).decode()
                 for name, file in sets[kb.MAIN_SET].items()},
     }
@@ -50,6 +50,7 @@ def build(root=kb.ROOT, out=OUT):
              "/*{{detect}}*/": (WEB / "detect.js").read_text(encoding="utf-8"),
              "/*{{knobs}}*/": (WEB / "knobs.js").read_text(encoding="utf-8"),
              "/*{{memory}}*/": (WEB / "memory.js").read_text(encoding="utf-8"),
+             "/*{{qr}}*/": (WEB / "qr.js").read_text(encoding="utf-8"),
              "/*{{run}}*/": (WEB / "run.js").read_text(encoding="utf-8"),
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
              "/*{{walk}}*/": (WEB / "walk.js").read_text(encoding="utf-8"),

@@ -135,6 +135,8 @@ def build(out, data=None):
             f'<h2><a href="{HOME}{home(lang)}/patterns/{pat}/">{esc(pw[pat]["name"])}</a></h2><ul class="list">{"".join(f"<li>{link(n)}</li>" for n in own[pat])}</ul>' for pat in listed), w["page"]))
         put(lang, "/patterns/", page(lang, langs, "/patterns/", f'{w["page"]["nav"]["patterns"]} | Algorhythm', s["all"], f'<h1>{esc(w["page"]["nav"]["patterns"])}</h1><ul class="list">' + "".join(
             f'<li><a href="{HOME}{home(lang)}/patterns/{pat}/">{esc(pw[pat]["name"])}</a>: {esc(pw[pat]["gist"])}</li>' for pat in listed) + "</ul>", w["page"]))
+        put(lang, "/privacy/", page(lang, langs, "/privacy/", f'{s["privacy"]} | Algorhythm', s["stays"],
+                                    f'<h1>{esc(s["privacy"])}</h1>' + "".join(f"<p>{esc(x)}</p>" for x in (s["stays"], s["sent"], s["hashed"], s["delete"], s["open"])), w["page"]))
     main_words = words_all[kb.MAIN_LANG]["page"]
     (out / "404.html").write_text(page(kb.MAIN_LANG, langs, "/404.html", "Algorhythm", main_words["site"]["about"],
                                        f'<h1>{esc(main_words["site"]["missing"])}</h1><a class="go" href="{HOME}/">Algorhythm</a>', main_words, index=False), encoding="utf-8")

@@ -123,6 +123,9 @@ footer select{width:auto;margin-top:12px;font-size:15px;min-height:40px;padding:
 
 /* a copy of the progress */
 #progress{margin-top:40px;scroll-margin-top:116px}#progress>.tools,#progress .small{margin-top:10px}#c-load{margin-top:16px}#c-load>summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}#c-load>summary::before{content:"+";font-weight:700}#c-load[open]>summary::before{content:"−"}
+#sync{margin-top:30px;border-top:2px solid var(--line);padding-top:22px}#sync h3{margin-bottom:8px}#sync p+p,#sync .tools{margin-top:10px}#sync details{margin-top:14px}#sync summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}#sync summary::before{content:"+";font-weight:700}#sync details[open]>summary::before{content:"−"}
+.synccode{font-family:var(--code);letter-spacing:.08em;white-space:nowrap}b.synccode{font-size:1.15em}input.synccode{width:13em;min-height:44px;font-size:17px;padding:0 12px;text-transform:uppercase}
+.qr{margin:14px 0 0;max-width:260px}.qr svg{display:block;width:100%;height:auto;border-radius:10px}.qr figcaption{margin-top:8px}
 #c-load>p{max-width:44em;margin:8px 0}#c-load label{position:relative;overflow:hidden}#c-load label:focus-within{outline:3px solid var(--ink);outline-offset:2px}#c-file{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}#c-text{min-height:110px;max-width:44em;display:block}
 
 /* moves */

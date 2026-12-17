@@ -21,6 +21,7 @@ Algorhythm reads the statement, highlights both kinds, and lets you check your s
 - **A page for every pattern.** The board shows how much of each pattern you know. Inside is how it works step by step and why it is faster than trying everything. Which words come back from problem to problem, which ones change, and which line of code each of them changes. Below are step-by-step runs on inputs that work and inputs that break it.
 - **Links.** Everything has an address: `#1` is Two Sum, `#1-cond` is its conditions, `#syntax-enumerate` is one piece of syntax.
 - **Your progress.** There are no accounts: it stays in your browser. Save a copy as a file or as text, give it to an AI assistant, or load it on another device. Loading joins the two: the later answer stays.
+- **Sync between devices.** One progress on a phone and a laptop, with no sign-in and no email. Turn it on and the page gives a code like `K7QM-2XRA-9DFE`: type it on another device, open its link or scan its QR code. From then on every change goes to [sync.routinerun.com](https://github.com/routinerun/learn-sync) and the devices meet by themselves; when two wrote at once, the page joins both, so nothing learned is lost. The server keeps only the progress, under a SHA-256 fingerprint of the code, without request logs, and deletes it on request or after two years untouched. What is kept is on [/privacy/](https://algo.routinerun.com/privacy/). The copy above still works without sync.
 - **Pages for search engines.** The page itself is one file with `#addresses`, which a search engine sees as one address. So the build also writes a plain page for every problem and pattern in every language: `/problems/two-sum/`, `/ru/patterns/hash/`. Each has its own title, description, language links and the text of the problem, and leads into the page at its place. A `sitemap.xml` lists them all.
 - **Visitors.** A Cloudflare Web Analytics counter, without cookies, once its token is in `kb/site.toml`. It is not loaded for a reader whose browser asks not to be tracked (Global Privacy Control), nor for a copy opened from the disk.
 - **The Routine Run method.** The page borrows ideas from the [Routine Run method](https://github.com/routinerun/routinerun/blob/main/method/method.md): one step at a time, what you know folds into one line, your head is for decisions, not for remembering steps. The Routine Run app is not needed to learn: all the learning is here, the app only extends it.
@@ -95,8 +96,8 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `kb/sites.toml` | other sites that have the same problem, and their addresses |
 | `kb/concepts.toml` | what to understand before a problem, and the rules that find it in the code |
 | `kb/terms.toml` | the terms of an interview and the price of basic operations, and the rules that find them in a problem |
-| `kb/site.toml` | the address of the site and the token of the visitor counter |
-| `algorhythm/pages.py` | a plain page for every problem and pattern in every language, the sitemap, robots.txt and 404.html |
+| `kb/site.toml` | the address of the site, the token of the visitor counter and the sync server |
+| `algorhythm/pages.py` | a plain page for every problem and pattern in every language, the privacy page, the sitemap, robots.txt and 404.html |
 | `kb/moves.toml` | the moves that patterns share, and the rules that find them in the code |
 | `kb/shapes.toml`, `kb/ladder.toml` | the forms of an input and their phrases; which tiny inputs to try for each problem |
 | `kb/*.json` | counted by the code, never edited by hand |
@@ -107,7 +108,8 @@ The complexity of every problem is written by hand. A test only checks that it d
 | `algorhythm/knobs.py` | reads the knobs, glues the code, finds the neighbors |
 | `algorhythm/ladder.py` | climbs from the simplest input, shuffles the input to see whether order matters |
 | `algorhythm/blanks.py` | changes one sign or name in a line of code and keeps what gives a wrong answer: the wrong options of the check |
-| `algorhythm/path.py`, `web/memory.js` | the order of the problems, the days between reviews, and the copy of the progress |
+| `algorhythm/path.py`, `web/memory.js` | the order of the problems, the days between reviews, the copy of the progress and its sync |
+| `web/qr.js` | a QR code for the sync link, with no library |
 | `algorhythm/shapes.py` | the input before and after, and how well phrases hint at a form |
 | `algorhythm/walks.py`, `code/python/trace.py` | every solution run line by line, and the structures it keeps its data in |
 | `algorhythm/traces.py` | the recorded step-by-step runs |

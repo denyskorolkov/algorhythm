@@ -106,4 +106,33 @@ function joinCopy(mine, theirs) {
   const train = theirs.train && theirs.train.total > mine.train.total ? theirs.train : mine.train;
   return { known, code, train, seen: Math.max(mine.seen, theirs.seen), took: took + (train !== mine.train), kept };
 }
-if (typeof module !== "undefined") module.exports = { recall, sitting, exam, longAway, spread, fromPlan, knows, dayOf, REST, readCopy, joinCopy };
+/* Sync: one progress on every device under a code, with no account. The server keeps versions; the page joins. */
+const ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";                    // Crockford base32: no I, L, O, U, so a code reads aloud
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => ABC[b & 31]).join("");
+// What a person types: any case, dashes and spaces, O for 0, I and L for 1. Null when it is not a code.
+function readCode(text) {
+  const plain = String(text ?? "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  return /^[0-9A-HJKMNP-TV-Z]{12}$/.test(plain) ? plain : null;
+}
+const showCode = (code) => code.match(/.{4}/g).join("-");
+const NOTRAIN = { right: 0, total: 0, streak: 0, best: 0, done: {}, mix: {} };
+
+// One meeting with the server: take what it has, give what it lacks, and try again when another device wrote in between.
+// ask(method, data, version) -> { status, data, version }; read(data) -> a progress or null, the way readCopy reads a copy.
+async function meet(mine, ask, read, fresh = false) {
+  for (let tries = 0; tries < 4; tries++) {
+    const got = await ask("GET");
+    if (got.status === 404 && fresh) return { status: 404 };       // a code typed by hand that nobody saved: a typo, most likely
+    if (got.status !== 200 && got.status !== 404) return { status: got.status };
+    const theirs = got.status === 200 ? read(got.data) : null;
+    if (theirs && !theirs.train) theirs.train = NOTRAIN;
+    const all = theirs ? joinCopy(mine, theirs) : { ...mine, took: 0, kept: 0 };
+    if (theirs && !joinCopy(theirs, all).took && theirs.seen >= all.seen) return { status: 200, all, version: got.version };
+    const put = await ask("PUT", { known: all.known, seen: all.seen, train: all.train, code: all.code }, got.status === 200 ? got.version : 0);
+    if (put.status === 200) return { status: 200, all, version: put.version };
+    if (put.status !== 409) return { status: put.status };
+    mine = all;                                                    // somebody wrote first: what was joined stays, and the next round adds theirs
+  }
+  return { status: 409 };
+}
+if (typeof module !== "undefined") module.exports = { recall, sitting, exam, longAway, spread, fromPlan, knows, dayOf, REST, readCopy, joinCopy, newCode, readCode, showCode, meet };

@@ -3,9 +3,10 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const num = (s) => esc(String(s).replace(/-(?=\d)/g, "−"));
 const pct = (v) => (v == null ? txt("why.none") : Math.round(v * 100) + "%");
+let saved = () => {};                                            // sync listens here, once it is on
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem("algorhythm." + k)) ?? d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem("algorhythm." + k, JSON.stringify(v)); } catch {} },
+  set: (k, v) => { try { localStorage.setItem("algorhythm." + k, JSON.stringify(v)); } catch {} saved(k); },
 };
 
 /* ---------- choices of the reader: page language, code language, pictures ---------- */
@@ -671,7 +672,7 @@ async function runSolution(tests, answer) {
   const cases = readCases($("s-tests").value), bad = cases.find((c) => c.bad), lc = W.lc;
   if (bad) { W.done = { bad: bad.bad }; return drawResult(); }
   W.done = null;
-  const done = await runner.run($("s-code").value, tests, cases, answer, (stage) => { W.stage = stage; drawResult(); });
+  const done = await runner.run($("s-key").value, tests, cases, answer, (stage) => { W.stage = stage; drawResult(); });
   W.stage = "";
   if (W.lc === lc) W.done = done.rows ? { rows: done.rows.map((r, i) => ({ ...r, args: cases[i].args })) } : done;
   drawResult();
@@ -1384,8 +1385,9 @@ function putProgress({ known, seen, train, code }) {
   for (const [key, text] of Object.entries(code)) store.set(key, text);
   drawLearn();
 }
+const readOne = (text) => readCopy(text, D.path, Object.keys(P), (plan, cards) => fromPlan(plan, cards, walkSteps, itemsOf));
 function loadCopy(text) {
-  const theirs = readCopy(text, D.path, Object.keys(P), (plan, cards) => fromPlan(plan, cards, walkSteps, itemsOf));
+  const theirs = readOne(text);
   if (!theirs) return sayCopy(txt("copy.bad"));
   const mine = structuredClone(progressNow()), all = joinCopy(mine, theirs);
   beforeCopy = all.took ? { ...mine, code: { ...Object.fromEntries(Object.keys(all.code).map((k) => [k, ""])), ...mine.code } } : null;
@@ -1407,6 +1409,93 @@ $("c-say").addEventListener("click", (e) => {
   beforeCopy = null;
   sayCopy(txt("copy.undone"));
 });
+
+/* ---------- sync: the same progress on every device, by a code and without an account ---------- */
+const S = { code: store.get("sync", {}).code || "", when: store.get("sync", {}).when || 0, busy: false, dirty: false, applying: false, timer: 0, error: "", say: null, sure: false, qr: false, offer: "" };
+const syncable = () => !!D.sync && /^https?:$/.test(location.protocol);   // a page saved to disk has no address the server lets in
+const linkOf = (code) => `${D.site}/#sync-${code}`;
+async function ask(code, method, data, version) {
+  const r = await fetch(`${D.sync}/v1/progress${method === "DELETE" ? "" : "/algorithms"}`, { method, cache: "no-store", body: data && JSON.stringify(data),
+    headers: { authorization: "Sync " + code, ...(data ? { "content-type": "application/json", "if-match": `"${version}"` } : {}) } });
+  const body = await r.json().catch(() => ({}));
+  return { status: r.status, data: body.data, version: body.version };
+}
+async function syncNow(code = S.code, fresh = false) {
+  if (!code || S.busy || !syncable()) return;
+  clearTimeout(S.timer);
+  Object.assign(S, { busy: true, dirty: false, say: null });
+  drawSync();
+  const got = await meet(structuredClone(progressNow()), (m, data, v) => ask(code, m, data, v), (data) => readOne(JSON.stringify({ algorhythm: 2, ...data })), fresh).catch(() => ({ status: 0 }));
+  S.busy = false;
+  if (got.status === 200) {
+    if (got.all.took) { S.applying = true; putProgress(got.all); S.applying = false; drawKept(); S.say = () => txt("sync.took"); }
+    Object.assign(S, { code, when: Date.now(), error: "" });
+    store.set("sync", { code, when: S.when });
+  } else S.error = got.status === 404 ? "nocode" : got.status === 429 ? "often" : "offline";
+  drawSync();
+  drawCopy();
+  if (S.dirty || (S.error && S.code && got.status !== 404)) later(S.error ? 6e4 : 3e3);
+}
+function later(wait = 3e3) {
+  clearTimeout(S.timer);
+  S.timer = setTimeout(syncNow, wait);
+}
+saved = (key) => { if (S.code && !S.applying && (/^(known|seen|train)$/.test(key) || CODE.test(key))) { S.dirty = true; later(); } };
+function syncOff() {
+  clearTimeout(S.timer);
+  Object.assign(S, { code: "", when: 0, error: "", qr: false, sure: false });
+  try { localStorage.removeItem("algorhythm.sync"); } catch {}
+}
+function drawSync() {
+  const box = $("sync");
+  if (!syncable()) return void (box.innerHTML = `<h3>${esc(txt("sync.title"))}</h3><p class="small soft">${esc(txt("sync.file"))} <a href="${D.site}/">${esc(D.site.replace(/^https?:\/\//, ""))}</a></p>`);
+  const errors = { nocode: () => txt("sync.nocode"), badcode: () => txt("sync.badcode"), often: () => txt("sync.often"), offline: () => txt("sync.offline") };
+  const say = S.error ? errors[S.error]() : S.say?.(), privacy = `${D.site}${U.lang === langs[0] ? "" : "/" + U.lang}/privacy/`;
+  const when = S.when && (Date.now() - S.when < 6e4 ? txt("sync.just") : new Date(S.when).toLocaleString(U.lang, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }));
+  const offer = S.offer && S.offer !== S.code ? `<div class="note"><p>${esc(txt("sync.switch", { code: showCode(S.offer) }))}</p><p><button class="btn main" data-s="take">${esc(txt("sync.go"))}</button></p></div>` : "";
+  box.innerHTML = `<h3>${esc(txt("sync.title"))}</h3>` + (!S.code
+    ? `<p>${esc(txt("sync.note"))}</p><p class="small soft">${esc(txt("sync.what"))} <a href="${privacy}">${esc(txt("sync.privacy"))}</a></p>
+      <p class="tools"><button class="btn main" data-s="new"${S.busy ? " disabled" : ""}>${esc(txt("sync.on"))}</button></p>
+      <details${S.error === "nocode" || S.error === "badcode" ? " open" : ""}><summary>${esc(txt("sync.have"))}</summary>
+        <p class="tools"><input id="s-key" class="synccode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-label="${esc(txt("sync.enter"))}"><button class="btn" data-s="join">${esc(txt("sync.join"))}</button></p></details>`
+    : `<p>${esc(txt("sync.code"))} <b class="synccode">${showCode(S.code)}</b></p>
+      <p class="small soft">${esc(S.busy ? txt("sync.busy") : when ? txt("sync.done", { when }) : "")} ${esc(txt("sync.keep"))}</p>
+      <p class="tools"><button class="btn" data-s="qr" aria-expanded="${S.qr}">${esc(txt("sync.qr"))}</button><button class="btn" data-s="link">${esc(txt("sync.link"))}</button><button class="btn" data-s="now"${S.busy ? " disabled" : ""}>${esc(txt("sync.now"))}</button></p>
+      ${S.qr ? `<figure class="qr">${qrSvg(linkOf(S.code))}<figcaption class="small soft">${esc(txt("sync.qrnote"))}</figcaption></figure>` : ""}
+      <details><summary>${esc(txt("sync.more"))}</summary><p class="small soft">${esc(txt("sync.offnote"))} <a href="${privacy}">${esc(txt("sync.privacy"))}</a></p>
+        <p class="tools"><button class="btn" data-s="off">${esc(txt("sync.off"))}</button><button class="btn" data-s="drop">${esc(S.sure ? txt("sync.sure") : txt("sync.drop"))}</button></p></details>`)
+    + offer + (say ? `<div class="note" role="status"><p>${esc(say)}</p></div>` : "");
+}
+$("sync").addEventListener("click", async (e) => {
+  const what = e.target.closest("[data-s]")?.dataset.s;
+  if (!what) return;
+  if (what !== "drop") S.sure = false;
+  Object.assign(S, { error: "", say: null });
+  if (what === "new") return syncNow(newCode());
+  if (what === "join") { const code = readCode($("s-key").value); return code ? syncNow(code, true) : (S.error = "badcode", drawSync()); }
+  if (what === "take") { const code = S.offer; S.offer = ""; return syncNow(code, true); }
+  if (what === "now") return syncNow();
+  if (what === "qr") S.qr = !S.qr;
+  if (what === "link") return navigator.clipboard.writeText(linkOf(S.code)).then(() => { S.say = () => txt("sync.linked"); drawSync(); }, () => { S.qr = true; drawSync(); });
+  if (what === "off") { syncOff(); S.say = () => txt("sync.offed"); }
+  if (what === "drop" && !S.sure) S.sure = true;
+  else if (what === "drop") {
+    const r = await ask(S.code, "DELETE").catch(() => ({ status: 0 }));
+    if (r.status === 200) { syncOff(); S.say = () => txt("sync.dropped"); } else S.error = "offline";
+    S.sure = false;
+  }
+  drawSync();
+});
+$("sync").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "s-key") $("sync").querySelector("[data-s=join]").click(); });
+// A link with a code from another device: join it right away, or ask before leaving the code already here.
+function offerCode(code) {
+  if (!code || code === S.code || !syncable()) return;
+  if (!S.code) return syncNow(code, true);
+  S.offer = code;
+  drawSync();
+}
+document.addEventListener("visibilitychange", () => { if (S.code && (document.hidden ? S.dirty : Date.now() - S.when > 3e4)) syncNow(); });
+addEventListener("online", () => { if (S.code && (S.dirty || S.error)) syncNow(); });
 
 /* ---------- search: patterns, problems and phrases, from any page ---------- */
 const plainly = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s/g, " ");
@@ -1522,6 +1611,7 @@ function route() {
 }
 function goTo() {
   let h = location.hash.slice(1) || "learn";
+  if (h.startsWith("sync-")) { const code = readCode(h.slice(5)); h = "progress"; setHash(h); setTimeout(() => offerCode(code)); }   // the code leaves the address at once
   const [, kind, lesson] = h.match(/^(learn|check)-(.+)$/) || [];
   if (kind === "learn") {                                         // a problem, or the first unknown one of a pattern
     const n = P[lesson] ? firstOpen(ownOf(lesson)) ?? ownOf(lesson)[0] : lesson;
@@ -1598,6 +1688,7 @@ function refresh() {                                           // redraw everyth
   drawHow();
   if ($("v-one").classList.contains("on")) drawOne();
   if ($("v-learn").classList.contains("on")) drawLearn();
+  drawSync();
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-syntax").classList.contains("on")) drawSyntax();
@@ -1613,4 +1704,5 @@ document.addEventListener("change", (e) => { if (e.target.matches(".prog")) { if
 document.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && U.art !== D.sets[0]) choose("art", D.sets[0]); }, true);
 refresh();
 route();
+if (S.code) syncNow();
 }
