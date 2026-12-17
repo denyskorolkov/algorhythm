@@ -121,14 +121,16 @@ function walker(box, given, see) {
   const lines = walk.code.split("\n");
   stop();
   W.run ??= small.length;                                        // the whole example first, the tiny ones stand before it
-  const tabs = (from, to, name) => (from < to ? `${small.length ? `<p class="small soft">${esc(name)}</p>` : ""}<div class="tabs">${all.slice(from, to).map((r, i) => `<button data-run="${from + i}">${"ok" in r ? (r.ok ? "✓ " : "✗ ") : ""}${num(shortly(inside(r.args)))}</button>`).join("")}</div>` : "");
-  box.innerHTML = `${!see.light && (all.length > 1 || see.ask) ? tabs(0, small.length, txt("walk.small")) + tabs(small.length, all.length, txt("walk.full")) : ""}<p class="need small" hidden></p><div class="stage"></div><div class="step" aria-live="polite"></div>
+  // One input is on the screen, the others wait in the list. The same input is not listed twice.
+  const first = (i) => all.findIndex((r) => js(r.args) === js(all[i].args));
+  const options = (from, to, name) => { const list = all.slice(from, to).map((r, i) => (first(from + i) < from + i ? "" : `<option value="${from + i}">${"ok" in r ? (r.ok ? "✓ " : "✗ ") : ""}${num(shortly(inside(r.args)))}</option>`)).join(""); return small.length && list ? `<optgroup label="${esc(name)}">${list}</optgroup>` : list; };
+  box.innerHTML = `${!see.light && (all.length > 1 || see.ask) ? `<select class="inputs" data-runs aria-label="${esc(txt("walk.input"))}">${options(0, small.length, txt("walk.small"))}${options(small.length, all.length, txt("walk.full"))}</select>` : ""}<p class="need small" hidden></p><div class="stage"></div><div class="step" aria-live="polite"></div>
     <div class="ctl"><button class="btn" data-go="-1" aria-label="${esc(txt("player.back"))}">←</button><button class="btn main" data-go="play"></button><button class="btn" data-go="1" aria-label="${esc(txt("player.forward"))}">→</button><input type="range" min="0" aria-label="${esc(txt("player.step"))}"></div>
     ${see.ask && !see.light ? `<details class="mine"${W.open ? " open" : ""}><summary>${esc(txt("walk.mine"))}</summary><form><label><span class="small soft">${esc(txt("walk.code"))}</span><textarea class="codebox" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label><label><span class="small soft">${esc(txt("walk.input"))}</span><input type="text" spellcheck="false" autocapitalize="off" autocomplete="off"></label><button class="btn main">${esc(txt("walk.go"))}</button><button class="btn flat" type="button" data-undo>${esc(txt("walk.undo"))}</button></form><p role="status">${esc(W.said || "")}</p></details>` : ""}`;
-  const stage = box.querySelector(".stage"), step = box.querySelector(".step"), slider = box.querySelector("[type=range]"), need = box.querySelector(".need");
+  const stage = box.querySelector(".stage"), step = box.querySelector(".step"), slider = box.querySelector("[type=range]"), need = box.querySelector(".need"), pick = box.querySelector("[data-runs]");
   const draw = () => {
     const now = run(), stills = (now.stills ??= stillsOf(now.frames)), last = stills.length - 1, still = stills[W.f = Math.min(W.f, last)], at = all.indexOf(now);
-    for (const b of box.querySelectorAll("[data-run]")) b.setAttribute("aria-pressed", +b.dataset.run === at);
+    if (pick) pick.value = first(at);
     const says = U.tips && !see.light && !W.mine && at < small.length ? see.need?.(at) : "";
     need.hidden = !says; need.innerHTML = says || "";
     stage.innerHTML = drawStill(still, walk, now.args, see.light);
@@ -143,17 +145,17 @@ function walker(box, given, see) {
   };
   const go = (f) => { W.f = Math.max(0, Math.min(f, run().frames.length - 1)); draw(); };
   box.onclick = (e) => {
-    const tab = e.target.closest("[data-run]"), b = e.target.closest("[data-go]");
+    const b = e.target.closest("[data-go]");
     if (e.target.closest("[data-whole]")) { store.set("whole", (U.whole = !U.whole) ? 1 : ""); draw(); return box.querySelector("[data-whole]").focus({ preventScroll: true }); }
-    if (tab || b) see.moved?.();
-    if (tab) { stop(); W.run = +tab.dataset.run; return go(0); }
     if (!b) return;
+    see.moved?.();
     if (b.dataset.go !== "play") { stop(); return go(W.f + +b.dataset.go); }
     if (W.timer) { stop(); return draw(); }
     if (W.f === run().frames.length - 1) W.f = 0;
     W.timer = setInterval(() => { if (!box.isConnected) return stop(); if (W.f >= run().frames.length - 2) stop(); go(W.f + 1); }, 900);
     draw();
   };
+  if (pick) pick.onchange = () => { see.moved?.(); stop(); W.run = +pick.value; go(0); };
   slider.oninput = () => { see.moved?.(); stop(); go(+slider.value); };
   if (see.ask && !see.light) editable(box, given, see, () => walker(box, given, see));
   draw();

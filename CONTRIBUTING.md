@@ -73,7 +73,7 @@ The Run button needs two more pieces, and these are code:
 
 ## Add a picture set
 
-A set is a folder in `web/img/` with 21 `.webp` files: 16 patterns, 4 families and `pens`. Copy the names from `web/img/ink`.
+A set is a folder in `web/img/` with the same `.webp` files as the main set: patterns, families, axes and `pens`. Copy the names from `web/img/ink`.
 
 1. Put the files in `web/img/<set>/`. Dark drawings on white paper work best: the page keeps white behind them in the dark theme too.
 2. Add `name` and `credit` to `lang/*/sets.toml`. Say how the pictures were made.

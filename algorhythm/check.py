@@ -42,7 +42,7 @@ def messages(value):
 def needed():
     """{key: names the code fills in, or None when nobody but the translators decides}."""
     out = {}
-    page = (WEB / "index.html").read_text(encoding="utf-8") + (WEB / "app.js").read_text(encoding="utf-8") + (WEB / "walk.js").read_text(encoding="utf-8")
+    page = "".join((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "walk.js", "cards.js"))
     for key in ["name", *re.findall(r'data-t(?:-[a-z-]+)?="([\w.-]+)"', page), *re.findall(r'\btxt\("([\w.-]+)"', page)]:
         out[f"page.{key}"] = None
     words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "how.0", "how.1", "how.2", "why", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
