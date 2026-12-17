@@ -97,6 +97,7 @@ function sharedBlock(id, n) {
     return block(id, X.syntax.pieces[name].name, `<code class="seen">${esc(line.trim())}</code><p>${esc(X.syntax.pieces[name].what)}</p><details><summary>${esc(txt("syntax.example"))}</summary><pre>${esc(code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(gives.trim())}</pre>${partsOf(name, true)}</details><p><a href="#syntax-${name}">${esc(txt("syntax.open"))}</a></p>`);
   }
   if (kind === "p") return block(id, txt("study.works"), `${stepsHow(name)}<p><a href="#p-${name}">${esc(txt("look.page", { name: pname(name) }))}</a></p>`);
+  if (id === "how-time") return block(id, txt("look.how"), `<p>${esc(AX().time.how)}</p>${speedRows(speedOf(byLc[n].text)?.row)}<p><a href="#speeds-top">${esc(txt("speeds.all"))}</a></p>`);
   return kind === "struct" ? block(id, AX().structs[name].name, `<p>${esc(AX().structs[name].when)}</p>`) : block(id, txt("look.how"), `<p>${esc(AX()[name].how)}</p>`);
 }
 const sharedBlocks = (n, step) => sharedOf(n, step).filter((id) => !id.startsWith("frame-")).map((id) => sharedBlock(id, n)).join("");
@@ -346,14 +347,14 @@ function codeWithGaps(q) {
 function stepView(step) {
   const miss = (v) => (Q.wrong.includes(v) ? " miss" : "");
   if (step.kind === "words") return `${step.title && step.title !== Q.q.ask ? `<h3>${esc(step.title)}</h3>` : ""}<p><b>${esc(txt("check.words"))}</b></p><p class="small soft">${esc(txt("check.left", { n: step.need - Q.found.length }))}</p>`;
-  if (step.kind === "order") return `<h3>${esc(step.title)}</h3>${Q.found.length ? `<ol class="steps-how">${Q.found.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}<div class="options">${step.options.map((o, i) => (Q.found.includes(o) ? "" : `<button class="btn${miss(i)}" data-pick="${i}"><span>${esc(o)}</span></button>`)).join("")}</div>`;
+  if (step.kind === "order") return `<h3>${esc(step.title)}</h3>${Q.found.length ? `<ol class="steps-how">${Q.found.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}<div class="options">${step.options.map((o, i) => (Q.found.includes(o) ? "" : `<button class="btn${Q.wrong.includes(i) ? (step.right.includes(o) ? " later" : " miss") : ""}" data-pick="${i}"><span>${esc(o)}${Q.wrong.includes(i) && step.right.includes(o) ? `<span class="small">${esc(txt("check.notyet"))}</span>` : ""}</span></button>`)).join("")}</div>`;
   return `${step.title === Q.q.ask ? "" : `<h3>${esc(step.title)}</h3>`}<div class="options">${step.options.map((o, i) => `<button class="btn${miss(i)}" data-pick="${i}"${Q.wrong.includes(i) ? " disabled" : ""}>${o.pic ? `<img src="${src(o.pic)}" alt="">` : ""}<span>${o.code ? `<code>${esc(o.code)}</code>` : o.long ? esc(o.label) : `<b>${esc(o.label)}</b>`}${o.sub ? `<span class="small">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
 }
 // What has been answered already, in a line each.
 const pastView = (q) => q.steps.slice(0, Q.step).filter((s) => s.kind === "pick").map((s) => { const o = s.options.find((x) => x.v === s.right); return `<p class="past">✓ ${s.title === q.ask ? "" : `<span class="soft">${esc(s.title)}:</span> `}${o.code ? `<code>${esc(o.code)}</code>` : `<b>${esc(o.label)}</b>`}${s.why ? `. ${esc(s.why)}` : ""}</p>`; }).join("");
 function questionView() {
   const q = Q.q, id = Q.list[Q.i], at = txt("check.at", { n: Q.i + 1, all: Q.list.length }), row = knownNow()[id];
-  const words = !Q.over && q.steps[Q.step].kind === "words", step = Q.over ? "" : `<div id="k-step">${stepView(q.steps[Q.step])}</div>`;                  // what to look for stands above the statement
+  const words = !Q.over && q.steps[Q.step].kind === "words", step = Q.over ? "" : `<div id="k-step" tabindex="-1">${stepView(q.steps[Q.step])}</div>`;                  // what to look for stands above the statement
   const end = Q.over && `<div class="note" role="status"><p><b>${esc(Q.over.good ? txt("check.good", { share: share(), time: clock(Q.time) }) : txt("check.lost", { share: share(), need: PASS }))}</b></p>${Q.over.good ? `<p>${esc(`${Q.over.ahead ? txt("check.ahead") : { fast: txt("check.fast"), even: txt("check.even"), slow: txt("check.slow") }[Q.over.pace]} ${txt("check.next", { when: inDays(row.due - today()) })}`)}</p>` : `${q.steps[0].kind === "gap" ? "" : `<div class="back">${q.back()}</div>`}`}</div><p class="tools"><button class="btn main" data-next>${esc(txt("learn.further"))}</button></p>`;
   return `${dashes(Q.list.length, Q.i, at)}<p class="small soft counts"><span>${esc(at)}</span><span>${Q.hits + Q.misses ? esc(txt("check.share", { n: share() })) : ""}</span><span id="k-time">${clock(Q.time)}</span></p><article class="card"><p class="small soft">${esc(q.name)}</p><h2>${esc(q.ask)}</h2>${q.lead ? `<p>${esc(q.lead)}</p>` : ""}${q.pic ? `<img class="cardpic" src="${src(q.pic)}" alt="">` : ""}${words ? pastView(q) + step : ""}${q.n ? statement(q) : ""}${words ? "" : pastView(q) + codeWithGaps(q) + (end || step)}</article>${Q.over ? "" : `<p class="tools"><button class="btn flat" data-skip>${esc(txt("check.skip"))}</button></p>`}`;
 }
@@ -408,5 +409,5 @@ $("k-now").addEventListener("click", (e) => {
   if (!on("word") && !on("pick")) scrollTo(0, 0);
   const next = moved ? $("k-now").querySelector("#k-step, [role=status]") : null;
   if (next) next.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  ((same && $("k-now").querySelector(same)) || $("k-now").querySelector("[data-next]") || $("k-now").querySelector("#k-step [data-pick], [data-word]"))?.focus({ preventScroll: true });
+  ((same && $("k-now").querySelector(same)) || $("k-now").querySelector("[data-next]") || $("k-step"))?.focus({ preventScroll: true });              // not the first option: on a phone it would look like a hint
 });

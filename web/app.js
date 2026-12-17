@@ -336,6 +336,19 @@ function drawMoves() {
     <p>${esc(X.moves[m].idea)}</p><p><b>${esc(txt("moves.when"))}</b> ${esc(X.moves[m].when)}</p>${tools("m-" + m)}
     <div>${D.moves[m].map(([n, line]) => `<div class="moverow"><span><a href="#${n}">${n}. ${esc(byLc[n].title)}</a><span class="small soft">${esc(pname(byLc[n].main))}</span></span><code>${esc(line)}</code></div>`).join("")}</div></details>`).join("");
 }
+// Complexity: what the limit of n lets through, and the problems of the path whose solution has each speed.
+const tight = (s) => s.replace(/\([^)]*\)/g, (x) => x.replaceAll(" ", "\u00a0"));          // O(n log n) is not torn apart
+const speedRows = (on) => `<table class="speeds"><thead><tr><th>${esc(txt("speeds.limit"))}</th><th>${esc(txt("speeds.speed"))}</th></tr></thead><tbody>${Object.keys(A.time).map((k) => `<tr${k === on ? ' class="on"' : ""}><td>${esc(AX().speeds[k].when)}</td><td><a href="#speed-${k}">${esc(tight(AX().speeds[k].name))}</a></td></tr>`).join("")}</tbody></table>`;
+const speedOwn = (k) => D.path.filter((n) => A.facts[n].fast === k);
+function drawSpeeds() {
+  const open = new Set([...$("speeds").querySelectorAll("details[open]")].map((x) => x.id));
+  $("speeds").innerHTML = `<h2 id="speeds-top">${esc(txt("speeds.title"))}</h2><p style="margin-top:8px;max-width:44em">${esc(AX().time.how)}</p><div id="speedlist">${Object.keys(A.time).map((k) => {
+    const list = speedOwn(k), faces = [...new Set(list.map((n) => byLc[n].main))];
+    if (!list.length) return `<p class="move" id="speed-${k}"><b>${esc(tight(AX().speeds[k].name))}</b><span class="small soft">${esc(AX().speeds[k].when)}. ${esc(txt("speeds.none"))}</span></p>`;
+    return `<details class="move" id="speed-${k}"${open.has("speed-" + k) ? " open" : ""}><summary><span><b>${esc(tight(AX().speeds[k].name))}</b><span class="small soft">${esc(AX().speeds[k].when)}. ${esc(txt("moves.seen", { n: list.length }))}</span></span><span class="faces">${faces.map((p) => `<img src="${src(p)}" alt="${esc(pname(p))}" title="${esc(pname(p))}">`).join("")}</span></summary>
+    <div>${list.map((n) => `<div class="moverow"><span><a href="#${n}-time">${n}. ${esc(byLc[n].title)}</a><span class="small soft"><a href="#p-${byLc[n].main}">${esc(pname(byLc[n].main))}</a></span></span><code>${esc(A.facts[n].time)}</code></div>`).join("")}</div></details>`;
+  }).join("")}</div>`;
+}
 const stepsHow = (p) => `<ol class="steps-how">${X.patterns[p].how.map((step) => `<li>${esc(step)}</li>`).join("")}</ol><p class="whyso"><b>${esc(txt("study.why"))}</b> ${esc(X.patterns[p].why)}</p>`;
 function drawPattern() {
   const p = B.p, x = X.patterns[p], c = ink(p);
@@ -1504,7 +1517,7 @@ function goTo() {
   if (h.startsWith("p-") && P[h.slice(2)]) { view = "pattern"; B.p = B.at = h.slice(2); }
   const solve = h.startsWith("solve-"), n = h.slice(h.indexOf("-") + 1);
   if ((solve || h.startsWith("lc-")) && byLc[n]) { view = "read"; R.lc = +n; R.ownOn = false; R.sel = null; store.set("lc", R.lc); }
-  const move = h.startsWith("m-") && D.moves[h.slice(2)];
+  const move = (h.startsWith("m-") && D.moves[h.slice(2)]) || h === "speeds-top" || (h.startsWith("speed-") && A.time[h.slice(6)]);
   const basic = h.startsWith("concept-") && D.concepts[h.slice(8)];
   if (view === "map" || move || basic) view = "patterns";
   if (h.startsWith("syntax-") && byLc[n]) { view = "syntax"; Object.assign(Y, { scope: "", p: "", level: "", n: +n }); }
@@ -1555,6 +1568,7 @@ function refresh() {                                           // redraw everyth
   fillPick("art", D.sets, (s) => X.sets[s].name);
   drawBoard();
   drawMoves();
+  drawSpeeds();
   $("concepts").innerHTML = conceptList(D.path, true);
   seekable = null;
   if (!$("found").hidden) drawFound();

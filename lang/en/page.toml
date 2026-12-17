@@ -222,6 +222,7 @@ code = "Put the missing lines back"
 words = "Tap the words that hint at the answer"
 left = { one = "{n} more to find", other = "{n} more to find" }
 order = { one = "Build it in order: {n} step, the others do not belong", other = "Build it in order: {n} steps, the others do not belong" }
+notyet = "This step comes later"
 gap = "Which line goes here?"
 share = "{n}% hits"
 next = "The next time is {when}."
@@ -239,6 +240,13 @@ back = "Went back to learning:"
 clean = "Nothing is forgotten."
 spread = "The rest of what was waiting is spread over the next days."
 more = "More, {n} left"
+
+[speeds]
+title = "Estimating complexity"
+limit = "Limit of n"
+speed = "What fits in a second"
+none = "none of the 55 yet"
+all = "Estimating complexity: problems for every speed"
 
 [moves]
 title = "Moves that different patterns share"
