@@ -1037,7 +1037,7 @@ function knobBody(n, knob) {
   const r = D.recipes[n], names = namesIn(n);
   return listOf(Object.keys(D.engines[r.engine].knobs[knob]).map((v) => ({ on: v === r.knobs[knob], name: kvalue(r.engine, knob, v, names), lcs: ONE.filter((m) => D.recipes[m].engine === r.engine && D.recipes[m].knobs[knob] === v).sort((a, b) => a - b), now: n })));
 }
-// [what is always seen, what waits in the hints]
+// [what is always seen, what waits in the hints, what is true in any problem]
 // What the solution holds when it holds the most: a picture of the memory, without the code.
 function keptView(c) {
   const { code, marks, runs } = D.walks[c.n];
@@ -1061,7 +1061,7 @@ const bodies = {
     const given = c.f ? `<div class="given">${c.f.data.map(([name, kind, words], i) => `<div><p><code>${esc(name)}</code> <b>${esc(fill(AX().kinds[kind], { n: 1 }))}</b></p>${args ? drawInput(kind, args[i]) : ""}</div>`).join("")}</div>` : "";
     const means = `<ul class="axis">${kinds.map((k) => `<li><b>${esc(fill(AX().kinds[k], { n: 1 }))}</b><p class="small">${esc(AX().means[k])}</p></li>`).join("")}</ul>`;
     const from = c.f ? `<ul>${c.f.data.map(([name, , words]) => `<li><code>${esc(name)}</code> ${esc(txt("look.from", { words }))}</li>`).join("")}</ul>` : "", [view, words] = c.f ? formBody(c.n) : ["", ""];
-    return [given + (c.f ? `<h3>${esc(txt("look.form", { name: X.shapes[formOf(c.n)].name }))}</h3>${view}` : ""), `${from}${words}<h3>${esc(txt("look.means"))}</h3>${means}`];
+    return [given + (c.f ? `<h3>${esc(txt("look.form", { name: X.shapes[formOf(c.n)].name }))}</h3>${view}` : ""), `${from}${words}`, `<h3>${esc(txt("look.means"))}</h3>${means}`];
   },
   loops(c) {
     if (c.own) return c.e ? [bones(c.near.find((n) => D.recipes[n]), (k) => c.read[k]?.value === D.recipes[c.near.find((n) => D.recipes[n])].knobs[k]), `<p>${esc(X.outline[c.e].cost)}</p>`] : ["", ""];
@@ -1110,10 +1110,10 @@ function lookAt(c, axis) {
   const hints = (inside) => `<details class="tips" data-tips${U.tips ? " open" : ""}><summary>${esc(txt("look.tips"))}</summary><div class="in">${U.tips ? inside : ""}</div></details>`, tips = (inside) => (inside ? `<article class="share free">${hints(inside)}</article>` : "");
   if (axis === "code") return head(valueOf(c, axis)) + (c.own ? "" : tips(`${c.r ? `<p>${esc(txt("one.hint"))}</p>` : ""}${c.r ? `<div id="o-legend"></div>` : legend(false, D.code[U.prog].keys[c.n])}`)) + (c.r ? `<div>${progPick()}</div>${live}` : `<div class="codehead">${progPick()}</div>${live}${c.own ? `<pre class="plain">${esc(code(c.p))}</pre>` : block(id, txt("look.code"), `<pre class="plain">${D.code[U.prog].solutions[c.n].trim().split("\n").map((line) => `<span class="ln${signs(false, byHeart(c.n, line))}">${esc(line)}\n</span>`).join("")}</pre>`)}${c.own ? "" : `<p><a class="btn" href="#solve-${c.n}">${esc(txt("look.write"))}</a></p>`}`);
   if (axis === "swap") return head(valueOf(c, axis)) + tips(`<p>${esc(AX().swap.how)}</p>`) + `<div>${progPick()}</div>`;
-  const hint = axis === "pattern" && words.length ? "" : `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : (axis === "sub" || axis === "cache") && !kindOf(c, axis) ? txt("look.varied") : txt("look.silent"))}</p>`, [shown, hidden] = bodies[axis](c);
-  const why = `${hint}${hidden}${step ? "" : `<h3>${esc(txt("look.how"))}</h3><p>${esc(AX()[axis].how)}</p>`}${tableOf(c, axis)}`;
+  const hint = (axis === "pattern" || (axis === "data" && c.f)) && words.length ? "" : `<p>${esc(words.length ? txt("look.words", { words: quotes(words) }) : (axis === "sub" || axis === "cache") && !kindOf(c, axis) ? txt("look.varied") : txt("look.silent"))}</p>`, [shown, hidden, always = ""] = bodies[axis](c);
+  const why = `${hint}${hidden}${c.own ? `${always}<h3>${esc(txt("look.how"))}</h3><p>${esc(AX()[axis].how)}</p>` : ""}${tableOf(c, axis)}`;
   if (c.own) return `${head(bigOf(c, axis))}<p class="small soft">${esc(txt("look.guess", { first: pct(full[0]), three: pct(full[1]) }))}</p>${shown}${tips(why)}${axis === "pattern" ? `<details class="whole"${O.how ? " open" : ""} data-how><summary><b>${esc(txt("study.works"))}</b></summary>${stepsHow(c.p)}</details><p><a href="#p-${c.p}">${esc(txt("look.page", { name: pname(c.p) }))}</a></p>` : ""}`;
-  return `${head(bigOf(c, axis))}<div class="shares">${step ? sharedBlocks(c.n, axis) : ""}${block(id, axis === "pattern" ? txt("look.why") : txt("look.here"), shown ? shown + hints(why) : why)}</div>${
+  return `${head(bigOf(c, axis))}<div class="shares">${step ? sharedBlocks(c.n, axis) : block("how-" + axis, txt("look.how"), `<p>${esc(AX()[axis].how)}</p>${always}`)}${block(id, axis === "pattern" ? txt("look.why") : txt("look.here"), shown ? shown + hints(why) : why)}</div>${
     axis === "pattern" && movesOf([c.n]).length ? `<section class="how"><h3>${esc(txt("moves.here"))}</h3>${moveLinks([c.n])}</section>` : ""}`;
 }
 // The player stands with the code and nowhere else. It is always the Python solution: only Python can be stopped on every line.

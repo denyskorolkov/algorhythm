@@ -42,7 +42,7 @@ const lostIn = (n) => walkSteps(n).filter((step) => itemsOf(n, step).some((id) =
 const passed = (n) => walkSteps(n).every((step) => step === "syntax" || knows(knownNow()[`${n}-${step}`]));
 const listFor = (p) => (P[p] ? ownOf(p) : D.path);
 const firstOpen = (list) => list.find(openStep);
-const homeOf = (id) => { for (const n of D.path) for (const step of walkSteps(n)) if (itemsOf(n, step).includes(id)) return addressOf(n, step); return ""; };
+const homeOf = (id) => { for (const n of D.path) for (const step of walkSteps(n)) if (itemsOf(n, step).includes(id)) return addressOf(n, step); return id.startsWith("how-") ? addressOf(D.path[0], id.slice(4)) : ""; };
 
 const before = {};                                               // taken back by mistake and said again: the gap stays as it was
 function mark(ids, on) {
@@ -195,7 +195,7 @@ function faceOf(id) {
   if (knob) return { name: title, ask: kname(c.e, knob), back: () => knobBody(n, knob) };
   if (axis === "code") return { name: title, ask: txt("check.code"), back: () => `<pre>${shownCode(n).map(esc).join("\n")}</pre>` };
   if (axis === "swap") return { name: title, ask: AX().swap.ask, back: () => swapsOf(n).map((s) => `<p><b>${num(s.edits[0][1])}</b>: ${esc(bends(s) ? txt("one.turned") : txt("one.broken"))}. ${esc(X.swaps[s.id])}</p>`).join("") };
-  return { name: title, ask: AX()[axis].ask, back: () => asIf(n, () => `<h2>${esc(bigOf(c, axis))}</h2>${bodies[axis](c).reverse().join("")}`) };
+  return { name: title, ask: AX()[axis].ask, back: () => asIf(n, () => `<h2>${esc(bigOf(c, axis))}</h2>${bodies[axis](c).slice(0, 2).reverse().join("")}`) };
 }
 
 /* A question goes in steps, and a right press opens the next one: first the words of the statement that say the answer, then the answer. The page decides what is right,
@@ -252,7 +252,7 @@ const textPick = (title, right, all, text, seed) => [{ kind: "pick", title, righ
 
 // A question about how to tell something "in any problem" is asked on a problem that was not learned yet, if its pattern is known.
 function strangerFor(axis) {
-  const fits = D.path.filter((n) => walkSteps(n).includes(axis) && (axis !== "cond" || (D.recipes[n] && asksOf(n).length))), known = knownNow(), ready = fits.filter((n) => knows(known["p-" + MAIN[n]]));
+  const fits = D.path.filter((n) => (!STEPS.includes(axis) || walkSteps(n).includes(axis)) && (axis !== "cond" || (D.recipes[n] && asksOf(n).length))), known = knownNow(), ready = fits.filter((n) => knows(known["p-" + MAIN[n]]));
   const fresh = ready.filter((n) => !knows(known[`${n}-${axis}`])), list = fresh.length ? fresh : ready.length ? ready : fits;
   return list[today() % list.length];
 }
