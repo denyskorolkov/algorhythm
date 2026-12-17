@@ -12,7 +12,7 @@ tools = "Ready-made tools"
 
 [pieces.range]
 name = "Counting loop"
-what = "Goes over numbers. The right end is not included."
+what = "Goes over numbers in order. Watch the right end: is it included?"
 
 [pieces.range.python]
 "range(1, 4)" = "1, 2, 3. The right end is not included"
@@ -21,7 +21,7 @@ what = "Goes over numbers. The right end is not included."
 
 [pieces.range.typescript]
 "let i = 1" = "where to start"
-"i < 4" = "go on while this is true"
+"i < 4" = "go on while this is true. With <= the right end is included"
 "i++" = "what to do after every step"
 
 [pieces.each]
@@ -47,13 +47,15 @@ what = "Gives the index and the item at once, no need for nums[i]."
 
 [pieces.unpack]
 name = "Several names at once"
-what = "Takes a pair apart into two names. The right side is computed first, so it also swaps values."
+what = "Takes a pair apart: every name gets its own value."
 
 [pieces.unpack.python]
+"for i, x in pairs" = "takes the next pair on every turn and gives it to the two names"
 "l, r = 0, 4" = "the first name takes the first value, the second takes the second"
 "l, r = r, l" = "swaps: both on the right are read first"
 
 [pieces.unpack.typescript]
+"for (const [i, x] of pairs)" = "takes the next pair on every turn and gives it to the two names"
 "[l, r] = [0, 4]" = "the first name takes the first value, the second takes the second"
 "[l, r] = [r, l]" = "swaps: both on the right are read first"
 
@@ -80,7 +82,7 @@ what = "Picks one of two values. For actions a plain if is clearer."
 
 [pieces.ends]
 name = "The last item"
-what = "Counts from the end. This is how you look at the top of a stack."
+what = "Counts from the end: −1 is the last one."
 
 [pieces.ends.python]
 "nums[-1]" = "the last one"
@@ -105,7 +107,7 @@ what = "Both work at the end of the list and cost one step."
 
 [pieces.copy]
 name = "Copy and piece"
-what = "Makes a new list. Without a copy the answer would change together with path."
+what = "Makes a new list. When the old one changes, the new one stays."
 
 [pieces.copy.python]
 "nums[1:3]" = "places 1 and 2. The right end is not included"
@@ -245,8 +247,8 @@ what = "Costs O(n log n). See whether it changes the list itself."
 "(a, b) => b - a" = "from larger to smaller"
 
 [pieces.best]
-name = "Keep the record"
-what = "Leaves the larger or the smaller of the two."
+name = "The largest or the smallest"
+what = "Picks one out of what it is given. This is also how a record is kept."
 
 [pieces.best.python]
 "max(best, x)" = "the larger of the two"
@@ -384,7 +386,7 @@ what = "Takes from the front."
 
 [pieces.heap]
 name = "Heap"
-what = "Always gives the smallest. Putting in and taking out cost O(log n)."
+what = "Always gives the first in order, usually the smallest. Putting in and taking out cost O(log n)."
 
 [pieces.heap.python]
 "heappush(heap, x)" = "put in"

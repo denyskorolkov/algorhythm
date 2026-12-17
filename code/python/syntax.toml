@@ -307,7 +307,7 @@ gives = "3 [8, 2]"
 
 [heap]
 group = "tools"
-re = '\bheap(?:push|pop)'
+re = '\bheap(?:push|pop)\w*\('
 code = """
 heap = []
 for x in [3, 8, 2]:
