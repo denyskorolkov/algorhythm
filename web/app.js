@@ -1237,7 +1237,18 @@ function runLink(n) {
   const json = JSON.stringify({ routineRun: 2, run: { of: { name: D.routine.name[U.lang] ?? D.routine.name.en }, values: { problem: String(n), title: byLc[n].title } } });
   return "https://routinerun.com/s#d=" + btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-const runBox = (n) => `<div class="rrbox"><a class="btn rrgo" href="${runLink(n)}"><img class="ic" src="${$("rrmark").src}" alt="">${esc(txt("rr.one"))}</a><p class="small soft">${esc(txt("rr.first"))} <a href="${D.routine[U.lang] ?? D.routine.en}">${esc(txt("rr.add"))}</a></p><p class="small soft">${esc(txt("rr.newer"))} <a href="${D.routine.beta}" target="_blank" rel="noopener">TestFlight</a></p></div>`;
+// A run opens in the routine, and a phone without the routine does nothing with it. So until this browser has been to
+// "Add to Routine Run", the button adds the routine; after any of the two it repeats the problem.
+const rrAdded = () => !!store.get("rradded", "");
+const runBox = (n) => {
+  const add = D.routine[U.lang] ?? D.routine.en, has = rrAdded();
+  return `<div class="rrbox"><a class="btn rrrun" href="${has ? runLink(n) : add}"><img class="ic" src="${$("rrmark").src}" alt="">${esc(txt("rr.one"))}</a>${has ? "" : `<p class="small soft">${esc(txt("rr.first"))} <a class="rradd" href="${add}">${esc(txt("rr.add"))}</a></p>`}<p class="small soft">${esc(txt("rr.newer"))} <a href="${D.routine.beta}" target="_blank" rel="noopener">TestFlight</a></p></div>`;
+};
+document.addEventListener("click", (e) => {
+  if (rrAdded() || !e.target.closest(".rrgo, .rradd, .rrrun")) return;
+  store.set("rradded", 1);
+  setTimeout(() => { if (!$("o-rr").hidden) $("o-rr").innerHTML = runBox(O.lc); }, 500);     // after the link has gone out
+});
 function drawPick(c) {
   const axis = O.axis, steps = c.own ? [] : walkSteps(c.n), done = c.own ? [] : doneIn(c.n), lost = c.own ? [] : lostIn(c.n);
   $("o-own").hidden = !O.own;
