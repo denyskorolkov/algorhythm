@@ -1201,7 +1201,6 @@ function drawConcept(box) {
 document.addEventListener("toggle", (e) => {
   if ("how" in (e.target.dataset ?? {})) O.how = e.target.open;
   if ("more" in (e.target.dataset ?? {})) O.more = e.target.open;
-  if ("drop" in (e.target.dataset ?? {})) O.drop = e.target.open;
   const id = e.target.dataset?.block;
   if (id && e.target.open !== opens(id)) {
     O.flips[id] = e.target.open;
@@ -1221,6 +1220,7 @@ document.addEventListener("toggle", (e) => {
 // Every axis has its own color, on the tile and on the words. The pattern keeps the color of its family.
 const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}`);
 /* ---------- Routine Run: optional, it only reminds and opens this page ---------- */
+const FACTS = ["time", "pattern", "struct", "loops", "cond", "cost"];       // steps that say something about the problem itself
 const FROM_RR = new URLSearchParams(location.search).get("from") === "routinerun";
 function drawRoutine() {
   for (const a of document.querySelectorAll(".rrgo")) a.href = D.routine[U.lang] ?? D.routine.en;
@@ -1241,12 +1241,13 @@ function drawPick(c) {
   $("o-sites").innerHTML = c.own ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" title="${esc(X.sites[id].what)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a></span>`).join("");
   $("o-sheet").innerHTML = marked(c.text, marksOf(c, axis, O.knob));
   // First the steps in their order, then what else can be said about the problem.
-  const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
+  const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
   const rest = A.list.filter((k) => !steps.includes(k) && !OWNLESS.includes(k) && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
-  // The steps fold into one coloured list: the step at hand on top, a dot per step under it.
-  const on = steps.includes(axis) ? axis : "", dot = (k) => `<i class="${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}${k === on ? " on" : ""}"></i>`;
-  const head = `<summary class="axis-tile ${on ? axisInk(c, on) : ""}"><span><span class="small soft">${on ? esc(txt("look.step", { n: steps.indexOf(on) + 1, all: steps.length, name: AX()[on].name })) : esc(txt("look.steps", { n: steps.length }))}</span><b>${on ? esc(valueOf(c, on)) : ""}</b></span><span class="dots" aria-hidden="true">${steps.map(dot).join("")}</span></summary>`;
-  $("o-tiles").innerHTML = `${steps.length ? `<details class="stepdrop" data-drop${O.drop ? " open" : ""}>${head}<div class="tiles walking">${steps.map(tile).join("")}</div></details>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  // The steps run as a thin row of numbers; the tiles show only what describes the problem itself.
+  const on = steps.includes(axis) ? axis : "", facts = steps.filter((k) => FACTS.includes(k));
+  const num = (k, i) => `<button class="sdot ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}" title="${esc(AX()[k].name)}" aria-label="${i + 1}. ${esc(AX()[k].name)}">${i + 1}</button>`;
+  const row = `<div class="stepper"><div class="sdots">${steps.map(num).join("")}</div><p class="small soft">${on ? esc(txt("look.step", { n: steps.indexOf(on) + 1, all: steps.length, name: AX()[on].name })) : ""}</p></div>`;
+  $("o-tiles").innerHTML = `${steps.length ? row + (facts.length ? `<div class="tiles walking">${facts.map(tile).join("")}</div>` : "") : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
   $("o-axis").innerHTML = lookAt(c, axis);
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
@@ -1255,10 +1256,8 @@ function drawPick(c) {
 $("o-tiles").addEventListener("click", (e) => {
   const b = e.target.closest("[data-axis]");
   if (!b) return;
-  O.drop = false;                                                   // a step is picked: the list folds back
   setOne({ axis: b.dataset.axis, knob: "", swap: "", on: null });
-  const t = $("o-tiles").querySelector(`[data-axis="${b.dataset.axis}"]`);
-  (t.closest("details:not([open])")?.querySelector("summary") ?? t).focus({ preventScroll: true });
+  $("o-tiles").querySelector(`.${b.classList[0]}[data-axis="${b.dataset.axis}"]`)?.focus({ preventScroll: true });
 });
 // A condition opens alone and lights only its own words.
 $("o-axis").addEventListener("click", (e) => {
