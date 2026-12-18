@@ -51,7 +51,7 @@ function talkOf(n) {
     swap && ["swap", txt("talk.swap", { edits: swap.edits.map(([a, b]) => `«${a}» → «${b}»`).join(", ") }), `${txt(bends(swap) ? "one.turned" : "one.broken")}. ${X.swaps[swap.id]}`],
   ].filter(Boolean);
 }
-const OWNLESS = ["syntax", "terms", "talk"];        // steps with nothing of their own to pass: shared with other problems, or optional like the interview
+const OWNLESS = ["syntax", "terms", "talk"];        // steps with no address of their own to mark: shared with other problems, or one block like the interview
 const itemsOf = (n, step) => [...sharedOf(n, step), ...(OWNLESS.includes(step) ? [] : [`${n}-${step}`])];
 const openIn = (n, step) => itemsOf(n, step).filter((id) => !knows(knownNow()[id]));
 const doneIn = (n) => walkSteps(n).filter((step) => !openIn(n, step).length);
@@ -60,7 +60,7 @@ const openStep = (n) => walkSteps(n).find((step) => openIn(n, step).length);
 const begun = (n) => Object.keys(knownNow()).some((id) => id.startsWith(n + "-"));
 const lostIn = (n) => !begun(n) ? [] : walkSteps(n).filter((step) => itemsOf(n, step).some((id) => knownNow()[id]?.box < 0));
 // A problem is passed when its own steps are known. What it shares with others can come back without taking it away.
-const passed = (n) => walkSteps(n).every((step) => OWNLESS.includes(step) || knows(knownNow()[`${n}-${step}`]));
+const passed = (n) => !openStep(n);                 // every step is marked, the shared pieces and the interview too
 const listFor = (p) => (P[p] ? ownOf(p) : D.path);
 const firstOpen = (list) => list.find(openStep);
 const homeOf = (id) => { if (id.startsWith("term-")) { const t = D.terms[id.slice(5)]; return t ? addressOf(D.path.find((n) => t.lcs.includes(n)), t.step) : ""; } if (id.startsWith("talk-")) return addressOf(+id.slice(5), "time"); for (const n of D.path) for (const step of walkSteps(n)) if (itemsOf(n, step).includes(id)) return addressOf(n, step); return id.startsWith("how-") ? addressOf(D.path[0], id.slice(4)) : ""; };
@@ -213,8 +213,8 @@ function drawLearn() {
     : `${stop}<p class="tools">${go(true)}${any ? `<a class="btn" href="#check">${esc(txt("check.title"))}</a>` : ""}</p>`;
   drawCopy();
   const from = Math.min(Math.max(0, at - 2), D.path.length - 8), rows = wholePath || !place ? D.path : D.path.slice(from, from + 8);
-  const state = (n) => { const lost = lostIn(n), done = doneIn(n).length, all = walkSteps(n).length; return lost.length ? ". " + txt("learn.lost", { list: lost.map((x) => AX()[x].name) }) : passed(n) && done === all ? ", " + txt("learn.passed") : done ? ". " + txt("learn.steps", { n: done, all }) : ", " + level[byLc[n].level]; };
-  $("path").innerHTML = `<p class="small soft">${esc(txt("learn.met", { n: met.length, all: D.path.length }))}</p><div class="steps whole" aria-hidden="true">${D.path.map((n) => `<i class="${n === place ? "now " : ""}${passed(n) ? "past" : lostIn(n).length ? "lost" : ""}"></i>`).join("")}</div><ol class="path">${rows.map((n) => { const ok = passed(n) && !openStep(n); return `<li value="${D.path.indexOf(n) + 1}" class="${ink(MAIN[n])}${n === place ? " here" : ok ? " past" : ""}"${n === place ? ' aria-current="step"' : ""}><span class="nth">${ok ? `<span role="img" aria-label="${esc(txt("learn.passed"))}">✓</span>` : D.path.indexOf(n) + 1}</span><img src="${src(MAIN[n])}" alt=""><span><a href="#${n}">${esc(byLc[n].title)}</a><span class="small soft">LeetCode ${n}, ${esc(pname(MAIN[n]))}${esc(state(n))}</span></span></li>`; }).join("")}</ol>
+  const state = (n) => { const lost = lostIn(n), done = doneIn(n).length, all = walkSteps(n).length; return lost.length ? ". " + txt("learn.lost", { list: lost.map((x) => AX()[x].name) }) : passed(n) ? ", " + txt("learn.passed") : done ? ". " + txt("learn.steps", { n: done, all }) : ", " + level[byLc[n].level]; };
+  $("path").innerHTML = `<p class="small soft">${esc(txt("learn.met", { n: met.length, all: D.path.length }))}</p><div class="steps whole" aria-hidden="true">${D.path.map((n) => `<i class="${n === place ? "now " : ""}${passed(n) ? "past" : lostIn(n).length ? "lost" : ""}"></i>`).join("")}</div><ol class="path">${rows.map((n) => { const ok = passed(n); return `<li value="${D.path.indexOf(n) + 1}" class="${ink(MAIN[n])}${n === place ? " here" : ok ? " past" : ""}"${n === place ? ' aria-current="step"' : ""}><span class="nth">${ok ? `<span role="img" aria-label="${esc(txt("learn.passed"))}">✓</span>` : D.path.indexOf(n) + 1}</span><img src="${src(MAIN[n])}" alt=""><span><a href="#${n}">${esc(byLc[n].title)}</a><span class="small soft">LeetCode ${n}, ${esc(pname(MAIN[n]))}${esc(state(n))}</span></span></li>`; }).join("")}</ol>
     <p class="tools"><button class="btn flat" data-path>${esc(wholePath ? txt("learn.less") : txt("learn.more", { n: D.path.length }))}</button><button class="btn flat" data-mine>${esc(txt("look.own"))}</button>${emptyCopy(progressNow()) ? "" : `<button class="btn flat" data-reset="ask">${esc(txt("reset.ask"))}</button>`}</p><div id="l-reset" role="status"></div>`;
 }
 let beforeReset = null;                                          // until the page is closed everything can be put back

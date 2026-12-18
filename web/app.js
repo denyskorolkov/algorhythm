@@ -1725,7 +1725,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-learn").classList.contains("on")) drawLearn();
   drawSync();
   drawRoutine();
-  for (const id of ["portal", "up"]) $(id).href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
+  for (const id of ["portal", "up"]) $(id).href = "https://learn.routinerun.com/?lang=" + U.lang;   // the portal opens in the same language, English too: it keeps a choice of its own
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
   if ($("v-syntax").classList.contains("on")) drawSyntax();
