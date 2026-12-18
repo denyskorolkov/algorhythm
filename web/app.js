@@ -1227,9 +1227,11 @@ function drawRoutine() {
   for (const a of document.querySelectorAll(".rrbeta")) a.href = D.routine.beta;
   for (const img of document.querySelectorAll(".rrmark")) img.src = $("rrmark").src;
   $("rr-back").hidden = !FROM_RR;
-  // The phone has nothing to scan with; from a computer the code is the way to the phone. It opens this page, whose button adds the routine.
-  const qr = document.querySelector(".rrqr");
-  if (!qr.querySelector("svg")) qr.insertAdjacentHTML("afterbegin", qrSvg(D.site + "/?rr=1"));
+  // From a computer the QR is the way to the phone: it opens a trial session in the App Clip, nothing to install. On a phone, the same as a link.
+  const clip = D.routine.clip[U.lang] ?? D.routine.clip.en, qr = document.querySelector(".rrqr");
+  qr.querySelector("svg")?.remove();
+  qr.insertAdjacentHTML("afterbegin", qrSvg(clip));
+  for (const a of document.querySelectorAll(".rrclip")) a.href = clip;
 }
 // One run of the routine "Algorithms" for one problem (Routine Run 1.7): the routine asks "Do you remember?" less and less often.
 function runLink(n) {
@@ -1722,7 +1724,6 @@ function refresh() {                                           // redraw everyth
   if ($("v-learn").classList.contains("on")) drawLearn();
   drawSync();
   drawRoutine();
-  if (new URLSearchParams(location.search).has("rr")) requestAnimationFrame(() => { const b = document.querySelector("#v-learn .rrbox"); b.classList.add("flash"); b.scrollIntoView({ block: "center" }); });
   for (const id of ["portal", "up"]) $(id).href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
