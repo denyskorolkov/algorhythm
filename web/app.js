@@ -1201,7 +1201,6 @@ function drawConcept(box) {
 // A toggle does not bubble, so it is caught on the way down.
 document.addEventListener("toggle", (e) => {
   if ("how" in (e.target.dataset ?? {})) O.how = e.target.open;
-  if ("more" in (e.target.dataset ?? {})) O.more = e.target.open;
   const id = e.target.dataset?.block;
   if (id && e.target.open !== opens(id)) {
     O.flips[id] = e.target.open;
@@ -1252,8 +1251,8 @@ function drawPick(c) {
   // First the steps in their order, then what else can be said about the problem.
   const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
   const rest = A.list.filter((k) => !steps.includes(k) && !OWNLESS.includes(k) && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
-  // The steps as tiles: a grid on a wide screen, one row that scrolls on a phone.
-  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking" role="group" aria-label="${esc(txt("look.steps"))}">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  // The steps as tiles: a grid on a wide screen, one row that scrolls on a phone. What else there is stands open under them.
+  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking" role="group" aria-label="${esc(txt("look.steps"))}">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<div class="more"><h3>${esc(txt("look.more"))}</h3><div class="tiles">${rest.map(tile).join("")}</div></div>`}`;
   const strip = $("o-tiles").querySelector(".walking"), here = strip?.querySelector("[aria-pressed=true]");     // on a phone the row scrolls: the step at hand stands in the middle
   if (here && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - strip.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
   $("o-axis").innerHTML = lookAt(c, axis);
