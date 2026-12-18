@@ -146,7 +146,9 @@ const block = (id, title, body) => card(id, `<details data-block="${id}"${opens(
 // What a term means, the same on a small case, and where to read more: Wikipedia, or a pattern page of the site.
 const termMore = (t) => (D.terms[t].page ? `<a href="#p-${D.terms[t].page}">${esc(txt("look.page", { name: pname(D.terms[t].page) }))}</a>`
   : `<a href="${esc(X.terms[t].wiki)}" target="_blank" rel="noopener">${esc(X.terms[t].wiki.startsWith(`https://${U.lang}.`) ? txt("terms.wiki") : txt("terms.wikien"))}</a>`);
-const termBody = (t) => `<p>${esc(X.terms[t].what)}</p><p class="example"><b>${esc(txt("terms.example"))}</b> ${esc(X.terms[t].example)}</p>`;
+// A picture of the example, when there is one. It is a file next to the page: a copy saved to disk goes without it.
+const termPic = (t) => (D.termpics[t] && /^https?:$/.test(location.protocol) ? `<img class="tpic" src="img/terms/${t}.webp" width="${D.termpics[t][0]}" height="${D.termpics[t][1]}" alt="" loading="lazy">` : "");
+const termBody = (t) => `<div class="tfig">${termPic(t)}<div><p>${esc(X.terms[t].what)}</p><p class="example"><b>${esc(txt("terms.example"))}</b> ${esc(X.terms[t].example)}</p></div></div>`;
 function sharedBlock(id, n) {
   const cut = id.indexOf("-"), kind = id.slice(0, cut), name = id.slice(cut + 1);
   if (kind === "concept") return conceptBox(name, [n]);

@@ -8,6 +8,8 @@ axes.*      a 4 x 2 sheet, in the order of AXES
 struct.*    three containers in a row, the first one is the picture of the axis: a tile is too small for all three
 structs.*   a 3 x 3 sheet, in the order of STRUCTS: what a solution keeps its memory in, and the tools of the syntax
 pens.*      one wide picture for the Detector page
+terms-*     the pictures of the terms, a few in a row, in the order of TERMS below; None = a picture that was drawn again
+            on a sheet of its own. They go to web/img/<set>/terms/ and are loaded only when a term is shown
 """
 import sys
 from pathlib import Path
@@ -20,6 +22,13 @@ SHEET = [["hash", "prefix", "stack", "intervals"],
          ["bfs", "dfs", "topo", "backtracking"],
          ["matrix", "dp", "heap", "design"]]
 FAMILIES = ["memory", "monotone", "traverse", "reuse"]
+TERMS = {"terms-00a": ["invariant", "complement", None], "terms-00b": ["fast-slow"],
+         "terms-01": ["brute-force", "two-pointers", "sliding-window"], "terms-02": ["prefix-sum", "monotonic-stack", "search-space"],
+         "terms-03": ["frontier", "topological-order", "in-degree"], "terms-04": ["backtracking", "pruning", "state-transition"],
+         "terms-05": ["overlap", "top-k", "lifo"], "terms-06": ["fifo", "priority-queue", "adjacency-list"],
+         "terms-07": ["visited", "in-place", "base-case"], "terms-08": ["memoization", "tabulation", "space-complexity"],
+         "terms-09": ["hash-lookup", "append", "pop-end"], "terms-10": ["popleft", "heap-push-pop", "sorting"],
+         "terms-11": ["bisect", "slice", "recursion-depth"]}
 
 AXES = [["time", "data", "loops", "cond"],
         ["sub", "cache", "code", "learn"]]
@@ -80,6 +89,14 @@ def main(name):
     save(swap, (0, 0, *swap.size), out / "swap.webp", (380, 380))
     pens = load("pens")
     save(pens, (0, 0, *pens.size), out / "pens.webp", (1100, 700))
+    (out / "terms").mkdir(exist_ok=True)
+    for part, stems in TERMS.items():
+        if not next((ROOT / "art" / name).glob(f"{part}.*"), None):
+            continue                                             # a sheet still to be drawn
+        sheet = load(part)
+        for stem, (left, right) in zip(stems, runs(ink(sheet), "x", len(stems))):
+            if stem:
+                save(sheet, (left, 0, right + 1, sheet.height), out / "terms" / f"{stem}.webp", (360, 300))
 
 
 if __name__ == "__main__":

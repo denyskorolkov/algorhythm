@@ -16,6 +16,12 @@ from . import axes, concepts, detect, kb, moves, outline, pages, path, shapes, t
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
 
+def termpics(root=kb.ROOT):
+    """{term: [width, height]}: the pictures of the terms. They stay files next to the page and load when a term is shown."""
+    from PIL import Image
+    return {p.stem: list(Image.open(p).size) for p in sorted((root / "web" / "img" / kb.MAIN_SET / "terms").glob("*.webp"))}
+
+
 def data(root=kb.ROOT):
     load = lambda name: json.loads((kb.KB / f"{name}.json").read_text(encoding="utf-8"))
     sets = kb.sets(root)
@@ -28,7 +34,7 @@ def data(root=kb.ROOT):
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"), "sites": kb.sites(),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
-        "lang": kb.languages(root), "site": pages.HOME, "sync": pages.SITE.get("sync", ""), "routine": pages.SITE.get("routine", {}), "reminders": pages.SITE.get("reminders", False), "code": kb.code(root), "sets": list(sets),
+        "lang": kb.languages(root), "site": pages.HOME, "sync": pages.SITE.get("sync", ""), "routine": pages.SITE.get("routine", {}), "reminders": pages.SITE.get("reminders", False), "termpics": termpics(root), "code": kb.code(root), "sets": list(sets),
         "img": {name: "data:image/webp;base64," + base64.b64encode(file.read_bytes()).decode()
                 for name, file in sets[kb.MAIN_SET].items()},
     }
@@ -65,6 +71,7 @@ def build(root=kb.ROOT, out=OUT):
     (out / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(WEB / "sw.js", out / "sw.js")                    # the service worker of the reminders: at the root, so its scope is the section
     shutil.rmtree(out / "img", ignore_errors=True)
+    shutil.copytree(root / "web" / "img" / kb.MAIN_SET / "terms", out / "img" / "terms")
     for name, pictures in kb.sets(root).items():
         if name != kb.MAIN_SET:
             (out / "img" / name).mkdir(parents=True)
