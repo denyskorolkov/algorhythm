@@ -262,6 +262,9 @@ delete = "How to delete: “Your progress”, then “Sync between devices”, �
 open = "The server code is open on GitHub: routinerun/learn-sync."
 
 [terms]
+example = "Example:"
+wiki = "More on Wikipedia"
+wikien = "More on Wikipedia"
 title = "Terms"
 open = "All terms"
 intro = "Words said at an interview, and the cost of basic operations. In every problem they are the second step, after syntax."

@@ -116,7 +116,7 @@ def build(out, data=None):
                     + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in talk)
                     + f'<h2>{esc(s["code"])}</h2><pre><code>{esc(walks.code(str(n)))}</code></pre>'
                     + (f'<h2>{esc(w["page"]["terms"]["title"])}</h2><dl>' + "".join(
-                        f'<dt>{esc(w["terms"][t]["name"])}{cost(t)}</dt><dd>{esc(w["terms"][t]["what"])}</dd>' for t in mine) + "</dl>" if mine else "")
+                        f'<dt>{esc(w["terms"][t]["name"])}{cost(t)}</dt><dd>{esc(w["terms"][t]["what"])} <b>{esc(w["page"]["terms"]["example"])}</b> {esc(w["terms"][t]["example"])}</dd>' for t in mine) + "</dl>" if mine else "")
                     + f'<nav class="pn"><span>{link(order[i - 1]) if i else ""}</span><span>{link(order[i + 1]) if i + 1 < len(order) else ""}</span></nav>')
             about = f'{pw[main]["name"]}. {w["problems"][str(n)]}'
             put(lang, f"/problems/{p['slug']}/", page(lang, langs, f"/problems/{p['slug']}/", f'{n}. {p["title"]}: {pw[main]["name"]} | Algorhythm', about, body, w["page"]))

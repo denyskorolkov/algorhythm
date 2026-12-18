@@ -1,146 +1,213 @@
 # Terms an interviewer says. Which problems have them is in kb/terms.toml.
-# name = the term as it is said at an interview, what = what it means, in one or two sentences.
+# name = the term as it is said at an interview, what = what it means, in one or two sentences, example = the same on a small case,
+# wiki = a Wikipedia article in this language (in English when there is none).
 
 [invariant]
 name = "Invariant"
 what = "What stays true after every step of the loop. Say it, and the code is easy to defend."
+example = "In Two Sum, before step i the dictionary holds every number before i. It is true at the start, when the dictionary is empty, and stays true after each step. So the pair cannot be missed."
+wiki = "https://en.wikipedia.org/wiki/Loop_invariant"
 
 [brute-force]
 name = "Brute force"
 what = "Try every option. Name it first at an interview, give its complexity, then improve on it."
+example = "Two Sum by brute force: check every pair i < j. That is n·(n − 1)/2 checks, O(n²). For n = 10,000 it is almost 50 million."
+wiki = "https://en.wikipedia.org/wiki/Brute-force_search"
 
 [complement]
 name = "Complement"
 what = "The value that is missing to reach the goal: target − x. You look it up instead of looking for a pair."
+example = "target = 9 and x = 7 comes in. The complement is 9 − 7 = 2. If 2 is already in the dictionary, the pair is found."
 
 [two-pointers]
 name = "Two pointers"
 what = "Two indexes walk the same array, often from both ends. A condition decides which one moves."
+example = "[1, 3, 4, 6], target 7. left at 1, right at 6: the sum is 7, found. Were the sum smaller, left would step right; larger, right would step left."
 
 [sliding-window]
 name = "Sliding window"
 what = "A piece of the array between left and right. The right end grows, the left end catches up when the rule breaks."
+example = "The longest substring without repeats in \"abca\". The window is \"abc\", a second \"a\" comes in. The left edge moves past the first \"a\", the window is now \"bca\"."
 
 [prefix-sum]
 name = "Prefix sum"
 what = "The sum of everything up to i. The sum of a piece is the difference of two prefixes."
+example = "nums = [2, 4, 1, 3], prefixes [0, 2, 6, 7, 10]. The sum of nums[1..2] is 7 − 2 = 5, with no new pass."
+wiki = "https://en.wikipedia.org/wiki/Prefix_sum"
 
 [monotonic-stack]
 name = "Monotonic stack"
 what = "A stack whose values only grow or only fall. Who is popped has just met their answer."
+example = "The next warmer temperature for [75, 71, 76]. The stack holds 75 and 71, then 76 comes in. It pops 71 and 75: for both the answer is 76."
 
 [search-space]
 name = "Search space"
 what = "The range of possible answers. Binary search halves it with every question."
+example = "Find 7 in [1, 3, 5, 7, 9, 11]: the answer is among 6 places. The middle 5 is less than 7, the left half is gone, 3 places are left."
+wiki = "https://en.wikipedia.org/wiki/Binary_search"
 
 [frontier]
 name = "Frontier"
 what = "The nodes reached but not yet explored. In BFS it is the queue, one level at a time."
+example = "BFS from A, whose neighbours are B and C: the frontier is [B, C]. B is taken, its neighbours D and E join the end: [C, D, E]."
+wiki = "https://en.wikipedia.org/wiki/Breadth-first_search"
 
 [topological-order]
 name = "Topological order"
 what = "An order where every node comes after all it depends on. It exists only without a cycle."
+example = "Courses: \"basics\" before \"algorithms\", \"algorithms\" before \"graphs\". A topological order: basics, algorithms, graphs."
+wiki = "https://en.wikipedia.org/wiki/Topological_sorting"
 
 [in-degree]
 name = "In-degree"
 what = "How many arrows come into a node: how many things it still waits for. Zero means it is ready."
+example = "\"Graphs\" has one arrow coming in, from \"algorithms\". Once \"algorithms\" is done, the in-degree of \"graphs\" is 0: it can be taken."
+wiki = "https://en.wikipedia.org/wiki/Degree_(graph_theory)"
 
 [backtracking]
 name = "Backtracking"
 what = "Choose, go deeper, then take the choice back and try the next one."
+example = "All subsets of [1, 2]: take 1, take 2, write [1, 2]. Undo 2, write [1]. Undo 1, take 2, write [2]. Take nothing: []."
+wiki = "https://en.wikipedia.org/wiki/Backtracking"
 
 [pruning]
 name = "Pruning"
 what = "Stop a branch as soon as it cannot lead to an answer, so the search does not go there."
+example = "Make 5 from [2, 3, 6]. The branch with 6 goes at once: 6 is already more than 5. So does 2 + 2 + 2: 6 is more than 5."
+wiki = "https://en.wikipedia.org/wiki/Backtracking"
 
 [state-transition]
 name = "State and transition"
 what = "State: what an answer depends on. Transition: how the answer for a state comes from smaller ones."
+example = "Climbing stairs. The state: ways(n), how many ways reach step n. The transition: ways(n) = ways(n − 1) + ways(n − 2)."
+wiki = "https://en.wikipedia.org/wiki/Dynamic_programming"
 
 [overlap]
 name = "Overlapping intervals"
 what = "Two intervals overlap when one starts before the other ends. Sort by start to see it in one pass."
+example = "[1, 3] and [2, 6] overlap: 2 ≤ 3. [1, 3] and [4, 5] do not: 4 > 3."
 
 [fast-slow]
 name = "Fast and slow pointers"
 what = "One pointer moves one step, the other two. In a cycle the fast one catches up with the slow one."
+example = "The list 1 → 2 → 3 → 4 → 2 has a loop. Slow: 2, 3, 4. Fast: 3, 2, 4. On the third step both are at 4, so there is a loop."
+wiki = "https://en.wikipedia.org/wiki/Cycle_detection"
 
 [top-k]
 name = "Top K"
 what = "Keep only the K best in a heap of size K. The worst of them sits on top and is the first to go."
+example = "The 3 largest of [5, 1, 9, 3, 7]. A heap of 3 places: [1, 5, 9]. 3 comes in and pushes out 1, 7 comes in and pushes out 3. The answer is [5, 7, 9]."
 
 [lifo]
 name = "LIFO"
 what = "Last in, first out: a stack. The one put last is taken first."
+example = "Brackets \"([])\": push ( and [. A ] comes, pop the top [: it opened last and closes first."
+wiki = "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
 
 [fifo]
 name = "FIFO"
 what = "First in, first out: a queue. The one that came first leaves first."
+example = "A queue [A, B], C arrives: [A, B, C]. A leaves first."
+wiki = "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
 
 [priority-queue]
 name = "Priority queue"
 what = "Always gives the smallest (or largest) element. In Python it is a heap: heapq."
+example = "Put in 5, 1, 3. Take out: 1, then 3, then 5, whatever order they went in."
+wiki = "https://en.wikipedia.org/wiki/Priority_queue"
 
 [adjacency-list]
 name = "Adjacency list"
 what = "For every node, the list of its neighbours. The usual way to keep a graph."
+example = "Edges A–B, A–C, B–C: {A: [B, C], B: [A, C], C: [A, B]}."
+wiki = "https://en.wikipedia.org/wiki/Adjacency_list"
 
 [visited]
 name = "Visited set"
 what = "Who was already seen. Without it a graph walk goes round in circles."
+example = "A graph A ↔ B. Without visited the walk goes A, B, A, B… forever. With visited: A, B, and stop."
+wiki = "https://en.wikipedia.org/wiki/Graph_traversal"
 
 [in-place]
 name = "In-place"
 what = "The input itself is changed, no copy is made: O(1) extra memory."
+example = "Reverse [1, 2, 3, 4] in place: swap 1 and 4, then 2 and 3. No new list."
+wiki = "https://en.wikipedia.org/wiki/In-place_algorithm"
 
 [base-case]
 name = "Base case"
 what = "Where the recursion stops and answers without calling itself."
+example = "factorial(n) = n · factorial(n − 1), and factorial(0) = 1. That is the base case: without it the recursion never ends."
+wiki = "https://en.wikipedia.org/wiki/Recursion_(computer_science)"
 
 [memoization]
 name = "Memoization"
 what = "Top-down: the recursion keeps every answer it has counted and does not count it again."
+example = "fib(5) calls fib(3) twice. With a memo the second answer comes from the dictionary: O(n) calls instead of O(2ⁿ)."
+wiki = "https://en.wikipedia.org/wiki/Memoization"
 
 [tabulation]
 name = "Tabulation"
 what = "Bottom-up: a table is filled from the smallest states to the one asked for."
+example = "dp = [1, 1], then dp[i] = dp[i − 1] + dp[i − 2] for i = 2, 3, 4: [1, 1, 2, 3, 5]."
+wiki = "https://en.wikipedia.org/wiki/Dynamic_programming"
 
 [space-complexity]
 name = "Space complexity"
 what = "How much extra memory the solution takes as the input grows. The input itself is not counted."
+example = "Two Sum with a dictionary keeps up to n numbers: O(n) memory. Two pointers over a sorted list: O(1)."
+wiki = "https://en.wikipedia.org/wiki/Space_complexity"
 
 [hash-lookup]
 name = "Hash lookup"
 what = "Look up, add or remove a key in a hash map or set. O(1) on average. The same in on a list is O(n)."
+example = "7 in {3, 7, 9}: one step, straight by the key. 7 in [3, 7, 9]: walks the list until it finds it."
+wiki = "https://en.wikipedia.org/wiki/Hash_table"
 
 [append]
 name = "Append"
 what = "Add to the end of a list. Amortized O(1): the list grows in big steps, rarely."
+example = "A list of 4 places is full, append moves it into 8 places. The next 4 appends copy nothing, so on average O(1)."
+wiki = "https://en.wikipedia.org/wiki/Dynamic_array"
 
 [pop-end]
 name = "Pop from the end"
 what = "Take the last element of a list: O(1). pop(0) moves everything: O(n)."
+example = "[1, 2, 3].pop() gives 3, [1, 2] is left. pop(0) gives 1 but shifts 2 and 3 one place left."
+wiki = "https://en.wikipedia.org/wiki/Dynamic_array"
 
 [popleft]
 name = "Pop from the front"
 what = "deque.popleft() takes the first element in O(1). Use a deque for a queue, not a list."
+example = "deque([1, 2, 3]).popleft() gives 1, deque([2, 3]) is left. Nothing shifts."
+wiki = "https://en.wikipedia.org/wiki/Double-ended_queue"
 
 [heap-push-pop]
 name = "Heap push and pop"
 what = "Put into a heap or take its smallest element. The heap repairs itself along one path."
+example = "heappush(h, 4) on [1, 3, 5] gives [1, 3, 5, 4]. heappop(h) gives 1. Each time one branch is fixed: log n steps."
+wiki = "https://en.wikipedia.org/wiki/Binary_heap"
 
 [sorting]
 name = "Sorting"
 what = "sorted() and .sort() compare O(n log n) times. Often it is the slowest line of the solution."
+example = "sorted([3, 1, 2]) gives [1, 2, 3]. For a million numbers that is about 20 million comparisons."
+wiki = "https://en.wikipedia.org/wiki/Sorting_algorithm"
 
 [bisect]
 name = "Binary search in a sorted list"
 what = "bisect finds the place for a value in a sorted list by halving it."
+example = "bisect_left([1, 3, 5, 7], 5) gives 2, the place of the 5. For 4 it is 2 as well: that is where 4 would go."
+wiki = "https://en.wikipedia.org/wiki/Binary_search"
 
 [slice]
 name = "Slice"
 what = "nums[a:b] makes a copy, so it costs as many steps as there are elements in it."
+example = "[10, 20, 30, 40, 50][1:4] gives [20, 30, 40]: a new list of 3 items, 3 steps."
+wiki = "https://en.wikipedia.org/wiki/Array_slicing"
 
 [recursion-depth]
 name = "Recursion depth"
 what = "Every call that has not returned yet waits on the call stack. The memory is the depth: O(h) for a tree of height h."
+example = "A tree of depth 3: the root waits for its child, which waits for its own, three calls on the stack at once. In Python the stack runs out at about 1000 calls."
+wiki = "https://en.wikipedia.org/wiki/Call_stack"

@@ -6,6 +6,8 @@
 # re        how to see it in the Python of the solution. Nobody lists the problems by hand.
 #           When both are given, both must hold
 # cost      for a basic operation: what one call costs
+# page      where to read more, when Wikipedia has nothing good: a pattern page of this site. The others have
+#           a Wikipedia article in each language (lang/*/terms.toml, wiki)
 # Every term must meet at least one problem, algorhythm/check.py makes sure.
 
 # ---------- pattern ----------
@@ -19,14 +21,17 @@ re = '.'
 
 [complement]
 step = "pattern"
+page = "hash"
 re = '\btarget - |\bneed = |- k\b'
 
 [two-pointers]
 step = "pattern"
+page = "two-pointers"
 patterns = ["two-pointers"]
 
 [sliding-window]
 step = "pattern"
+page = "window"
 patterns = ["window"]
 
 [prefix-sum]
@@ -35,6 +40,7 @@ patterns = ["prefix"]
 
 [monotonic-stack]
 step = "pattern"
+page = "stack"
 patterns = ["stack"]
 
 [search-space]
@@ -67,6 +73,7 @@ patterns = ["dp"]
 
 [overlap]
 step = "pattern"
+page = "intervals"
 patterns = ["intervals"]
 
 [fast-slow]
@@ -75,6 +82,7 @@ re = '\bslow\b'
 
 [top-k]
 step = "pattern"
+page = "heap"
 patterns = ["heap"]
 
 # ---------- structure ----------

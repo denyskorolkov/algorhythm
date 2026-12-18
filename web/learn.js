@@ -107,10 +107,14 @@ document.addEventListener("click", (e) => {
 const opens = (id) => O.flips[id] ?? !knows(knownNow()[id]);      // flips = what the reader opened or closed on this step
 const card = (id, inside) => `<article class="share${knows(knownNow()[id]) ? " known" : ""}">${inside}<p class="keeps">${keepButton(id)}</p></article>`;
 const block = (id, title, body) => card(id, `<details data-block="${id}"${opens(id) ? " open" : ""}><summary>${esc(title)}</summary><div class="in">${body}</div></details>`);
+// What a term means, the same on a small case, and where to read more: Wikipedia, or a pattern page of the site.
+const termMore = (t) => (D.terms[t].page ? `<a href="#p-${D.terms[t].page}">${esc(txt("look.page", { name: pname(D.terms[t].page) }))}</a>`
+  : `<a href="${esc(X.terms[t].wiki)}" target="_blank" rel="noopener">${esc(X.terms[t].wiki.startsWith(`https://${U.lang}.`) ? txt("terms.wiki") : txt("terms.wikien"))}</a>`);
+const termBody = (t) => `<p>${esc(X.terms[t].what)}</p><p class="example"><b>${esc(txt("terms.example"))}</b> ${esc(X.terms[t].example)}</p>`;
 function sharedBlock(id, n) {
   const cut = id.indexOf("-"), kind = id.slice(0, cut), name = id.slice(cut + 1);
   if (kind === "concept") return conceptBox(name, [n]);
-  if (kind === "term") return block(id, X.terms[name].name, `${D.terms[name].cost ? `<p><code>${esc(D.terms[name].cost)}</code></p>` : ""}<p>${esc(X.terms[name].what)}</p><p><a href="#${id}">${esc(txt("terms.open"))}</a></p>`);
+  if (kind === "term") return block(id, X.terms[name].name, `${D.terms[name].cost ? `<p><code>${esc(D.terms[name].cost)}</code></p>` : ""}${termBody(name)}<p class="tlinks">${termMore(name)}<a href="#${id}">${esc(txt("terms.open"))}</a></p>`);
   if (kind === "syntax") {
     const { code, gives, re } = D.code[U.prog].syntax[name], line = shownCode(n).find((x) => new RegExp(re).test(x));
     return block(id, X.syntax.pieces[name].name, `<code class="seen">${esc(line.trim())}</code><p>${esc(X.syntax.pieces[name].what)}</p><details><summary>${esc(txt("syntax.example"))}</summary><pre>${esc(code.trim())}</pre><p class="small soft">${esc(txt("syntax.prints"))}</p><pre class="gives">${esc(gives.trim())}</pre>${partsOf(name, true)}</details><p><a href="#syntax-${name}">${esc(txt("syntax.open"))}</a></p>`);

@@ -17,7 +17,7 @@ def build():
         lcs = [lc for lc in kb.by_lc() if (not rule.get("patterns") or main[lc] in rule["patterns"])
                and (not rule.get("re") or re.search(rule["re"], walks.code(str(lc)), re.M))]
         assert lcs, f"the term {name} meets no problem"
-        out[name] = {"step": rule["step"], "cost": rule.get("cost", ""), "lcs": lcs}
+        out[name] = {"step": rule["step"], "cost": rule.get("cost", ""), "page": rule.get("page", ""), "lcs": lcs}
     return out
 
 

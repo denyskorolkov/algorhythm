@@ -49,9 +49,10 @@ def needed():
     out |= {f"page.site.{key}": None for key in re.findall(r'(?:\bs|\[.site.\])\[.(\w+).\]', plain)}
     words = {"patterns": (kb.patterns(), ("name", "alias", "gist", "how.0", "how.1", "how.2", "why", "invariant", "check")), "families": (kb.families(), ("name", "idea", "differ")),
              "markers": (kb.markers(), ("name", "why")), "antimarkers": ([a["id"] for a in kb.antimarkers()], ("name", "broken", "fix")),
-             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "concepts": (kb.concepts(), ("name", "idea")), "terms": (kb.terms(), ("name", "what")), "sites": (kb.sites(), ("what",))}
+             "sets": (kb.sets(), ("name", "credit")), "shapes": (["as-is", *kb.shapes()], ("name", "when", "gives")), "moves": (kb.moves(), ("name", "idea", "when")), "concepts": (kb.concepts(), ("name", "idea")), "terms": (kb.terms(), ("name", "what", "example")), "sites": (kb.sites(), ("what",))}
     for file, (keys, fields) in words.items():
         out |= {f"{file}.{key}.{field}": None for key in keys for field in fields}
+    out |= {f"terms.{name}.wiki": None for name, rule in kb.terms().items() if "page" not in rule}     # where to read more, unless a pattern page of the site
     out |= {f"swaps.{s['id']}": None for s in kb.swaps()}
     out |= {f"problems.{p['lc']}": None for p in kb.problems()}
     out |= {f"recipes.{lc}": None for lc in kb.recipes() | kb.exceptions()}
