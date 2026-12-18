@@ -478,13 +478,5 @@ p.past{margin:8px 0}p.past code{overflow-wrap:anywhere}
 .clues li{display:grid;gap:4px;justify-items:start}.clues li p{margin:0}
 .framed{border:2px solid var(--ink);border-radius:8px;overflow:hidden;justify-self:start;min-width:min(100%,220px);max-width:100%}.framed>p{background:var(--wash);padding:5px 10px;border-bottom:2px solid var(--ink)}.framed>div{margin:10px}.framed .held-in.stack,.framed .held-in.calls{width:fit-content}.held-in i{font-style:normal}
 
-/* the steps as a thin row of numbers above the tiles */
-.sdots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.sdot{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 4px;border-radius:19px;white-space:nowrap;font:600 14px/1 inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);cursor:pointer}
-.sdot b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;background:var(--bg);box-shadow:inset 0 0 0 3px var(--c)}
-.sdot:hover{border-color:var(--soft)}
-.sdot.kept b{background:var(--c);color:#111114;box-shadow:none}
-.sdot.lost b{background:repeating-linear-gradient(45deg,var(--c) 0 3px,var(--bg) 3px 6px)}
-.sdot[aria-pressed=true]{border-color:var(--ink);background:var(--c);color:#111114}.sdot[aria-pressed=true] b{background:#fff;color:#111114;box-shadow:none}
-@media(max-width:700px){.sdots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}.sdots::-webkit-scrollbar{display:none}.sdot{flex:none}}
-@media(min-width:701px){.sdots{gap:5px}.sdot{height:32px;font-size:13px;gap:6px;padding:0 10px 0 3px}.sdot b{width:22px;height:22px;font-size:12px;box-shadow:inset 0 0 0 2.5px var(--c)}}
+/* on a phone the steps run in one row that scrolls */
+@media(max-width:700px){#o-tiles .walking{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-inline:-16px;padding:2px 16px 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}#o-tiles .walking::-webkit-scrollbar{display:none}#o-tiles .walking .axis-tile{flex:0 0 132px;scroll-snap-align:center}}

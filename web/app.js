@@ -1220,7 +1220,6 @@ document.addEventListener("toggle", (e) => {
 // Every axis has its own color, on the tile and on the words. The pattern keeps the color of its family.
 const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}`);
 /* ---------- Routine Run: optional, it only reminds and opens this page ---------- */
-const FACTS = ["time", "pattern", "struct", "loops", "cond", "cost"];       // steps that say something about the problem itself
 const FROM_RR = new URLSearchParams(location.search).get("from") === "routinerun";
 function drawRoutine() {
   const add = D.routine[U.lang] ?? D.routine.en;
@@ -1249,14 +1248,11 @@ function drawPick(c) {
   $("o-sites").innerHTML = c.own ? "" : Object.keys(D.sites).filter((id) => !D.sites[id].without?.includes(+c.n)).map((id) => `<span><a href="${siteUrl(id, c.n)}" title="${esc(X.sites[id].what)}" target="_blank" rel="noopener">${esc(D.sites[id].name)}</a></span>`).join("");
   $("o-sheet").innerHTML = marked(c.text, marksOf(c, axis, O.knob));
   // First the steps in their order, then what else can be said about the problem.
-  const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
+  const tile = (k) => `<button class="axis-tile ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><img src="${src(k === "pattern" ? c.p || "pens" : k === "struct" && c.f ? "struct-" + c.f.struct[0] : k)}" alt=""><span><span class="small soft">${steps.includes(k) ? `${steps.indexOf(k) + 1}. ` : ""}${esc(AX()[k].name)}</span><b>${esc(valueOf(c, k))}</b></span></button>`;
   const rest = A.list.filter((k) => !steps.includes(k) && !OWNLESS.includes(k) && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
-  // The steps run as a thin row of numbers; the tiles show only what describes the problem itself.
-  const on = steps.includes(axis) ? axis : "", facts = steps.filter((k) => FACTS.includes(k));
-  const chip = (k, i) => `<button class="sdot ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><b>${i + 1}</b>${esc(AX()[k].name)}</button>`;
-  const row = `<div class="sdots" role="group" aria-label="${esc(txt("look.steps"))}">${steps.map(chip).join("")}</div>`;
-  $("o-tiles").innerHTML = `${steps.length ? row + (facts.length ? `<div class="tiles walking">${facts.map(tile).join("")}</div>` : "") : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
-  const strip = $("o-tiles").querySelector(".sdots"), here = strip?.querySelector("[aria-pressed=true]");     // on a phone the row scrolls: the step at hand stands in the middle
+  // The steps as tiles: a grid on a wide screen, one row that scrolls on a phone.
+  $("o-tiles").innerHTML = `${steps.length ? `<div class="tiles walking" role="group" aria-label="${esc(txt("look.steps"))}">${steps.map(tile).join("")}</div>` : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  const strip = $("o-tiles").querySelector(".walking"), here = strip?.querySelector("[aria-pressed=true]");     // on a phone the row scrolls: the step at hand stands in the middle
   if (here && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - strip.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
   $("o-axis").innerHTML = lookAt(c, axis);
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
