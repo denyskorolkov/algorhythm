@@ -103,10 +103,45 @@ document.addEventListener("click", (e) => {
   });
 });
 
+/* "Not clear": a reader marks a part whose explanation did not land, with a comment if they like. It goes to the sync server
+   with the address of the part, the page and the words, and nothing else: no sync code, no progress. A page saved to disk cannot send it. */
+const unclearOn = () => !!D.sync && /^https?:$/.test(location.protocol);
+const unclearSay = (id) => (store.get("unclear", {})[id] ? txt("fb.again") : txt("fb.mark"));
+const unclearButton = (id) => (unclearOn() ? `<button data-unclear="${id}">${esc(unclearSay(id))}</button>` : "");
+const unclearRow = (id) => (unclearOn() ? `<p class="keeps unclear">${unclearButton(id)}</p>` : "");
+document.addEventListener("click", (e) => {
+  const open = e.target.closest("[data-unclear]"), cancel = e.target.closest("[data-unclear-cancel]");
+  if (cancel) return cancel.closest("form").remove();
+  if (!open) return;
+  const id = open.dataset.unclear, row = open.closest("p");
+  if (row.parentElement.querySelector(`[data-unclear-form="${id}"]`)) return;
+  row.insertAdjacentHTML("afterend", `<form class="unclear-form" data-unclear-form="${id}"><label for="uc-${id}">${esc(txt("fb.what"))}</label>
+    <textarea id="uc-${id}" maxlength="1000" rows="3" placeholder="${esc(txt("fb.hint"))}"></textarea>
+    <p class="keeps"><button type="submit">${esc(txt("fb.send"))}</button><button type="button" data-unclear-cancel>${esc(txt("fb.cancel"))}</button></p>
+    <p class="small soft">${esc(txt("fb.who"))}</p></form>`);
+  row.nextElementSibling.querySelector("textarea").focus();
+});
+document.addEventListener("submit", async (e) => {
+  const form = e.target.closest("[data-unclear-form]");
+  if (!form) return;
+  e.preventDefault();
+  const id = form.dataset.unclearForm, send = form.querySelector("[type=submit]"), said = form.querySelector(".fb-said");
+  send.disabled = true; send.textContent = txt("fb.sending");
+  const r = await fetch(`${D.sync}/v1/feedback`, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ section: "algorithms", block: id, lang: U.lang, page: location.hash.slice(1).replace(/[^\w.:#-]/g, "").slice(0, 100), text: form.querySelector("textarea").value }) }).catch(() => null);
+  if (!r?.ok) {
+    send.disabled = false; send.textContent = txt("fb.send");
+    return said ? null : send.closest("p").insertAdjacentHTML("afterend", `<p class="small fb-said" role="alert">${esc(txt("fb.failed"))}</p>`);
+  }
+  store.set("unclear", { ...store.get("unclear", {}), [id]: today() });
+  form.outerHTML = `<p class="small" role="status">${esc(txt("fb.thanks"))}</p>`;
+  for (const b of document.querySelectorAll(`[data-unclear="${id}"]`)) b.textContent = unclearSay(id);
+});
+
 /* a step is a row of sections, always in the same order. What is known folds into one line on its own place, a tap opens it again */
 const opens = (id) => O.flips[id] ?? !knows(knownNow()[id]);      // flips = what the reader opened or closed on this step
 const card = (id, inside) => `<article class="share${knows(knownNow()[id]) ? " known" : ""}">${inside}<p class="keeps">${keepButton(id)}</p></article>`;
-const block = (id, title, body) => card(id, `<details data-block="${id}"${opens(id) ? " open" : ""}><summary>${esc(title)}</summary><div class="in">${body}</div></details>`);
+const block = (id, title, body) => card(id, `<details data-block="${id}"${opens(id) ? " open" : ""}><summary>${esc(title)}</summary><div class="in">${body}${unclearRow(id)}</div></details>`);
 // What a term means, the same on a small case, and where to read more: Wikipedia, or a pattern page of the site.
 const termMore = (t) => (D.terms[t].page ? `<a href="#p-${D.terms[t].page}">${esc(txt("look.page", { name: pname(D.terms[t].page) }))}</a>`
   : `<a href="${esc(X.terms[t].wiki)}" target="_blank" rel="noopener">${esc(X.terms[t].wiki.startsWith(`https://${U.lang}.`) ? txt("terms.wiki") : txt("terms.wikien"))}</a>`);
