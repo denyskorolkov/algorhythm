@@ -1233,8 +1233,9 @@ function drawRoutine() {
   for (const a of document.querySelectorAll(".rrclip")) a.href = clip;
 }
 // One run of the routine "Algorithms" for one problem (Routine Run 1.7): the routine asks "Do you remember?" less and less often.
+// `add` is where to get the routine when the phone has none: newer builds add it and start the run, older ones ignore it.
 function runLink(n) {
-  const json = JSON.stringify({ routineRun: 2, run: { of: { name: D.routine.name[U.lang] ?? D.routine.name.en }, values: { problem: String(n), title: byLc[n].title } } });
+  const json = JSON.stringify({ routineRun: 2, run: { of: { name: D.routine.name[U.lang] ?? D.routine.name.en, add: D.routine[U.lang] ?? D.routine.en }, values: { problem: String(n), title: byLc[n].title } } });
   return "https://routinerun.com/s#d=" + btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 // A run opens in the routine, and a phone without the routine does nothing with it. So until this browser has been to
