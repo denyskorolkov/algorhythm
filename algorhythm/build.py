@@ -16,10 +16,23 @@ from . import axes, concepts, detect, kb, moves, outline, pages, path, shapes, t
 WEB, OUT = kb.ROOT / "web", kb.ROOT / "dist"
 
 
+def webp_size(path):
+    """[width, height] of a WebP picture, read from its header: the build needs no image library."""
+    head = path.read_bytes()[:30]
+    kind = head[12:16]
+    if kind == b"VP8 ":
+        return [int.from_bytes(head[26:28], "little") & 0x3FFF, int.from_bytes(head[28:30], "little") & 0x3FFF]
+    if kind == b"VP8L":
+        bits = int.from_bytes(head[21:25], "little")
+        return [(bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1]
+    if kind == b"VP8X":
+        return [int.from_bytes(head[24:27], "little") + 1, int.from_bytes(head[27:30], "little") + 1]
+    raise ValueError(f"{path} is not a WebP picture")
+
+
 def termpics(root=kb.ROOT):
     """{term: [width, height]}: the pictures of the terms. They stay files next to the page and load when a term is shown."""
-    from PIL import Image
-    return {p.stem: list(Image.open(p).size) for p in sorted((root / "web" / "img" / kb.MAIN_SET / "terms").glob("*.webp"))}
+    return {p.stem: webp_size(p) for p in sorted((root / "web" / "img" / kb.MAIN_SET / "terms").glob("*.webp"))}
 
 
 def data(root=kb.ROOT):
