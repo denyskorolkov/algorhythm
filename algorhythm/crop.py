@@ -8,6 +8,7 @@ axes.*      a 4 x 2 sheet, in the order of AXES
 struct.*    three containers in a row, the first one is the picture of the axis: a tile is too small for all three
 structs.*   a 3 x 3 sheet, in the order of STRUCTS: what a solution keeps its memory in, and the tools of the syntax
 pens.*      one wide picture for the Detector page
+talk.*      the picture of the step Interview
 terms-*     the pictures of the terms, a few in a row, in the order of TERMS below; None = a picture that was drawn again
             on a sheet of its own. They go to web/img/<set>/terms/ and are loaded only when a term is shown
 """
@@ -87,6 +88,8 @@ def main(name):
     save(struct, (left, 0, right + 1, struct.height), out / "struct.webp", (380, 380))
     swap = load("swap")
     save(swap, (0, 0, *swap.size), out / "swap.webp", (380, 380))
+    talk = load("talk")
+    save(talk, (0, 0, *talk.size), out / "talk.webp", (380, 380))
     pens = load("pens")
     save(pens, (0, 0, *pens.size), out / "pens.webp", (1100, 700))
     (out / "terms").mkdir(exist_ok=True)

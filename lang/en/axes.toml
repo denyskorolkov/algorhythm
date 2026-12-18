@@ -289,3 +289,7 @@ ask = "Which words will the interview use for it?"
 name = "Complexity"
 ask = "What does this solution cost in time?"
 how = "Count the passes over the input and how they nest. One pass is O(n), a loop in a loop O(n²), a sort O(n log n), halving O(log n). Then hold it against the budget from the limits: the solution has to fit in it."
+
+[talk]
+name = "Interview"
+ask = "What will the interviewer ask, and what do you answer?"

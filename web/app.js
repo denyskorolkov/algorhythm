@@ -18,9 +18,8 @@ const U = {
   prog: known(progs, store.get("prog", "")),
   art: known(D.sets, store.get("art", "")),
   tips: !!store.get("tips", ""),                                 // the words of explanation are put away until asked for
-  whole: !!store.get("whole", ""),
+  whole: !!store.get("whole", ""),                               // the player shows all the code, not three lines
   terms: !!store.get("terms", ""),                               // the optional sections stay as the reader left them
-  talk: !!store.get("talk", ""),                               // the player shows all the code, not three lines
 };
 
 /* ---------- light or dark: as the system says, until the reader picks ---------- */
@@ -969,6 +968,7 @@ function valueOf(c, axis) {
   if (axis === "swap") return txt("look.swaps", { n: swapsOf(c.n).length });
   if (axis === "time") { const t = speedOf(c.text); return t ? AX().speeds[t.row].name : txt("look.unsaid"); }
   if (axis === "cost") return c.f ? c.f.time : txt("look.unsaid");
+  if (axis === "talk") return c.f ? txt("look.questions", { n: talkOf(c.n).length }) : txt("look.unsaid");
   if (axis === "data") { const kinds = dataOf(c); return [...new Set(kinds)].map((k) => fill(AX().kinds[k], { n: kinds.filter((x) => x === k).length })).join(", ") || txt("look.unsaid"); }
   if (!c.p) return txt("look.unsaid");
   if (axis === "pattern") return pname(c.p);
@@ -996,6 +996,7 @@ function marksOf(c, axis, knob = "") {
     syntax: () => [],
     terms: () => [],
     cost: () => [],
+    talk: () => [],
     swap: () => [],                                              // the screen of the code draws its own words
     time: () => [...limitsOf(c.text), ...plain([...spansOf(A.size.log, c.text), ...spansOf(A.size.linear, c.text)])],
     data: () => (c.f ? plain(c.f.data.map(([, , words]) => [c.text.indexOf(words), c.text.indexOf(words) + words.length])) : plain(Object.values(A.data).flatMap((re) => spansOf(re, c.text)))),
@@ -1206,7 +1207,6 @@ document.addEventListener("toggle", (e) => {
     O.flips[id] = e.target.open;
     if (id.startsWith("frame-")) { drawOne(); $("o-key").querySelector("summary").focus({ preventScroll: true }); }         // its grey lines come and go
   }
-  for (const extra of ["talk"]) if (extra in (e.target.dataset ?? {})) store.set(extra, (U[extra] = e.target.open) ? 1 : "");
   if ("tips" in (e.target.dataset ?? {}) && e.target.open !== U.tips) {       // one switch for every axis and for the player
     store.set("tips", (U.tips = e.target.open) ? 1 : "");
     drawOne();
@@ -1257,7 +1257,7 @@ function drawPick(c) {
   const strip = $("o-tiles").querySelector(".walking"), here = strip?.querySelector("[aria-pressed=true]");     // on a phone the row scrolls: the step at hand stands in the middle
   if (here && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - strip.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
   $("o-axis").innerHTML = lookAt(c, axis);
-  $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
+  $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
   $("o-next").innerHTML = nextButtons(c);
   $("o-rr").hidden = c.own;

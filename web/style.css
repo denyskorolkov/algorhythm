@@ -21,7 +21,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
 .soft{color:var(--soft)}.small{font-size:14px;line-height:1.45}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
-.ax-syntax{--c:#ffd166}.ax-pattern{--c:#c9c9d1}.ax-time,.ax-cost{--c:#ffab40}.ax-data{--c:#86b8ff}.ax-struct{--c:#f2b8e6}.ax-loops{--c:#c9a4ff}.ax-cond{--c:#ff9384}.ax-sub{--c:#4fdcc0}.ax-cache{--c:#c8e34f}.ax-code{--c:#b4c0d6}.ax-swap{--c:#f0c9a0}.ax-terms{--c:#9fd8ff}
+.ax-syntax{--c:#ffd166}.ax-pattern{--c:#c9c9d1}.ax-time,.ax-cost{--c:#ffab40}.ax-data{--c:#86b8ff}.ax-struct{--c:#f2b8e6}.ax-loops{--c:#c9a4ff}.ax-cond{--c:#ff9384}.ax-sub{--c:#4fdcc0}.ax-cache{--c:#c8e34f}.ax-code{--c:#b4c0d6}.ax-swap{--c:#f0c9a0}.ax-terms{--c:#9fd8ff}.ax-talk{--c:#9be3b0}
 .A{--c:var(--memory)}.B{--c:var(--monotone)}.C{--c:var(--traverse)}.D{--c:var(--reuse)}
 
 /* top bar */
