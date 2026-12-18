@@ -133,7 +133,7 @@ follows = "No words of its own, it follows from the other conditions."
 silent = "No words say it directly, you have to work it out."
 
 [look]
-step = "Step {n} of {all} · {name}"
+steps = "Steps"
 more = "More about this problem"
 pieces = { one = "{n} piece", other = "{n} pieces" }
 terms = { one = "{n} term", other = "{n} terms" }

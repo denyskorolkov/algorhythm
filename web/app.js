@@ -1253,9 +1253,11 @@ function drawPick(c) {
   const rest = A.list.filter((k) => !steps.includes(k) && !OWNLESS.includes(k) && (k !== "swap" || (!c.own && swapsOf(c.n).length)) && (c.own || !STEPS.includes(k)));
   // The steps run as a thin row of numbers; the tiles show only what describes the problem itself.
   const on = steps.includes(axis) ? axis : "", facts = steps.filter((k) => FACTS.includes(k));
-  const num = (k, i) => `<button class="sdot ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}" title="${esc(AX()[k].name)}" aria-label="${i + 1}. ${esc(AX()[k].name)}">${i + 1}</button>`;
-  const row = `<div class="stepper"><div class="sdots">${steps.map(num).join("")}</div><p class="small soft">${on ? esc(txt("look.step", { n: steps.indexOf(on) + 1, all: steps.length, name: AX()[on].name })) : ""}</p></div>`;
+  const chip = (k, i) => `<button class="sdot ${axisInk(c, k)}${done.includes(k) ? " kept" : lost.includes(k) ? " lost" : ""}" data-axis="${k}" aria-pressed="${k === axis}"><b>${i + 1}</b>${esc(AX()[k].name)}</button>`;
+  const row = `<div class="sdots" role="group" aria-label="${esc(txt("look.steps"))}">${steps.map(chip).join("")}</div>`;
   $("o-tiles").innerHTML = `${steps.length ? row + (facts.length ? `<div class="tiles walking">${facts.map(tile).join("")}</div>` : "") : ""}${c.own ? `<div class="tiles">${rest.map(tile).join("")}</div>` : `<details class="more" data-more${O.more || rest.includes(axis) ? " open" : ""}><summary>${esc(txt("look.more"))}</summary><div class="tiles">${rest.map(tile).join("")}</div></details>`}`;
+  const strip = $("o-tiles").querySelector(".sdots"), here = strip?.querySelector("[aria-pressed=true]");     // on a phone the row scrolls: the step at hand stands in the middle
+  if (here && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - strip.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
   $("o-axis").innerHTML = lookAt(c, axis);
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
