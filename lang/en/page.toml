@@ -347,9 +347,12 @@ keep = "The site needs the line below to load the progress back. Do not change i
 lost = "Forgotten, learning again"
 
 [rr]
-go = "Study on a schedule in Routine Run"
-note = "The app reminds you when to study and opens this page on the check or on learning. Everything works the same without it."
-newer = "Saving your score and one-topic sessions need Routine Run 1.7, in beta now:"
+add = "Add to Routine Run"
+note = "The routine “Algorithms”: each problem becomes a run of its own and asks “Do you remember?” less and less often. Everything works the same without it."
+qr = "Point your phone camera here: this page opens with the button."
+one = "Repeat this problem in Routine Run"
+first = "First you need the routine “Algorithms”:"
+newer = "Repeating problems and saving your score need Routine Run 1.7, in beta now:"
 back = "← Back to Routine Run"
 score = "Save to Routine Run: {n}%"
 

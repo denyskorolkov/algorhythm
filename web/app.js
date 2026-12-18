@@ -1223,13 +1223,21 @@ const axisInk = (c, axis) => (axis === "pattern" && c.p ? ink(c.p) : `ax-${axis}
 const FACTS = ["time", "pattern", "struct", "loops", "cond", "cost"];       // steps that say something about the problem itself
 const FROM_RR = new URLSearchParams(location.search).get("from") === "routinerun";
 function drawRoutine() {
-  for (const a of document.querySelectorAll(".rrgo")) a.href = D.routine[U.lang] ?? D.routine.en;
+  const add = D.routine[U.lang] ?? D.routine.en;
+  for (const a of document.querySelectorAll(".rrgo")) a.href = add;
   for (const a of document.querySelectorAll(".rrbeta")) a.href = D.routine.beta;
+  for (const img of document.querySelectorAll(".rrmark")) img.src = $("rrmark").src;
   $("rr-back").hidden = !FROM_RR;
-  const box = document.querySelector("#v-learn .rrbox");
-  $("o-rr").hidden = !Object.keys(knownNow()).length;            // under a problem only after the first thing learned
-  if (!$("o-rr").hidden && !$("o-rr").firstChild) $("o-rr").append(box.cloneNode(true));
+  // The phone has nothing to scan with; from a computer the code is the way to the phone. It opens this page, whose button adds the routine.
+  const qr = document.querySelector(".rrqr");
+  if (!qr.querySelector("svg")) qr.insertAdjacentHTML("afterbegin", qrSvg(D.site + "/?rr=1"));
 }
+// One run of the routine "Algorithms" for one problem (Routine Run 1.7): the routine asks "Do you remember?" less and less often.
+function runLink(n) {
+  const json = JSON.stringify({ routineRun: 2, run: { of: { name: D.routine.name[U.lang] ?? D.routine.name.en }, values: { problem: String(n), title: byLc[n].title } } });
+  return "https://routinerun.com/s#d=" + btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+const runBox = (n) => `<div class="rrbox"><a class="btn rrgo" href="${runLink(n)}"><img class="ic" src="${$("rrmark").src}" alt="">${esc(txt("rr.one"))}</a><p class="small soft">${esc(txt("rr.first"))} <a href="${D.routine[U.lang] ?? D.routine.en}">${esc(txt("rr.add"))}</a></p><p class="small soft">${esc(txt("rr.newer"))} <a href="${D.routine.beta}" target="_blank" rel="noopener">TestFlight</a></p></div>`;
 function drawPick(c) {
   const axis = O.axis, steps = c.own ? [] : walkSteps(c.n), done = c.own ? [] : doneIn(c.n), lost = c.own ? [] : lostIn(c.n);
   $("o-own").hidden = !O.own;
@@ -1252,6 +1260,8 @@ function drawPick(c) {
   $("o-ideas").innerHTML = c.own || !walkSteps(c.n).includes(axis) ? "" : `<div class="shares">${axis === "code" ? sharedBlocks(c.n, axis) : ""}${extrasOf(c.n, axis)}</div>`;                     // what the code stands on, each with a small run
   for (const box of $("o-ideas").querySelectorAll("[data-concept][open]")) drawConcept(box);
   $("o-next").innerHTML = nextButtons(c);
+  $("o-rr").hidden = c.own;
+  $("o-rr").innerHTML = c.own ? "" : runBox(c.n);
 }
 $("o-tiles").addEventListener("click", (e) => {
   const b = e.target.closest("[data-axis]");
@@ -1714,6 +1724,7 @@ function refresh() {                                           // redraw everyth
   if ($("v-learn").classList.contains("on")) drawLearn();
   drawSync();
   drawRoutine();
+  if (new URLSearchParams(location.search).has("rr")) requestAnimationFrame(() => { const b = document.querySelector("#v-learn .rrbox"); b.classList.add("flash"); b.scrollIntoView({ block: "center" }); });
   for (const id of ["portal", "up"]) $(id).href = "https://learn.routinerun.com/" + (U.lang === langs[0] ? "" : "?lang=" + U.lang);   // the portal opens in the same language
   if ($("v-read").classList.contains("on")) drawReader();
   if ($("v-train").classList.contains("on")) drawTrainer();
