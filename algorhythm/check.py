@@ -42,7 +42,7 @@ def messages(value):
 def needed():
     """{key: names the code fills in, or None when nobody but the translators decides}."""
     out = {}
-    page = "".join((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "walk.js", "learn.js"))
+    page = "".join((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "walk.js", "learn.js", "remind.js"))
     for key in ["name", *re.findall(r'data-t(?:-[a-z-]+)?="([\w.-]+)"', page), *re.findall(r'\btxt\("([\w.-]+)"', page)]:
         out[f"page.{key}"] = None
     plain = (kb.ROOT / "algorhythm" / "pages.py").read_text(encoding="utf-8")   # the plain pages for search engines

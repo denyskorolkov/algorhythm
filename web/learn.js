@@ -11,6 +11,7 @@ const knownNow = () => (mind ??= store.get("known", null) ?? fromOld());
 function keepKnown(next, visit = true) {
   store.set("known", mind = next);
   if (visit) store.set("seen", today());
+  remindLater();
 }
 addEventListener("storage", (e) => { if (e.key === "algorhythm.known") mind = null; });      // another tab of this page
 // The records of the earlier versions: a list of problems, then a plan and a place in it, then cards.
@@ -200,6 +201,7 @@ function progressOf(p) {
 let wholePath = false;
 function drawLearn() {
   $("learnpic").src = src("learn");
+  drawRemind();
   const known = knownNow(), met = D.path.filter(passed), place = firstOpen(D.path), at = D.path.indexOf(place), due = dueNow(known, today()).filter(exists).length, away = longAway(known, store.get("seen", 0), today()), level = LEVELS(), any = oldest(known).length;
   const go = (main) => (place ? `<a class="btn${main ? " main" : ""}" href="#${addressOf(place, openStep(place))}">${esc(any ? txt("learn.on") : txt("learn.start"))}</a>` : "");
   const stop = place ? `<p class="stop"><span class="small soft">${esc(txt("learn.at", { n: at + 1, all: D.path.length, name: AX()[openStep(place)].name }))}</span><b>${place}. ${esc(byLc[place].title)}</b></p>` : `<p class="stop"><b>${esc(txt("learn.all"))}</b></p>`;

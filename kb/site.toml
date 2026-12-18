@@ -4,6 +4,9 @@ url = "https://learn.routinerun.com/algorithms"
 analytics = ""
 # The server that keeps one progress for every device of a person, by a sync code: github.com/routinerun/learn-sync
 sync = "https://sync.routinerun.com"
+# Reminders in the browser, sent by the Routine Run relay (web/remind.js). On only once routinerun.com/privacy and /support
+# say how they work: until then the button does not show and the privacy page does not mention them.
+reminders = false
 # Routine Run: the routine "Algorithms" in every language (an /r link: the plain page of a routine), under which each problem
 # is a run of its own (an /s link, Routine Run 1.7) named exactly as `name`. Its steps open #learn-<n> and #check-<n>,
 # so these addresses must not be renamed. `beta` is the TestFlight of 1.7.

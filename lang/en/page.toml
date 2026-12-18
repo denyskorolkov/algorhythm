@@ -259,6 +259,7 @@ stays = "Without sync, the progress lives only in this browser, in its storage. 
 sent = "If you turn sync on, the progress goes to the server sync.routinerun.com, which runs on Cloudflare. This is what goes: what you know and when to review it, the trainer counts, and the code you wrote in the problems. No name, no email, no password."
 hashed = "The progress is kept under a fingerprint of the sync code (SHA-256), not under the code itself. Only your devices know the code. Request logs are off. Like for any site, Cloudflare sees the address a request comes from, but the sync server does not write it down."
 unclear = "The “Not clear?” button sends to the same server which part is not clear to you, on which page, the language and your comment, if you wrote one. No sync code and no progress; the server does not write down the address either. We read it to rewrite the explanation, and erase it after two years."
+remind = "If you press “Remind me in this browser”, the Routine Run server (api.routinerun.com) gets this browser's notification address, the days of the reminders and their words, encrypted. No sync code and no progress. Nothing goes there before that press. “Turn off” erases the reminders at once."
 delete = "How to delete: “Your progress”, then “Sync between devices”, “Turn off or delete”, “Delete from the server”. The server erases the progress at once. Turn sync off on your other devices too, or they will save it again. Progress nobody touched for two years is erased by itself."
 open = "The server code is open on GitHub: routinerun/learn-sync."
 
@@ -306,6 +307,17 @@ nolink = "Could not copy"
 count = "Known {n} of {all}"
 frame = "The frame of {name}"
 framenote = { one = "The grey lines are common to the family.", other = "The grey lines are the same in {n} problems. Learn them once, and they fold away." }
+
+[remind]
+on = "Remind me in this browser"
+note = "When it is time to recall what you learned, you get a notification. Routine Run's server gets this browser's notification address and the times; the words are kept encrypted and deleted after the last reminder."
+is = "✓ Reminders are on"
+stop = "Turn off"
+denied = "Notifications are blocked in the browser settings."
+off = "Reminders are not available yet."
+failed = "It did not turn on. Check the connection and try again."
+one = "Time to recall: {name}"
+quick = "The check takes a couple of minutes."
 
 [fb]
 mark = "Not clear?"

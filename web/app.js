@@ -1283,6 +1283,7 @@ $("o-own").addEventListener("input", (e) => { store.set("own", e.target.value); 
 
 /* ---------- learning: steps, what is known, the check ---------- */
 /*{{learn}}*/
+/*{{remind}}*/
 
 /* ---------- syntax: the pieces of the language that the solutions use ---------- */
 const Y = { scope: "", p: "", level: "", n: 0, ...store.get("syntax", {}) };     // scope: passed, all, or "" = the reader has not chosen

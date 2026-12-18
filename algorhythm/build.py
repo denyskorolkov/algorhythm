@@ -28,7 +28,7 @@ def data(root=kb.ROOT):
         "swaps": [swap | kb.swapped()[swap["id"]] for swap in kb.swaps()],
         "votes": kb.votes(), "evidence": load("evidence"), "branches": load("branches"), "links": load("links"), "sites": kb.sites(),
         "runs": traces.build(), "algo": inspect.getsource(detect.detect).rstrip(),
-        "lang": kb.languages(root), "site": pages.HOME, "sync": pages.SITE.get("sync", ""), "routine": pages.SITE.get("routine", {}), "code": kb.code(root), "sets": list(sets),
+        "lang": kb.languages(root), "site": pages.HOME, "sync": pages.SITE.get("sync", ""), "routine": pages.SITE.get("routine", {}), "reminders": pages.SITE.get("reminders", False), "code": kb.code(root), "sets": list(sets),
         "img": {name: "data:image/webp;base64," + base64.b64encode(file.read_bytes()).decode()
                 for name, file in sets[kb.MAIN_SET].items()},
     }
@@ -55,6 +55,7 @@ def build(root=kb.ROOT, out=OUT):
              "/*{{app}}*/": (WEB / "app.js").read_text(encoding="utf-8"),
              "/*{{walk}}*/": (WEB / "walk.js").read_text(encoding="utf-8"),
              "/*{{learn}}*/": (WEB / "learn.js").read_text(encoding="utf-8"),
+             "/*{{remind}}*/": (WEB / "remind.js").read_text(encoding="utf-8"),
              "<!--{{head}}-->": pages.head(everything["lang"]),
              "/*{{data}}*/null": json.dumps(everything, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
     for hole, text in parts.items():
@@ -62,6 +63,7 @@ def build(root=kb.ROOT, out=OUT):
         page = page.replace(hole, text)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
+    shutil.copy(WEB / "sw.js", out / "sw.js")                    # the service worker of the reminders: at the root, so its scope is the section
     shutil.rmtree(out / "img", ignore_errors=True)
     for name, pictures in kb.sets(root).items():
         if name != kb.MAIN_SET:
