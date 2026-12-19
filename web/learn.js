@@ -164,7 +164,43 @@ function sharedBlock(id, n) {
   return kind === "struct" ? block(id, AX().structs[name].name, `<p>${esc(AX().structs[name].when)}</p>`) : block(id, txt("look.how"), `<p>${esc(AX()[name].how)}</p>`);
 }
 // The last step, the questions of an interview: answer aloud, then open the answer. Optional, like the terms.
-const talkBox = (n) => block("talk-" + n, txt("talk.title"), `<p class="small soft">${esc(txt("talk.note"))}</p>${talkOf(n).map(([, q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}`);
+// Key words of an answer, underlined: the strong ones carry it (the pattern, the structure, the bound), the light ones help (the words of its invariant).
+function keyWords(n) {
+  const f = A.facts[n], s = f.struct[0], strong = [pname(byLc[n].main), s !== "few" && AX().structs[s].name, f.time].filter(Boolean);
+  return { strong, light: lightWords() };
+}
+// The interview terms in either language, as they are said: a name of two words, the English and the local, gives both.
+let LIGHT;
+const lightWords = () => (LIGHT ??= Object.values(X.terms).flatMap((t) => t.name.split(/,\s*/)).filter((w) => w.length > 3));
+function keyMarked(text, n) {
+  const { strong, light } = keyWords(n), all = [...strong.map((w) => [w, "k1"]), ...light.map((w) => [w, "k2"])].sort((a, b) => b[0].length - a[0].length), low = text.toLowerCase();
+  const big = /O\([^)]*\)/g, marks = [];
+  for (const [w, cls] of all) { const at = low.indexOf(w.toLowerCase()); if (at >= 0 && !marks.some(([a, b]) => at < b && at + w.length > a)) marks.push([at, at + w.length, cls]); }
+  for (const m of text.matchAll(big)) if (!marks.some(([a, b]) => m.index < b && m.index + m[0].length > a)) marks.push([m.index, m.index + m[0].length, "k1"]);
+  marks.sort((a, b) => a[0] - b[0]);
+  let out = "", at = 0;
+  for (const [a, b, cls] of marks) { out += esc(text.slice(at, a)) + `<u class="${cls}">${esc(text.slice(a, b))}</u>`; at = b; }
+  return out + esc(text.slice(at));
+}
+// Every question offers its answer among the answers to the same question in other problems; the pick opens the answer.
+function talkOptions(n, k, right) {
+  if (k === "edge") return [];
+  const answer = (m) => talkOf(m).find(([x]) => x === k)?.[2], seen = new Set([right]);
+  const others = D.path.filter((m) => m !== n && byLc[m].main !== byLc[n].main && answer(m) && !seen.has(answer(m)) && seen.add(answer(m))).map(answer);
+  return amongFour(right, others, `talk/${n}/${k}`);
+}
+const talkBox = (n) => block("talk-" + n, txt("talk.title"), `<p class="small soft">${esc(txt("talk.note"))}</p>${talkOf(n).map(([k, q, a]) => {
+  const opts = talkOptions(n, k, a);
+  if (!opts.length) return `<details class="qa"><summary>${esc(q)}</summary><p>${keyMarked(a, n)}</p></details>`;
+  return `<div class="qa" data-qa><p class="qq">${esc(q)}</p><div class="qaopts">${opts.map((o) => `<button class="opt" data-qa-pick${o === a ? ' data-right=""' : ""}>${esc(o)}</button>`).join("")}</div><p class="qans" hidden>${keyMarked(a, n)}</p></div>`;
+}).join("")}`);
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-qa-pick]"); if (!b) return;
+  const box = b.closest("[data-qa]");
+  // The right answer stays where it was and gets its key words underlined
+  box.querySelectorAll("[data-qa-pick]").forEach((x) => { x.disabled = true; if (x.hasAttribute("data-right")) { x.classList.add("right"); x.innerHTML = box.querySelector(".qans").innerHTML; } });
+  if (!b.hasAttribute("data-right")) b.classList.add("wrong");
+});
 const sharedBlocks = (n, step) => sharedOf(n, step).filter((id) => !id.startsWith("frame-")).map((id) => sharedBlock(id, n)).join("");
 // The frame of the code: grey lines that every problem of the family has. Once it is known, they fold, and come back when its section is opened.
 const frameId = (r) => "frame-" + r.engine;

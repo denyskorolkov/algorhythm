@@ -275,7 +275,7 @@ intro = "Words said at an interview, and the cost of basic operations. In every 
 
 [talk]
 title = "As at an interview"
-note = "Answer aloud first, then open the answer."
+note = "Answer aloud first, then pick the answer. What carries it is underlined."
 pattern = "Which pattern is it, and why is it faster than brute force?"
 invariant = "What stays true after every step?"
 struct = "Why this data structure?"

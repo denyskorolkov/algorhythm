@@ -137,6 +137,8 @@ a.axis-tile{text-decoration:none;color:inherit}
 table.speeds{border-collapse:collapse;margin:12px 0;width:100%;max-width:520px;font-size:15px}.speeds th,.speeds td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}.speeds th{font-weight:600;color:var(--soft)}.speeds tr.on td{background:var(--c);color:#111114;font-weight:700}.speeds tr.on a{color:inherit}#speedlist{margin-top:10px}p.move{margin:0;padding:12px 0}p.move b{display:block;font-size:18px}
 .terms dl{margin:0}.term{position:relative;padding:10px 96px 10px 0;border-top:1px dashed var(--line)}.term:first-child{border-top:0}.term dt{font-weight:700}.term dd{margin:2px 0 0}.term code{font-size:13px}.term .keeps{position:absolute;top:6px;right:0;margin:0}.term.known dd{display:none}.term.known dt{font-weight:500;color:var(--soft)}
 .qa{border-top:1px dashed var(--line);padding:8px 0}.qa>summary{cursor:pointer;font-weight:600}.qa>p{margin:6px 0 0}
+.qa>.qq{font-weight:600;margin:0 0 8px}.qaopts{display:grid;gap:8px}.qaopts .opt{font-weight:400}.qaopts .opt.right{grid-column:auto;grid-row:auto}
+u.k1{text-decoration:underline 2px;text-underline-offset:3px;font-weight:600}u.k2{text-decoration:underline 1px dotted;text-underline-offset:3px}
 .movelinks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 28px}.movelinks li{min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:700px){.moverow{grid-template-columns:minmax(0,1fr)}}
 
