@@ -1457,7 +1457,10 @@ $("c-say").addEventListener("click", (e) => {
 });
 
 /* ---------- sync: the same progress on every device, by a code and without an account ---------- */
-const S = { code: store.get("sync", {}).code || "", when: store.get("sync", {}).when || 0, busy: false, dirty: false, applying: false, timer: 0, error: "", say: null, sure: false, qr: false, offer: "" };
+// One code serves every section of learn.routinerun.com: it is kept under the portal's key, and the old key of this page is still read.
+const CODEKEY = "learn.sync";
+const readSync = () => { try { return JSON.parse(localStorage.getItem(CODEKEY)) ?? store.get("sync", {}); } catch { return store.get("sync", {}); } };
+const S = { code: readSync().code || "", when: readSync().when || 0, busy: false, dirty: false, applying: false, timer: 0, error: "", say: null, sure: false, qr: false, offer: "" };
 const syncable = () => !!D.sync && /^https?:$/.test(location.protocol);   // a page saved to disk has no address the server lets in
 const linkOf = (code) => `${D.site}/#sync-${code}`;
 async function ask(code, method, data, version) {
@@ -1477,6 +1480,7 @@ async function syncNow(code = S.code, fresh = false) {
     if (got.all.took) { S.applying = true; putProgress(got.all); S.applying = false; drawKept(); S.say = () => txt("sync.took"); }
     Object.assign(S, { code, when: Date.now(), error: "" });
     store.set("sync", { code, when: S.when });
+    try { localStorage.setItem(CODEKEY, JSON.stringify({ code, when: S.when })); } catch {}
   } else S.error = got.status === 404 ? "nocode" : got.status === 429 ? "often" : "offline";
   drawSync();
   drawCopy();
@@ -1490,7 +1494,7 @@ saved = (key) => { if (S.code && !S.applying && (/^(known|seen|train)$/.test(key
 function syncOff() {
   clearTimeout(S.timer);
   Object.assign(S, { code: "", when: 0, error: "", qr: false, sure: false });
-  try { localStorage.removeItem("algorhythm.sync"); } catch {}
+  try { localStorage.removeItem("algorhythm.sync"); localStorage.removeItem(CODEKEY); } catch {}
 }
 function drawSync() {
   const box = $("sync");
